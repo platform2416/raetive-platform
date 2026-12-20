@@ -91,13 +91,6 @@
       p.textContent = c.description || "";
       card.appendChild(p);
 
-      var a = document.createElement("a");
-      a.className = "news-link news-link-gold";
-      a.href = "#contact";
-      a.appendChild(document.createTextNode(c.cta_label || "도입 상담하기"));
-      a.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
-      card.appendChild(a);
-
       slide.appendChild(card);
       frag.appendChild(slide);
     });
@@ -332,7 +325,7 @@
           var p1 = pointOf(r, t1);
           var alpha = (1 - i / steps) * 0.55;
           ctx.strokeStyle = "rgba(" + pal.line + "," + alpha.toFixed(3) + ")";
-          ctx.lineWidth = Math.max(0.8, 2.6 - i * 0.09);
+          ctx.lineWidth = Math.max(1, 3.4 - i * 0.12);
           ctx.lineCap = "round";
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
@@ -340,13 +333,13 @@
           ctx.stroke();
         }
         var hp = pointOf(r, head);
-        var headGrad = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, 13);
+        var headGrad = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, 19);
         headGrad.addColorStop(0, "rgba(" + pal.line + ",0.95)");
         headGrad.addColorStop(0.4, "rgba(" + pal.glow + ",0.45)");
         headGrad.addColorStop(1, "rgba(" + pal.glow + ",0)");
         ctx.fillStyle = headGrad;
         ctx.beginPath();
-        ctx.arc(hp.x, hp.y, 13, 0, Math.PI * 2);
+        ctx.arc(hp.x, hp.y, 19, 0, Math.PI * 2);
         ctx.fill();
       });
 
@@ -354,19 +347,19 @@
         var pal = PALETTE[n.color];
         var cx = n.x * W, cy = n.y * H;
         var phase = (t * 0.55 + i * 0.23) % 1;
-        var ringR = n.r + phase * 20;
+        var ringR = n.r + phase * 28;
         ctx.strokeStyle = "rgba(" + pal.line + "," + ((1 - phase) * 0.55).toFixed(3) + ")";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
         ctx.stroke();
 
-        var halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, n.r * 4.6);
+        var halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, n.r * 5.4);
         halo.addColorStop(0, "rgba(" + pal.glow + ",0.5)");
         halo.addColorStop(1, "rgba(" + pal.glow + ",0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, cy, n.r * 4.6, 0, Math.PI * 2);
+        ctx.arc(cx, cy, n.r * 5.4, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = "rgba(" + pal.line + ",0.95)";
@@ -413,28 +406,27 @@
     }
   }
 
-  /* ---------- 숫자 카운트업 ---------- */
-  function initCounters() {
-    var els = $all(".count");
-    if (!els.length) return;
+  /* ---------- 히어로 패럴랙스 (포인터·스크롤에 따라 배경이 부드럽게 따라 움직임) ---------- */
+  function initHeroParallax() {
+    var hero = $(".hero");
+    var frame = $("#heroFrame");
+    if (!hero || !frame) return;
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    els.forEach(function (el) {
-      var target = parseFloat(el.getAttribute("data-count")) || 0;
-      var dur = parseInt(el.getAttribute("data-duration"), 10) || 1400;
-      if (reduce) {
-        el.textContent = target.toLocaleString("ko-KR");
-        return;
-      }
-      var start = null;
-      function step(ts) {
-        if (start === null) start = ts;
-        var p = Math.min((ts - start) / dur, 1);
-        var eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.round(target * eased).toLocaleString("ko-KR");
-        if (p < 1) requestAnimationFrame(step);
-        else el.textContent = target.toLocaleString("ko-KR");
-      }
-      requestAnimationFrame(step);
+    if (reduce) return;
+
+    hero.addEventListener("pointermove", function (e) {
+      var rect = hero.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      var px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+      var py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+      px = Math.max(-1, Math.min(1, px));
+      py = Math.max(-1, Math.min(1, py));
+      frame.style.setProperty("--hero-px", px.toFixed(3));
+      frame.style.setProperty("--hero-py", py.toFixed(3));
+    }, { passive: true });
+    hero.addEventListener("pointerleave", function () {
+      frame.style.setProperty("--hero-px", "0");
+      frame.style.setProperty("--hero-py", "0");
     });
   }
 
@@ -848,7 +840,7 @@
       var target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      target.scrollIntoView({ behavior: "auto", block: "start" });
       try { history.replaceState(null, "", href); } catch (err) {}
     });
   });
@@ -856,9 +848,9 @@
   /* ---------- 초기화 ---------- */
   initReveal();
   initHeroCanvas();
+  initHeroParallax();
   initSolutionSlider();
   newsSlider = createNewsSlider();
-  setTimeout(initCounters, 320);
 
   /* ---------- Supabase 콘텐츠 반영(실패 시 기본 HTML 유지) ---------- */
   loadContent();

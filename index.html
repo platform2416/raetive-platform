@@ -10,11 +10,11 @@
   <meta property="og:title" content="래티브플랫폼 | 배달대행 지사 운영 프로그램">
   <meta property="og:description" content="지사·매장·라이더가 하나로 움직이는 배달대행 플랫폼. 배차부터 자동 정산·세무까지 현장에 딱 맞췄습니다.">
   <meta property="og:locale" content="ko_KR">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=9">
+  <link rel="stylesheet" href="assets/css/style.css?v=10">
 </head>
 <body id="top">
 
@@ -22,6 +22,7 @@
   <header class="site-header" id="siteHeader">
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="래티브플랫폼 홈">
+        <img src="assets/img/logo-mark.png" alt="" class="brand-mark" width="30" height="30">
         <span class="brand-name">래티브플랫폼</span>
       </a>
       <nav class="nav" aria-label="주요 메뉴">
@@ -37,10 +38,12 @@
 
     <!-- ===== 히어로 ===== -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="hero-glow hero-glow-gold"></span>
-        <span class="hero-glow hero-glow-blue"></span>
-        <span class="hero-grid"></span>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-frame" id="heroFrame">
+          <img class="hero-img" src="assets/img/hero-visual.png" alt="" width="1344" height="756" fetchpriority="high">
+        </div>
+        <canvas class="hero-canvas" id="heroCanvas"></canvas>
+        <span class="hero-shade"></span>
       </div>
 
       <div class="container hero-inner">
@@ -48,29 +51,6 @@
           <p class="badge hero-anim" style="--i:0"><span class="badge-dot" aria-hidden="true"></span>전국 배달대행 플랫폼</p>
           <h1 id="hero-title" class="hero-anim" style="--i:1">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
           <p class="hero-lead hero-anim" id="hero-sub" style="--i:2">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
-
-          <div class="hero-cta hero-anim" style="--i:3">
-            <a class="btn btn-gold" href="#contact">배달대행 · 창업 문의</a>
-            <a class="btn btn-glass" href="#download">프로그램 다운로드</a>
-          </div>
-        </div>
-
-        <div class="hero-visual hero-anim" style="--i:4">
-          <div class="hero-frame">
-            <img class="hero-img" src="assets/img/hero-visual.png" alt="도심 물류·배차 네트워크 비주얼" width="1344" height="756">
-            <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
-            <span class="frame-sheen" aria-hidden="true"></span>
-
-            <div class="live-card live-card-a">
-              <span class="live-label"><span class="live-dot" aria-hidden="true"></span>실시간 배차 완료</span>
-              <strong><span class="count" data-count="128">0</span>건</strong>
-            </div>
-
-            <div class="live-card live-card-b">
-              <span class="live-label">이번 달 정산</span>
-              <strong><span class="count" data-count="100">0</span>% 자동 마감</strong>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -177,7 +157,6 @@
                   </div>
                   <h3>국토부 소화물인증 플랫폼 기반 운영</h3>
                   <p>국토교통부 소화물배송대행서비스사업자 인증을 유지한 ‘래티브’ 프로그램 기반의 안정적인 배차·관제와 운전자격·보험 관리 체계를 제공합니다.</p>
-                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 </article>
               </div>
 
@@ -188,7 +167,6 @@
                   </div>
                   <h3>2027 상생배달앱 확대 정책 대응</h3>
                   <p>정부 1,240억 원 규모 상생배달앱 육성 흐름에 맞춰 공공·민간 주문앱과 매장 POS 연동을 한 번에 지원합니다.</p>
-                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 </article>
               </div>
 
@@ -199,7 +177,6 @@
                   </div>
                   <h3>지사장님을 위한 투명한 정산·세무</h3>
                   <p>실시간 입출금과 완료콜 자동 집계, 원천세·부가세 세무 자료 정리까지 지사 운영의 핵심을 뒷받침합니다.</p>
-                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                 </article>
               </div>
             </div>
@@ -343,6 +320,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
+          <img src="assets/img/logo-mark.png" alt="" class="brand-mark footer-mark" width="26" height="26">
           <span class="footer-brand-name">래티브플랫폼</span>
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
@@ -449,7 +427,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=9" defer></script>
-  <script src="assets/js/app.js?v=9" defer></script>
+  <script src="assets/js/config.js?v=10" defer></script>
+  <script src="assets/js/app.js?v=10" defer></script>
 </body>
 </html>
