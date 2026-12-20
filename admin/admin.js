@@ -1,6 +1,6 @@
 /* =========================================================
    래티브플랫폼 — 관리자
-   · 이메일 인증코드(OTP) / 비밀번호 로그인
+   · 비밀번호 로그인
    · 비밀번호 설정·변경
    · site_settings(홈페이지 문구·연락처) 수정
    · trust_cards(신뢰 카드) 추가·수정·삭제·정렬·노출
@@ -29,15 +29,6 @@
   var userEmail = $("#userEmail");
   var toastEl = $("#toast");
 
-  var otpForm = $("#otpForm");
-  var otpEmail = $("#otpEmail");
-  var otpStep1 = $("#otpStep1");
-  var otpStep2 = $("#otpStep2");
-  var otpCode = $("#otpCode");
-  var sendOtpBtn = $("#sendOtpBtn");
-  var verifyOtpBtn = $("#verifyOtpBtn");
-  var resendOtpBtn = $("#resendOtpBtn");
-
   var pwForm = $("#pwForm");
   var pwEmail = $("#pwEmail");
   var pwPassword = $("#pwPassword");
@@ -57,7 +48,6 @@
   var cardsEmpty = $("#cardsEmpty");
   var addCardBtn = $("#addCardBtn");
 
-  otpEmail.value = DEFAULT_EMAIL;
   pwEmail.value = DEFAULT_EMAIL;
 
   /* ---------- 공통 메시지 ---------- */
@@ -84,7 +74,6 @@
     if (/Invalid login credentials/i.test(s)) return "이메일 또는 비밀번호가 올바르지 않습니다.";
     if (/Email logins are disabled|Email not confirmed/i.test(s)) return "이메일 로그인이 허용되지 않았습니다.";
     if (/Signups not allowed|Signup.*disabled/i.test(s)) return "등록된 관리자 계정이 아닙니다.";
-    if (/Token has expired|invalid.*token|otp.*expired|expired/i.test(s)) return "인증코드가 올바르지 않거나 만료되었습니다. 코드를 다시 받아 주세요.";
     if (/rate limit|too many|security purposes/i.test(s)) return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
     if (/Password should be/i.test(s)) return "비밀번호는 6자 이상이어야 합니다.";
     if (/Auth session missing/i.test(s)) return "로그인 세션이 없습니다. 다시 로그인해 주세요.";
@@ -101,78 +90,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
-  /* ---------- 탭 전환 ---------- */
-  function switchTab(name) {
-    $all(".tab").forEach(function (t) {
-      var on = t.getAttribute("data-tab") === name;
-      t.classList.toggle("is-active", on);
-      t.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    otpForm.hidden = name !== "otp";
-    pwForm.hidden = name !== "pw";
-    setMsg(loginMsg, "", "");
-  }
-  $all(".tab").forEach(function (t) {
-    t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); });
-  });
-
-  /* ---------- 이메일 인증코드(OTP) ---------- */
-  function sendOtp(btn) {
-    var email = otpEmail.value.trim();
-    if (!email) { setMsg(loginMsg, "관리자 이메일을 입력해 주세요.", "error"); return; }
-    setBusy(btn, true);
-    setMsg(loginMsg, "인증코드를 보내는 중…", "");
-    sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } })
-      .then(function (res) {
-        setBusy(btn, false);
-        if (res.error) { setMsg(loginMsg, translateAuthError(res.error), "error"); return; }
-        otpStep1.hidden = true;
-        otpStep2.hidden = false;
-        otpCode.value = "";
-        setMsg(loginMsg, "메일로 보낸 6자리 인증코드를 입력해 주세요.", "ok");
-        otpCode.focus();
-      }, function (err) {
-        setBusy(btn, false);
-        setMsg(loginMsg, translateAuthError(err), "error");
-      });
-  }
-
-  function verifyOtp() {
-    var email = otpEmail.value.trim();
-    var code = (otpCode.value || "").replace(/[^0-9]/g, "");
-    otpCode.value = code;
-    if (!/^[0-9]{6}$/.test(code)) {
-      setMsg(loginMsg, "메일로 받은 6자리 숫자 인증코드를 입력해 주세요.", "error");
-      otpCode.focus();
-      return;
-    }
-    setBusy(verifyOtpBtn, true);
-    setMsg(loginMsg, "인증코드를 확인하는 중…", "");
-    sb.auth.verifyOtp({ email: email, token: code, type: "email" })
-      .then(function (res) {
-        setBusy(verifyOtpBtn, false);
-        if (res.error) { setMsg(loginMsg, translateAuthError(res.error), "error"); return; }
-        applySession(res.data && res.data.session);
-      }, function (err) {
-        setBusy(verifyOtpBtn, false);
-        setMsg(loginMsg, translateAuthError(err), "error");
-      });
-  }
-
-  otpForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (otpStep2.hidden) sendOtp(sendOtpBtn);
-    else verifyOtp();
-  });
-
-  resendOtpBtn.addEventListener("click", function () { sendOtp(resendOtpBtn); });
-
-  otpCode.addEventListener("input", function () {
-    var clean = otpCode.value.replace(/[^0-9]/g, "").slice(0, 6);
-    if (otpCode.value !== clean) otpCode.value = clean;
-  });
-
-  /* ---------- 비밀번호 로그인 ---------- */
+  /* ---------- 로그인 ---------- */
   pwForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var email = pwEmail.value.trim();
@@ -196,9 +114,6 @@
   var currentSession = null;
 
   function resetLoginForms() {
-    otpStep1.hidden = false;
-    otpStep2.hidden = true;
-    otpCode.value = "";
     pwPassword.value = "";
     newPassword.value = "";
     newPassword2.value = "";
@@ -539,3 +454,41 @@
     });
   });
 })();
+
+  /* ---------- 모바일 확대(줌)·가로 흔들림 차단 ---------- */
+  (function () {
+    var doc = document;
+
+    function prevent(e) { e.preventDefault(); }
+
+    // 두 손가락 핀치 줌 차단
+    doc.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length > 1) prevent(e);
+    }, { passive: false });
+    doc.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches.length > 1) prevent(e);
+    }, { passive: false });
+
+    // iOS Safari·구형 웹뷰 제스처 확대 차단
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+      doc.addEventListener(type, prevent, { passive: false });
+    });
+
+    // 더블탭 확대 차단 (버튼·입력칸·링크 연속 탭은 방해하지 않음)
+    var lastTouchEnd = 0;
+    var DOUBLE_TAP_MS = 320;
+    function isControl(target) {
+      if (!target || typeof target.closest !== "function") return false;
+      return !!target.closest("a, button, input, textarea, select, label, option, [role='button'], [role='tab'], .btn, .abtn, .tab, .switch, .consent");
+    }
+    doc.addEventListener("touchend", function (e) {
+      var now = Date.now();
+      if (now - lastTouchEnd <= DOUBLE_TAP_MS && (!e.touches || e.touches.length === 0) && !isControl(e.target)) {
+        prevent(e);
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+    doc.addEventListener("dblclick", function (e) {
+      if (!isControl(e.target)) prevent(e);
+    }, { passive: false });
+  })();

@@ -353,3 +353,41 @@
   /* ---------- Supabase 콘텐츠 반영(실패 시 기본 HTML 유지) ---------- */
   loadContent();
 })();
+
+  /* ---------- 모바일 확대(줌)·가로 흔들림 차단 ---------- */
+  (function () {
+    var doc = document;
+
+    function prevent(e) { e.preventDefault(); }
+
+    // 두 손가락 핀치 줌 차단
+    doc.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length > 1) prevent(e);
+    }, { passive: false });
+    doc.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches.length > 1) prevent(e);
+    }, { passive: false });
+
+    // iOS Safari·구형 웹뷰 제스처 확대 차단
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+      doc.addEventListener(type, prevent, { passive: false });
+    });
+
+    // 더블탭 확대 차단 (버튼·입력칸·링크 연속 탭은 방해하지 않음)
+    var lastTouchEnd = 0;
+    var DOUBLE_TAP_MS = 320;
+    function isControl(target) {
+      if (!target || typeof target.closest !== "function") return false;
+      return !!target.closest("a, button, input, textarea, select, label, option, [role='button'], [role='tab'], .btn, .abtn, .tab, .switch, .consent");
+    }
+    doc.addEventListener("touchend", function (e) {
+      var now = Date.now();
+      if (now - lastTouchEnd <= DOUBLE_TAP_MS && (!e.touches || e.touches.length === 0) && !isControl(e.target)) {
+        prevent(e);
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+    doc.addEventListener("dblclick", function (e) {
+      if (!isControl(e.target)) prevent(e);
+    }, { passive: false });
+  })();

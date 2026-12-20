@@ -29,6 +29,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: hidden;
+  max-width: 100%;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
   background: var(--ink);
 }
 
@@ -44,6 +48,9 @@ body {
   line-height: 1.6;
   letter-spacing: -0.012em;
   overflow-x: hidden;
+  max-width: 100%;
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
@@ -230,37 +237,6 @@ button { font-family: inherit; cursor: pointer; }
   word-break: keep-all;
 }
 
-/* ---------- 탭 ---------- */
-.tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  padding: 5px;
-  margin-bottom: 18px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: rgba(5, 9, 18, 0.55);
-}
-
-.tab {
-  min-height: 40px;
-  padding: 8px 6px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13.8px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-.tab:hover { color: var(--text); }
-.tab.is-active {
-  color: #1b1303;
-  background: linear-gradient(135deg, #f6d999 0%, #e4b864 48%, #cf9c46 100%);
-  box-shadow: 0 8px 20px -12px rgba(232, 194, 122, 0.7);
-}
-
 /* ---------- 폼 ---------- */
 .login-form,
 .form-grid {
@@ -282,6 +258,7 @@ button { font-family: inherit; cursor: pointer; }
 .field label small { font-weight: 500; color: var(--muted); }
 
 .field input,
+.field select,
 .field textarea {
   display: block;
   width: 100%;
@@ -293,7 +270,7 @@ button { font-family: inherit; cursor: pointer; }
   background: rgba(5, 9, 18, 0.62);
   color: var(--text);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   letter-spacing: -0.01em;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
@@ -302,6 +279,7 @@ button { font-family: inherit; cursor: pointer; }
 .field input::placeholder,
 .field textarea::placeholder { color: #5f7391; }
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   outline: none;
   border-color: rgba(232, 194, 122, 0.65);
@@ -349,9 +327,6 @@ button { font-family: inherit; cursor: pointer; }
   background: rgba(255, 143, 143, 0.08);
   color: var(--danger);
 }
-
-#otpStep2 { display: flex; flex-direction: column; gap: 12px; }
-#otpStep2[hidden] { display: none; }
 
 /* ---------- 로그인 상태 ---------- */
 .admin-status {
@@ -521,7 +496,10 @@ button { font-family: inherit; cursor: pointer; }
   .card-item { padding: 14px 12px; }
   .admin-status { padding: 14px 16px; }
   .brand-name { font-size: 16px; }
-  .header-inner { min-height: 54px; }
+  .brand-tag { font-size: 11px; padding: 2px 7px; }
+  .header-inner { min-height: 54px; gap: 8px; }
+  .header-actions { gap: 6px; }
+  .header-actions .abtn-sm { padding: 7px 10px; font-size: 12.4px; }
   .panel-actions .abtn { flex: 1 1 100%; }
   .panel-actions { gap: 8px; }
   .card-actions .abtn { flex: 1 1 120px; }

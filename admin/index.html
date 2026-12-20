@@ -2,7 +2,7 @@
 <html lang="ko-KR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#050912">
   <title>래티브플랫폼 | 관리자</title>
@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="admin.css?v=5">
 </head>
 <body>
 
@@ -35,44 +35,19 @@
     <section class="panel login-panel" id="loginView" aria-labelledby="login-title">
       <div class="panel-head">
         <h1 id="login-title">관리자 로그인</h1>
-        <p class="panel-desc">등록된 관리자 이메일로만 로그인할 수 있습니다.</p>
+        <p class="panel-desc">등록된 관리자 이메일과 비밀번호로 로그인합니다.</p>
       </div>
 
-      <div class="tabs" role="tablist" aria-label="로그인 방식">
-        <button type="button" class="tab is-active" role="tab" id="tabOtp" aria-selected="true" aria-controls="otpForm" data-tab="otp">이메일 인증코드</button>
-        <button type="button" class="tab" role="tab" id="tabPw" aria-selected="false" aria-controls="pwForm" data-tab="pw">비밀번호</button>
-      </div>
-
-      <form class="login-form" id="otpForm" novalidate>
-        <div class="field">
-          <label for="otpEmail">관리자 이메일</label>
-          <input id="otpEmail" name="email" type="email" inputmode="email" autocomplete="username" value="platform2416@gmail.com" required>
-        </div>
-        <div id="otpStep1">
-          <button type="submit" class="abtn abtn-gold abtn-block" id="sendOtpBtn">인증코드 받기</button>
-        </div>
-        <div id="otpStep2" hidden>
-          <div class="field">
-            <label for="otpCode">인증코드 6자리</label>
-            <input id="otpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-          </div>
-          <button type="submit" class="abtn abtn-gold abtn-block" id="verifyOtpBtn">인증코드로 로그인</button>
-          <button type="button" class="link-btn" id="resendOtpBtn">코드 다시 받기</button>
-        </div>
-        <p class="field-hint">메일로 받은 6자리 숫자를 입력하세요. 처음 로그인한 뒤에는 아래에서 비밀번호를 설정해 다음부터 비밀번호로 바로 로그인할 수 있습니다.</p>
-      </form>
-
-      <form class="login-form" id="pwForm" novalidate hidden>
+      <form class="login-form" id="pwForm" novalidate>
         <div class="field">
           <label for="pwEmail">관리자 이메일</label>
           <input id="pwEmail" name="email" type="email" inputmode="email" autocomplete="username" value="platform2416@gmail.com" required>
         </div>
         <div class="field">
           <label for="pwPassword">비밀번호</label>
-          <input id="pwPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+          <input id="pwPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
         </div>
-        <button type="submit" class="abtn abtn-gold abtn-block" id="pwLoginBtn">비밀번호로 로그인</button>
-        <p class="field-hint">비밀번호를 아직 설정하지 않았다면 [이메일 인증코드]로 로그인한 뒤 [비밀번호 설정·변경]에서 설정하세요.</p>
+        <button type="submit" class="abtn abtn-gold abtn-block" id="pwLoginBtn">로그인</button>
       </form>
 
       <p class="form-msg" id="loginMsg" role="alert" hidden></p>
@@ -96,7 +71,7 @@
       <section class="panel" aria-labelledby="pw-title">
         <div class="panel-head">
           <h2 id="pw-title">비밀번호 설정·변경</h2>
-          <p class="panel-desc">이메일 인증코드로 로그인한 상태에서 비밀번호를 정해 두면 다음부터 비밀번호로 바로 로그인할 수 있습니다.</p>
+          <p class="panel-desc">새 비밀번호를 입력해 저장하면 다음 로그인부터 새 비밀번호를 사용합니다.</p>
         </div>
         <form id="pwChangeForm" class="form-grid" novalidate>
           <div class="field">
@@ -164,8 +139,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=4"></script>
+  <script src="../assets/js/config.js?v=5"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

@@ -30,7 +30,10 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: hidden;
+  max-width: 100%;
   touch-action: pan-y;
+  overscroll-behavior-x: none;
   background: var(--ink);
 }
 
@@ -44,7 +47,9 @@ body {
   letter-spacing: -0.012em;
   font-weight: 400;
   overflow-x: hidden;
+  max-width: 100%;
   touch-action: pan-y;
+  overscroll-behavior-x: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
@@ -852,7 +857,7 @@ section { scroll-margin-top: var(--header-h); }
   background: rgba(4, 9, 19, 0.62);
   color: #f2f8ff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
   letter-spacing: -0.01em;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
@@ -1029,7 +1034,7 @@ section { scroll-margin-top: var(--header-h); }
   background: rgba(4, 9, 19, 0.65);
   color: #d5e3f5;
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.7;
   resize: none;
 }
