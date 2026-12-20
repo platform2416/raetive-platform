@@ -130,29 +130,33 @@
     footer_biz_no: "등록 예정",
     footer_ceo: "윤중현",
     footer_tel: "1688-1825",
-    footer_address: "사업장 주소 입력"
+    footer_address: "사업장 주소 입력",
+    footer_copyright: "© 2026 래티브플랫폼."
   };
 
   function renderFooterBiz(map) {
-    var line = $("#footerBizLine");
-    if (!line) return;
     function pick(key) {
       var v = map && map[key];
       if (v != null && String(v).trim() !== "") return String(v).trim();
       return FOOTER_DEFAULTS[key];
     }
-    var items = [
-      ["상호", pick("footer_company")],
-      ["사업자등록번호", pick("footer_biz_no")],
-      ["대표자", pick("footer_ceo")],
-      ["연락처", pick("footer_tel")],
-      ["주소", pick("footer_address")]
-    ];
-    while (line.firstChild) line.removeChild(line.firstChild);
-    items.forEach(function (it, i) {
-      if (i > 0) line.appendChild(document.createTextNode(" | "));
-      line.appendChild(document.createTextNode(it[0] + ": " + it[1]));
-    });
+    var line = $("#footerBizLine");
+    if (line) {
+      var items = [
+        ["상호", pick("footer_company")],
+        ["사업자등록번호", pick("footer_biz_no")],
+        ["대표자", pick("footer_ceo")],
+        ["연락처", pick("footer_tel")],
+        ["주소", pick("footer_address")]
+      ];
+      while (line.firstChild) line.removeChild(line.firstChild);
+      items.forEach(function (it, i) {
+        if (i > 0) line.appendChild(document.createTextNode(" | "));
+        line.appendChild(document.createTextNode(it[0] + ": " + it[1]));
+      });
+    }
+    var copy = $("#footerCopy");
+    if (copy) copy.textContent = pick("footer_copyright");
   }
 
   function loadContent() {

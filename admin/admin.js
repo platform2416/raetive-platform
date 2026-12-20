@@ -3,7 +3,7 @@
    · 비밀번호 로그인
    · 비밀번호 설정·변경
    · site_settings(홈페이지 문구·연락처) 수정
-   · site_settings(홈페이지 하단 사업자 정보) 수정
+   · site_settings(홈페이지 하단 사업자 정보·카피라이트 문구) 수정
    · trust_cards(신뢰 카드) 추가·수정·삭제·정렬·노출
    ========================================================= */
 (function () {
@@ -59,7 +59,8 @@
     { sel: "#fBizNo", key: "footer_biz_no", def: "등록 예정" },
     { sel: "#fCeo", key: "footer_ceo", def: "윤중현" },
     { sel: "#fTel", key: "footer_tel", def: "1688-1825" },
-    { sel: "#fAddress", key: "footer_address", def: "사업장 주소 입력" }
+    { sel: "#fAddress", key: "footer_address", def: "사업장 주소 입력" },
+    { sel: "#fCopyright", key: "footer_copyright", def: "© 2026 래티브플랫폼." }
   ];
 
   pwEmail.value = DEFAULT_ID;
