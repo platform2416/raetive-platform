@@ -222,6 +222,13 @@ button { font-family: inherit; cursor: pointer; }
   flex-wrap: wrap;
 }
 
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .panel-head h1,
 .panel-head h2 {
   font-size: 21px;

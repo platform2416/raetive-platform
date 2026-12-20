@@ -84,6 +84,110 @@
   }
   function setBusy(btn, busy) { if (btn) btn.disabled = !!busy; }
 
+  /* ---------- 한국어 맞춤법·띄어쓰기 교정 (외부 API 없이 브라우저 내 처리) ---------- */
+  var SPELL_WORD_FIXES = [
+    ["관재", "관제"],
+    ["맟춤", "맞춤"],
+    ["어떻케", "어떻게"],
+    ["어떻해", "어떡해"],
+    ["그렇케", "그렇게"],
+    ["이렇케", "이렇게"],
+    ["저렇케", "저렇게"],
+    ["몇일", "며칠"],
+    ["금새", "금세"],
+    ["어의없", "어이없"],
+    ["역활", "역할"],
+    ["오랫만", "오랜만"],
+    ["웬지", "왠지"],
+    ["왠일", "웬일"],
+    ["할께", "할게"],
+    ["될께", "될게"],
+    ["뵈요", "봬요"],
+    ["일일히", "일일이"],
+    ["틈틈히", "틈틈이"],
+    ["곰곰히", "곰곰이"],
+    ["깨끗히", "깨끗이"],
+    ["서슴치", "서슴지"],
+    ["갯수", "개수"],
+    ["댓가", "대가"],
+    ["설겆이", "설거지"],
+    ["담궈", "담가"],
+    ["요세", "요새"],
+    ["희안", "희한"]
+  ];
+  var SPELL_SPACE_RULES = [
+    /* 고유·업계 용어는 유지(띄어 쓴 표기만 통일) */
+    [/모바일\s*관제/g, "모바일 관제"],
+    [/배달\s*대행/g, "배달대행"],
+    [/래티브\s*플랫폼/g, "래티브플랫폼"],
+    [/실\s*시간/g, "실시간"],
+    /* 의존명사: 수 */
+    [/([가-힣])수\s*있/g, "$1 수 있"],
+    [/([가-힣])수\s*없/g, "$1 수 없"],
+    /* 의존명사: 것 (이것·저것·그것·이것저것 등은 제외) */
+    [/(할|될|된|하는|되는|있는|없는|같은|좋은|많은|다른|어떤|그런|이런|저런|모든|한)것/g, "$1 것"],
+    /* 의존명사: 중 (~하는 중) */
+    [/(배달|운행|운영|작업|점검|회의|통화|상담|준비|진행|설치|수정|처리|사용|접수|모집|영업|가동|이용|테스트|업데이트|개편)중(?=[이인에으로\s.,!?~]|$)/g, "$1 중"]
+  ];
+  var SPELL_DUNG_KEEP = /(평등|불평등|고등|중등|초등|동등|대등|열등|우등|상등|하등|부등|특등|균등)$/;
+
+  function fixKoreanSpelling(text) {
+    if (text == null) return "";
+    var out = String(text);
+    var i;
+    for (i = 0; i < SPELL_WORD_FIXES.length; i++) {
+      out = out.split(SPELL_WORD_FIXES[i][0]).join(SPELL_WORD_FIXES[i][1]);
+    }
+    for (i = 0; i < SPELL_SPACE_RULES.length; i++) {
+      out = out.replace(SPELL_SPACE_RULES[i][0], SPELL_SPACE_RULES[i][1]);
+    }
+    /* 의존명사: 등 (평등·고등·동등 같은 단어는 그대로) */
+    out = out.replace(/([가-힣])등(을|에|의|이|과|와|으로|도|은|는)/g, function (match, prev, tail, offset, whole) {
+      var ctx = whole.slice(Math.max(0, offset - 2), offset + 1);
+      if (SPELL_DUNG_KEEP.test(ctx)) return match;
+      return prev + " 등" + tail;
+    });
+    /* 문장부호·공백 정리 */
+    out = out.replace(/[ \t]+/g, " ");
+    out = out.replace(/\s+([,.!?])/g, "$1");
+    out = out.replace(/,\s*,+/g, ",");
+    out = out.replace(/[ \t]+\n/g, "\n");
+    out = out.replace(/[ \t]*\n[ \t]*/g, "\n");
+    out = out.replace(/\n{3,}/g, "\n\n");
+    out = out.trim();
+    return out;
+  }
+  /* 테스트·검증에서도 호출할 수 있게 공개 */
+  window.fixKoreanSpelling = fixKoreanSpelling;
+
+  function isSpellField(node) {
+    if (!node || node.disabled || node.readOnly) return false;
+    var tag = node.tagName;
+    if (tag === "TEXTAREA") return true;
+    if (tag !== "INPUT") return false;
+    var type = (node.getAttribute("type") || "text").toLowerCase();
+    if (["text", "search", "tel", "url", "email"].indexOf(type) === -1) return false;
+    if (node.getAttribute("data-field") === "sort_order") return false;
+    return true;
+  }
+
+  function fixSpellingIn(form, scope) {
+    if (!form) return 0;
+    var fields = $all("input, textarea", scope || form).filter(isSpellField);
+    var changed = 0;
+    fields.forEach(function (field) {
+      var before = field.value;
+      var after = fixKoreanSpelling(before);
+      if (after !== before) {
+        field.value = after;
+        changed++;
+      }
+    });
+    if (changed > 0) toast(changed + "곳 교정했습니다. 확인 후 저장해 주세요.");
+    else toast("교정할 부분이 없습니다.");
+    return changed;
+  }
+
   function translateAuthError(err) {
     var s = String((err && (err.message || err.error_description || err.msg || err.msg)) || "");
     if (/Invalid login credentials/i.test(s)) return "아이디 또는 비밀번호가 올바르지 않습니다.";
@@ -329,6 +433,9 @@
   function makeInput(tag, fieldName, value, placeholder) {
     var input = document.createElement(tag);
     input.setAttribute("data-field", fieldName);
+    input.setAttribute("spellcheck", "false");
+    input.setAttribute("autocapitalize", "off");
+    input.setAttribute("autocorrect", "off");
     if (tag === "textarea") input.rows = 3;
     input.value = value == null ? "" : value;
     if (placeholder) input.placeholder = placeholder;
@@ -517,6 +624,20 @@
       toast("새 카드를 추가하지 못했습니다.", true);
     });
   });
+
+  /* ---------- [맞춤법 교정] 버튼 ---------- */
+  var settingsFixBtn = $("#settingsFixBtn");
+  var cardsFixBtn = $("#cardsFixBtn");
+  if (settingsFixBtn) {
+    settingsFixBtn.addEventListener("click", function () {
+      fixSpellingIn(settingsForm, settingsForm);
+    });
+  }
+  if (cardsFixBtn) {
+    cardsFixBtn.addEventListener("click", function () {
+      fixSpellingIn(cardsList, cardsList);
+    });
+  }
 })();
 
   /* ---------- 모바일 확대(줌)·가로 흔들림 차단 ---------- */

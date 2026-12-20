@@ -41,11 +41,11 @@
       <form class="login-form" id="pwForm" novalidate>
         <div class="field">
           <label for="pwEmail">관리자 아이디</label>
-          <input id="pwEmail" name="email" type="text" inputmode="text" autocomplete="username" value="admin" placeholder="아이디 입력" required>
+          <input spellcheck="false" id="pwEmail" name="email" type="text" inputmode="text" autocomplete="username" value="admin" placeholder="아이디 입력" required>
         </div>
         <div class="field">
           <label for="pwPassword">비밀번호</label>
-          <input id="pwPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
+          <input spellcheck="false" id="pwPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required>
         </div>
         <button type="submit" class="abtn abtn-gold abtn-block" id="pwLoginBtn">로그인</button>
       </form>
@@ -76,11 +76,11 @@
         <form id="pwChangeForm" class="form-grid" novalidate>
           <div class="field">
             <label for="newPassword">새 비밀번호 (6자 이상)</label>
-            <input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
+            <input spellcheck="false" id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
           </div>
           <div class="field">
             <label for="newPassword2">새 비밀번호 확인</label>
-            <input id="newPassword2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
+            <input spellcheck="false" id="newPassword2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
           </div>
           <div class="panel-actions">
             <button type="submit" class="abtn abtn-gold" id="pwSaveBtn">비밀번호 저장</button>
@@ -98,26 +98,27 @@
         <form id="settingsForm" class="form-grid" novalidate>
           <div class="field">
             <label for="set-hero_title">메인 제목 <small>(줄바꿈으로 두 줄 구분)</small></label>
-            <textarea id="set-hero_title" data-setting="hero_title" rows="2"></textarea>
+            <textarea spellcheck="false" id="set-hero_title" data-setting="hero_title" rows="2"></textarea>
           </div>
           <div class="field">
             <label for="set-hero_sub">메인 소개 문구</label>
-            <textarea id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
+            <textarea spellcheck="false" id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
           </div>
           <div class="field">
             <label for="set-news_title">기준 섹션 제목</label>
-            <input id="set-news_title" data-setting="news_title" type="text">
+            <input spellcheck="false" id="set-news_title" data-setting="news_title" type="text">
           </div>
           <div class="field">
             <label for="set-news_sub">기준 섹션 소개 문구</label>
-            <textarea id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
+            <textarea spellcheck="false" id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
           </div>
           <div class="field">
             <label for="set-contact_tel">대표 상담 번호</label>
-            <input id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
+            <input spellcheck="false" id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
           </div>
           <div class="panel-actions">
             <button type="submit" class="abtn abtn-gold" id="settingsSaveBtn">저장</button>
+            <button type="button" class="abtn abtn-outline" id="settingsFixBtn">맞춤법 교정</button>
             <span class="inline-msg" id="settingsMsg" role="status"></span>
           </div>
         </form>
@@ -130,7 +131,10 @@
             <h2 id="cards-title">신뢰할 수 있는 플랫폼 기준 카드</h2>
             <p class="panel-desc">노출 여부를 켠 카드만 홈페이지에 정렬 순서대로 보입니다.</p>
           </div>
-          <button type="button" class="abtn abtn-outline" id="addCardBtn">+ 새 카드 추가</button>
+          <div class="panel-head-actions">
+            <button type="button" class="abtn abtn-outline" id="cardsFixBtn">맞춤법 교정</button>
+            <button type="button" class="abtn abtn-outline" id="addCardBtn">+ 새 카드 추가</button>
+          </div>
         </div>
         <div class="cards-list" id="cardsList" aria-live="polite"></div>
         <p class="empty-msg" id="cardsEmpty" hidden>등록된 카드가 없습니다. [새 카드 추가]로 만들어 보세요.</p>
@@ -146,30 +150,30 @@
           <div class="grid-2">
             <div class="field">
               <label for="fCompany">상호</label>
-              <input id="fCompany" type="text" autocomplete="organization" placeholder="예: 래티브플랫폼">
+              <input spellcheck="false" id="fCompany" type="text" autocomplete="organization" placeholder="예: 래티브플랫폼">
             </div>
             <div class="field">
               <label for="fBizNo">사업자번호</label>
-              <input id="fBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890">
+              <input spellcheck="false" id="fBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890">
             </div>
           </div>
           <div class="grid-2">
             <div class="field">
               <label for="fCeo">이름</label>
-              <input id="fCeo" type="text" autocomplete="name" placeholder="대표자 이름">
+              <input spellcheck="false" id="fCeo" type="text" autocomplete="name" placeholder="대표자 이름">
             </div>
             <div class="field">
               <label for="fTel">연락처</label>
-              <input id="fTel" type="tel" inputmode="tel" placeholder="예: 1688-1825">
+              <input spellcheck="false" id="fTel" type="tel" inputmode="tel" placeholder="예: 1688-1825">
             </div>
           </div>
           <div class="field">
             <label for="fAddress">주소</label>
-            <input id="fAddress" type="text" autocomplete="street-address" placeholder="사업장 주소">
+            <input spellcheck="false" id="fAddress" type="text" autocomplete="street-address" placeholder="사업장 주소">
           </div>
           <div class="field">
             <label for="fCopyright">하단 카피라이트 문구</label>
-            <input id="fCopyright" type="text" placeholder="© 2026 래티브플랫폼.">
+            <input spellcheck="false" id="fCopyright" type="text" placeholder="© 2026 래티브플랫폼.">
           </div>
           <div class="panel-actions">
             <button type="submit" class="abtn abtn-gold" id="footerSaveBtn">하단 정보 저장</button>
