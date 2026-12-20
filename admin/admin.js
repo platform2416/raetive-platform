@@ -3,6 +3,7 @@
    · 비밀번호 로그인
    · 비밀번호 설정·변경
    · site_settings(홈페이지 문구·연락처) 수정
+   · site_settings(홈페이지 하단 사업자 정보) 수정
    · trust_cards(신뢰 카드) 추가·수정·삭제·정렬·노출
    ========================================================= */
 (function () {
@@ -48,6 +49,18 @@
   var cardsList = $("#cardsList");
   var cardsEmpty = $("#cardsEmpty");
   var addCardBtn = $("#addCardBtn");
+
+  var footerForm = $("#footerForm");
+  var footerSaveBtn = $("#footerSaveBtn");
+  var footerMsg = $("#footerMsg");
+
+  var FOOTER_FIELDS = [
+    { sel: "#fCompany", key: "footer_company", def: "래티브플랫폼" },
+    { sel: "#fBizNo", key: "footer_biz_no", def: "등록 예정" },
+    { sel: "#fCeo", key: "footer_ceo", def: "윤중현" },
+    { sel: "#fTel", key: "footer_tel", def: "1688-1825" },
+    { sel: "#fAddress", key: "footer_address", def: "사업장 주소 입력" }
+  ];
 
   pwEmail.value = DEFAULT_ID;
 
@@ -129,6 +142,7 @@
     newPassword2.value = "";
     setMsg(pwChangeMsg, "", "");
     setMsg(settingsMsg, "", "");
+    setMsg(footerMsg, "", "");
     setMsg(loginMsg, "", "");
   }
 
@@ -146,6 +160,7 @@
       userEmail.textContent = (userMail === DEFAULT_EMAIL) ? DEFAULT_ID : userMail;
       if (!wasLoggedIn) {
         resetLoginForms();
+        fillFooter({});
         loadSettings();
         loadCards();
       }
@@ -221,10 +236,47 @@
         var k = input.getAttribute("data-setting");
         if (Object.prototype.hasOwnProperty.call(map, k) && map[k] != null) input.value = map[k];
       });
+      fillFooter(map);
     }, function (err) {
       setMsg(settingsMsg, "설정을 불러오지 못했습니다. " + translateAuthError(err), "error");
     });
   }
+
+  /* ---------- 홈페이지 하단 정보(site_settings) ---------- */
+  function fillFooter(map) {
+    FOOTER_FIELDS.forEach(function (f) {
+      var input = $(f.sel);
+      if (!input) return;
+      var has = map && Object.prototype.hasOwnProperty.call(map, f.key) && map[f.key] != null && String(map[f.key]).trim() !== "";
+      input.value = has ? String(map[f.key]) : f.def;
+    });
+  }
+
+  footerForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!currentSession) { setMsg(footerMsg, "로그인이 필요합니다.", "error"); return; }
+    var now = new Date().toISOString();
+    var rows = FOOTER_FIELDS.map(function (f) {
+      var input = $(f.sel);
+      return { key: f.key, value: input ? input.value.trim() : "", updated_at: now };
+    });
+    setBusy(footerSaveBtn, true);
+    setMsg(footerMsg, "저장 중…", "");
+    sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
+      setBusy(footerSaveBtn, false);
+      if (res.error) {
+        setMsg(footerMsg, "저장 실패: " + translateAuthError(res.error), "error");
+        toast("저장에 실패했습니다.", true);
+        return;
+      }
+      setMsg(footerMsg, "저장했습니다.", "ok");
+      toast("저장했습니다.");
+    }, function (err) {
+      setBusy(footerSaveBtn, false);
+      setMsg(footerMsg, "저장 실패: " + translateAuthError(err), "error");
+      toast("저장에 실패했습니다.", true);
+    });
+  });
 
   settingsForm.addEventListener("submit", function (e) {
     e.preventDefault();

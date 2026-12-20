@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=6">
+  <link rel="stylesheet" href="admin.css?v=7">
 </head>
 <body>
 
@@ -136,11 +136,49 @@
         <p class="empty-msg" id="cardsEmpty" hidden>등록된 카드가 없습니다. [새 카드 추가]로 만들어 보세요.</p>
       </section>
 
+      <!-- 홈페이지 하단 정보 -->
+      <section class="panel" aria-labelledby="footer-title">
+        <div class="panel-head">
+          <h2 id="footer-title">홈페이지 하단 정보</h2>
+          <p class="panel-desc">저장하면 홈페이지 하단 사업자 정보에 바로 반영됩니다.</p>
+        </div>
+        <form id="footerForm" class="form-grid" novalidate>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fCompany">상호</label>
+              <input id="fCompany" type="text" autocomplete="organization" placeholder="예: 래티브플랫폼">
+            </div>
+            <div class="field">
+              <label for="fBizNo">사업자번호</label>
+              <input id="fBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fCeo">이름</label>
+              <input id="fCeo" type="text" autocomplete="name" placeholder="대표자 이름">
+            </div>
+            <div class="field">
+              <label for="fTel">연락처</label>
+              <input id="fTel" type="tel" inputmode="tel" placeholder="예: 1688-1825">
+            </div>
+          </div>
+          <div class="field">
+            <label for="fAddress">주소</label>
+            <input id="fAddress" type="text" autocomplete="street-address" placeholder="사업장 주소">
+          </div>
+          <div class="panel-actions">
+            <button type="submit" class="abtn abtn-gold" id="footerSaveBtn">하단 정보 저장</button>
+            <span class="inline-msg" id="footerMsg" role="status"></span>
+          </div>
+        </form>
+      </section>
+
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=6"></script>
+  <script src="../assets/js/config.js?v=7"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=6"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 ## 콘텐츠 (Supabase)
 
 - 테이블 `trust_cards` — `#news` 카드(배지·제목·설명·버튼 문구·정렬 순서·노출 여부). 읽기는 공개, 쓰기는 관리자 로그인 세션만.
-- 테이블 `site_settings` — `hero_title`, `hero_sub`, `news_title`, `news_sub`, `contact_tel`.
+- 테이블 `site_settings` — `hero_title`, `hero_sub`, `news_title`, `news_sub`, `contact_tel`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`.
 - 관리자: https://platform2416.github.io/raetive-platform/admin/ — 이메일 인증코드(OTP) 또는 비밀번호로 로그인, 로그인 후 비밀번호 설정·변경 가능.
 
 ## 문의·다운로드

@@ -1085,6 +1085,7 @@ section { scroll-margin-top: var(--header-h); }
   line-height: 1.9;
   color: #6d7f96;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .footer-biz a { color: #a7b9cf; font-weight: 600; }
 .footer-copy { margin-top: 14px; font-size: 12px; color: #47566a; }
