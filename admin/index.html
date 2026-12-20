@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko-KR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050912">
+  <title>래티브플랫폼 | 관리자</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+
+  <header class="admin-header">
+    <div class="admin-wrap header-inner">
+      <a class="admin-brand" href="../" aria-label="래티브플랫폼 홈페이지">
+        <span class="brand-name">래티브플랫폼</span>
+        <span class="brand-tag">관리자</span>
+      </a>
+      <div class="header-actions">
+        <a class="abtn abtn-ghost abtn-sm" href="../">홈페이지 보기</a>
+        <button type="button" class="abtn abtn-ghost abtn-sm" id="logoutBtn" hidden>로그아웃</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-wrap admin-main">
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- ===== 로그인 ===== -->
+    <section class="panel login-panel" id="loginView" aria-labelledby="login-title">
+      <div class="panel-head">
+        <h1 id="login-title">관리자 로그인</h1>
+        <p class="panel-desc">등록된 관리자 이메일로만 로그인할 수 있습니다.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="로그인 방식">
+        <button type="button" class="tab is-active" role="tab" id="tabOtp" aria-selected="true" aria-controls="otpForm" data-tab="otp">이메일 인증코드</button>
+        <button type="button" class="tab" role="tab" id="tabPw" aria-selected="false" aria-controls="pwForm" data-tab="pw">비밀번호</button>
+      </div>
+
+      <form class="login-form" id="otpForm" novalidate>
+        <div class="field">
+          <label for="otpEmail">관리자 이메일</label>
+          <input id="otpEmail" name="email" type="email" inputmode="email" autocomplete="username" value="platform2416@gmail.com" required>
+        </div>
+        <div id="otpStep1">
+          <button type="submit" class="abtn abtn-gold abtn-block" id="sendOtpBtn">인증코드 받기</button>
+        </div>
+        <div id="otpStep2" hidden>
+          <div class="field">
+            <label for="otpCode">인증코드 6자리</label>
+            <input id="otpCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+          </div>
+          <button type="submit" class="abtn abtn-gold abtn-block" id="verifyOtpBtn">인증코드로 로그인</button>
+          <button type="button" class="link-btn" id="resendOtpBtn">코드 다시 받기</button>
+        </div>
+        <p class="field-hint">메일로 받은 6자리 숫자를 입력하세요. 처음 로그인한 뒤에는 아래에서 비밀번호를 설정해 다음부터 비밀번호로 바로 로그인할 수 있습니다.</p>
+      </form>
+
+      <form class="login-form" id="pwForm" novalidate hidden>
+        <div class="field">
+          <label for="pwEmail">관리자 이메일</label>
+          <input id="pwEmail" name="email" type="email" inputmode="email" autocomplete="username" value="platform2416@gmail.com" required>
+        </div>
+        <div class="field">
+          <label for="pwPassword">비밀번호</label>
+          <input id="pwPassword" name="password" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+        </div>
+        <button type="submit" class="abtn abtn-gold abtn-block" id="pwLoginBtn">비밀번호로 로그인</button>
+        <p class="field-hint">비밀번호를 아직 설정하지 않았다면 [이메일 인증코드]로 로그인한 뒤 [비밀번호 설정·변경]에서 설정하세요.</p>
+      </form>
+
+      <p class="form-msg" id="loginMsg" role="alert" hidden></p>
+    </section>
+
+    <!-- ===== 관리 화면 ===== -->
+    <section id="adminView" hidden aria-label="관리자 도구">
+
+      <div class="admin-status panel">
+        <div>
+          <p class="status-label">로그인된 관리자</p>
+          <p class="status-email" id="userEmail">-</p>
+        </div>
+        <div class="header-actions">
+          <a class="abtn abtn-ghost abtn-sm" href="../" target="_blank" rel="noopener">홈페이지 보기</a>
+          <button type="button" class="abtn abtn-ghost abtn-sm" id="logoutBtn2">로그아웃</button>
+        </div>
+      </div>
+
+      <!-- 비밀번호 설정·변경 -->
+      <section class="panel" aria-labelledby="pw-title">
+        <div class="panel-head">
+          <h2 id="pw-title">비밀번호 설정·변경</h2>
+          <p class="panel-desc">이메일 인증코드로 로그인한 상태에서 비밀번호를 정해 두면 다음부터 비밀번호로 바로 로그인할 수 있습니다.</p>
+        </div>
+        <form id="pwChangeForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="newPassword">새 비밀번호 (6자 이상)</label>
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
+          </div>
+          <div class="field">
+            <label for="newPassword2">새 비밀번호 확인</label>
+            <input id="newPassword2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
+          </div>
+          <div class="panel-actions">
+            <button type="submit" class="abtn abtn-gold" id="pwSaveBtn">비밀번호 저장</button>
+            <span class="inline-msg" id="pwChangeMsg" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- 사이트 설정 -->
+      <section class="panel" aria-labelledby="settings-title">
+        <div class="panel-head">
+          <h2 id="settings-title">홈페이지 문구·연락처</h2>
+          <p class="panel-desc">저장하면 홈페이지를 새로 열었을 때 바로 반영됩니다.</p>
+        </div>
+        <form id="settingsForm" class="form-grid" novalidate>
+          <div class="field">
+            <label for="set-hero_title">메인 제목 <small>(줄바꿈으로 두 줄 구분)</small></label>
+            <textarea id="set-hero_title" data-setting="hero_title" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="set-hero_sub">메인 소개 문구</label>
+            <textarea id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="set-news_title">기준 섹션 제목</label>
+            <input id="set-news_title" data-setting="news_title" type="text">
+          </div>
+          <div class="field">
+            <label for="set-news_sub">기준 섹션 소개 문구</label>
+            <textarea id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="set-contact_tel">대표 상담 번호</label>
+            <input id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
+          </div>
+          <div class="panel-actions">
+            <button type="submit" class="abtn abtn-gold" id="settingsSaveBtn">저장</button>
+            <span class="inline-msg" id="settingsMsg" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- 신뢰 카드 -->
+      <section class="panel" aria-labelledby="cards-title">
+        <div class="panel-head panel-head-row">
+          <div>
+            <h2 id="cards-title">신뢰할 수 있는 플랫폼 기준 카드</h2>
+            <p class="panel-desc">노출 여부를 켠 카드만 홈페이지에 정렬 순서대로 보입니다.</p>
+          </div>
+          <button type="button" class="abtn abtn-outline" id="addCardBtn">+ 새 카드 추가</button>
+        </div>
+        <div class="cards-list" id="cardsList" aria-live="polite"></div>
+        <p class="empty-msg" id="cardsEmpty" hidden>등록된 카드가 없습니다. [새 카드 추가]로 만들어 보세요.</p>
+      </section>
+
+    </section>
+  </main>
+
+  <script src="../assets/js/config.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

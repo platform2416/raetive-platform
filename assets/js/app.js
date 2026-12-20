@@ -9,6 +9,132 @@
   var CFG = window.RAETIVE_CONFIG || {};
   var SMS_LINK = CFG.smsLink || "sms:16881825";
 
+  /* ---------- 연락처 표시·링크 반영 ---------- */
+  function digitsOf(v) { return String(v == null ? "" : v).replace(/[^0-9]/g, ""); }
+  function formatTel(d) {
+    if (d.length === 11) return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+    if (d.length === 10) return d.slice(0, 2) === "02" ? d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6) : d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6);
+    if (d.length === 8) return d.slice(0, 4) + "-" + d.slice(4);
+    if (d.length === 9) return d.slice(0, 2) + "-" + d.slice(2, 5) + "-" + d.slice(5);
+    return d;
+  }
+  function applyTel(raw) {
+    var digits = digitsOf(raw);
+    if (!digits) return;
+    var pretty = formatTel(digits);
+    SMS_LINK = "sms:" + digits;
+    CFG.tel = pretty;
+    CFG.telLink = "tel:" + digits;
+    CFG.smsLink = SMS_LINK;
+    $all("[data-tel-text]").forEach(function (el) { el.textContent = pretty; });
+    $all("[data-tel-link]").forEach(function (el) { el.setAttribute("href", "tel:" + digits); });
+    $all("[data-sms-link]").forEach(function (el) { el.setAttribute("href", "sms:" + digits); });
+  }
+
+  /* ---------- Supabase 콘텐츠 동기화 ---------- */
+  function fetchJson(url) {
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 5000) : null;
+    var opts = {
+      headers: {
+        apikey: CFG.supabaseKey,
+        Authorization: "Bearer " + CFG.supabaseKey,
+        Accept: "application/json"
+      },
+      cache: "no-store"
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function renderCards(cards) {
+    var grid = $("#news .news-grid");
+    if (!grid) return;
+    var frag = document.createDocumentFragment();
+    cards.forEach(function (c) {
+      if (!c) return;
+      var card = document.createElement("article");
+      card.className = "news-card reveal in";
+
+      var meta = document.createElement("div");
+      meta.className = "news-meta";
+      if (c.badge) {
+        var badge = document.createElement("span");
+        badge.className = "news-source";
+        badge.textContent = c.badge;
+        meta.appendChild(badge);
+      }
+      card.appendChild(meta);
+
+      var h3 = document.createElement("h3");
+      h3.textContent = c.title || "";
+      card.appendChild(h3);
+
+      var p = document.createElement("p");
+      p.textContent = c.description || "";
+      card.appendChild(p);
+
+      var a = document.createElement("a");
+      a.className = "news-link news-link-gold";
+      a.href = "#contact";
+      a.appendChild(document.createTextNode(c.cta_label || "도입 상담하기"));
+      a.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
+      card.appendChild(a);
+
+      frag.appendChild(card);
+    });
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    grid.appendChild(frag);
+  }
+
+  function setHeroTitle(text) {
+    var h1 = $("#hero-title");
+    if (!h1 || !text) return;
+    var lines = String(text).split(/\r?\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!lines.length) return;
+    while (h1.firstChild) h1.removeChild(h1.firstChild);
+    lines.forEach(function (line, i) {
+      if (i > 0) h1.appendChild(document.createElement("br"));
+      if (i === lines.length - 1 && lines.length > 1) {
+        var span = document.createElement("span");
+        span.className = "grad-text";
+        span.textContent = line;
+        h1.appendChild(span);
+      } else {
+        h1.appendChild(document.createTextNode(line));
+      }
+    });
+  }
+
+  function loadContent() {
+    if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") return;
+    var base = String(CFG.supabaseUrl).replace(/\/$/, "") + "/rest/v1/";
+
+    fetchJson(base + "trust_cards?select=*&is_visible=eq.true&order=sort_order.asc")
+      .then(function (rows) { if (Array.isArray(rows) && rows.length) renderCards(rows); })
+      .catch(function () { /* 실패 시 HTML 기본 카드 유지 */ });
+
+    fetchJson(base + "site_settings?select=*")
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return;
+        var map = {};
+        rows.forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
+        if (map.hero_title) setHeroTitle(map.hero_title);
+        if (map.hero_sub) { var heroSub = $("#hero-sub"); if (heroSub) heroSub.textContent = map.hero_sub; }
+        if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
+        if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
+        if (map.contact_tel) applyTel(map.contact_tel);
+      })
+      .catch(function () { /* 실패 시 HTML 기본값 유지 */ });
+  }
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -223,4 +349,7 @@
       try { history.replaceState(null, "", href); } catch (err) {}
     });
   });
+
+  /* ---------- Supabase 콘텐츠 반영(실패 시 기본 HTML 유지) ---------- */
+  loadContent();
 })();

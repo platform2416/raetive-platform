@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
 </head>
 <body id="top">
 
@@ -46,7 +46,7 @@
         <div class="hero-copy">
           <p class="badge"><span class="badge-dot" aria-hidden="true"></span>전국 배달대행 플랫폼</p>
           <h1 id="hero-title">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
-          <p class="hero-lead">사장님 정성 그대로, 지사·매장·라이더가 하나로 움직입니다. 배차부터 자동 정산·세무까지 현장에 딱 맞췄습니다.</p>
+          <p class="hero-lead" id="hero-sub">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
 
           <div class="hero-cta">
             <a class="btn btn-gold" href="#contact">배달대행 · 창업 문의</a>
@@ -145,14 +145,13 @@
       <div class="container">
         <div class="section-head reveal">
           <h2 id="news-title">신뢰할 수 있는 플랫폼 기준</h2>
-          <p class="section-sub">실제 제도와 정책 흐름을 기반으로, 지사 운영에 필요한 기준을 갖췄습니다.</p>
+          <p class="section-sub" id="news-sub">실제 제도와 정책 흐름을 기반으로, 지사 운영에 필요한 기준을 갖췄습니다.</p>
         </div>
 
         <div class="news-grid">
           <article class="news-card reveal">
             <div class="news-meta">
-              <span class="news-source">국토교통부 발표</span>
-              <time datetime="2026-12-20">2026.12.20</time>
+              <span class="news-source">국토교통부 인증</span>
             </div>
             <h3>국토부 소화물인증 플랫폼 기반 운영</h3>
             <p>국토교통부 소화물배송대행서비스사업자 인증을 유지한 ‘래티브’ 프로그램 기반의 안정적인 배차·관제와 운전자격·보험 관리 체계를 제공합니다.</p>
@@ -161,8 +160,7 @@
 
           <article class="news-card reveal">
             <div class="news-meta">
-              <span class="news-source">중기부 발표</span>
-              <time datetime="2026-12-03">2026.12.03</time>
+              <span class="news-source">상생배달앱 대응</span>
             </div>
             <h3>2027 상생배달앱 확대 정책 대응</h3>
             <p>정부 1,240억 원 규모 상생배달앱 육성 흐름에 맞춰 공공·민간 주문앱과 매장 POS 연동을 한 번에 지원합니다.</p>
@@ -171,8 +169,7 @@
 
           <article class="news-card reveal">
             <div class="news-meta">
-              <span class="news-source">업계 동향</span>
-              <time datetime="2026-12">2026.12</time>
+              <span class="news-source">정산·세무 자동화</span>
             </div>
             <h3>지사장님을 위한 투명한 정산·세무</h3>
             <p>실시간 입출금과 완료콜 자동 집계, 원천세·부가세 세무 자료 정리까지 지사 운영의 핵심을 뒷받침합니다.</p>
@@ -278,11 +275,11 @@
           <aside class="contact-aside reveal">
             <div class="aside-card">
               <p class="aside-label">대표 상담 번호</p>
-              <a class="aside-tel" href="tel:16881825">1688-1825</a>
+              <a class="aside-tel" href="tel:16881825" data-tel-link data-tel-text>1688-1825</a>
               <p class="aside-desc">전화 또는 문자로 편하게 문의해 주세요.</p>
               <div class="aside-actions">
-                <a class="btn btn-gold btn-block" href="tel:16881825">전화 상담하기</a>
-                <a class="btn btn-outline btn-block" href="sms:16881825">문자 상담하기</a>
+                <a class="btn btn-gold btn-block" href="tel:16881825" data-tel-link>전화 상담하기</a>
+                <a class="btn btn-outline btn-block" href="sms:16881825" data-sms-link>문자 상담하기</a>
               </div>
             </div>
           </aside>
@@ -299,8 +296,8 @@
           </div>
           <textarea class="result-text" id="resultText" readonly rows="7" aria-label="문의 내용"></textarea>
           <div class="result-actions">
-            <a class="btn btn-gold" id="resultSms" href="sms:16881825">문자로 보내기</a>
-            <a class="btn btn-outline" href="tel:16881825">전화 상담</a>
+            <a class="btn btn-gold" id="resultSms" href="sms:16881825" data-sms-link>문자로 보내기</a>
+            <a class="btn btn-outline" href="tel:16881825" data-tel-link>전화 상담</a>
             <button class="btn btn-ghost" type="button" id="copyResult">내용 복사</button>
           </div>
           <p class="result-msg" id="copyMsg" role="status" hidden>복사되었습니다.</p>
@@ -333,7 +330,7 @@
       </div>
 
       <div class="footer-biz">
-        <p>상호: 래티브플랫폼 | 대표자: 윤중현 | 사업자등록번호: [등록 예정] | 통신판매업신고: [신고 예정] | 고객센터: <a href="tel:16881825">1688-1825</a> | 주소: [사업장 주소 입력]</p>
+        <p>상호: 래티브플랫폼 | 대표자: 윤중현 | 사업자등록번호: [등록 예정] | 통신판매업신고: [신고 예정] | 고객센터: <a href="tel:16881825" data-tel-link data-tel-text>1688-1825</a> | 주소: [사업장 주소 입력]</p>
       </div>
       <p class="footer-copy">© 2026 래티브플랫폼.</p>
     </div>
@@ -388,7 +385,7 @@
         <h4>6. 이용자의 권리</h4>
         <p>이용자는 언제든지 자신의 개인정보 열람·정정·삭제·처리 정지를 요청할 수 있으며, 회사는 지체 없이 조치합니다.</p>
         <h4>7. 문의처</h4>
-        <p>개인정보 관련 문의: 고객센터 1688-1825</p>
+        <p>개인정보 관련 문의: 고객센터 <span data-tel-text>1688-1825</span></p>
         <p class="legal-date">시행일: 2026년 12월 20일</p>
       </div>
     </div>
@@ -410,17 +407,17 @@
         ② 월 운영 플랜: 이용 시작 전에는 전액 환불, 이용 시작 후에는 이용 일수에 비례하여 계산한 금액을 공제하고 환불합니다.<br>
         ③ 연간 운영 플랜: 이용 개월 수에 월 요금을 적용한 금액을 공제하고 환불합니다.</p>
         <h4>제4조 (환불 절차)</h4>
-        <p>환불 요청은 고객센터(1688-1825) 또는 문자로 접수하며, 회사는 접수일로부터 영업일 기준 7일 이내에 확인 후 결제 수단으로 환불합니다. 카드 결제 취소는 카드사 처리 일정에 따라 3~7영업일이 추가로 걸릴 수 있습니다.</p>
+        <p>환불 요청은 고객센터(<span data-tel-text>1688-1825</span>) 또는 문자로 접수하며, 회사는 접수일로부터 영업일 기준 7일 이내에 확인 후 결제 수단으로 환불합니다. 카드 결제 취소는 카드사 처리 일정에 따라 3~7영업일이 추가로 걸릴 수 있습니다.</p>
         <h4>제5조 (환불이 제한되는 경우)</h4>
         <p>이용자의 귀책으로 서비스가 정지되었거나, 약관을 위반하여 이용이 제한된 경우, 이미 제공이 완료된 용역 부분은 환불 대상에서 제외될 수 있습니다.</p>
         <h4>제6조 (문의)</h4>
-        <p>환불·취소 문의: 고객센터 1688-1825</p>
+        <p>환불·취소 문의: 고객센터 <span data-tel-text>1688-1825</span></p>
         <p class="legal-date">시행일: 2026년 12월 20일</p>
       </div>
     </div>
   </div>
 
-  <script src="assets/js/config.js" defer></script>
-  <script src="assets/js/app.js" defer></script>
+  <script src="assets/js/config.js?v=4" defer></script>
+  <script src="assets/js/app.js?v=4" defer></script>
 </body>
 </html>
