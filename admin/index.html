@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=5">
+  <link rel="stylesheet" href="admin.css?v=6">
 </head>
 <body>
 
@@ -35,13 +35,13 @@
     <section class="panel login-panel" id="loginView" aria-labelledby="login-title">
       <div class="panel-head">
         <h1 id="login-title">관리자 로그인</h1>
-        <p class="panel-desc">등록된 관리자 이메일과 비밀번호로 로그인합니다.</p>
+        <p class="panel-desc">관리자 아이디와 비밀번호로 로그인합니다.</p>
       </div>
 
       <form class="login-form" id="pwForm" novalidate>
         <div class="field">
-          <label for="pwEmail">관리자 이메일</label>
-          <input id="pwEmail" name="email" type="email" inputmode="email" autocomplete="username" value="platform2416@gmail.com" required>
+          <label for="pwEmail">관리자 아이디</label>
+          <input id="pwEmail" name="email" type="text" inputmode="text" autocomplete="username" value="admin" placeholder="아이디 입력" required>
         </div>
         <div class="field">
           <label for="pwPassword">비밀번호</label>
@@ -139,8 +139,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=5"></script>
+  <script src="../assets/js/config.js?v=6"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=5"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>

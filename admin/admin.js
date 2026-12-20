@@ -9,6 +9,7 @@
   "use strict";
 
   var CFG = window.RAETIVE_CONFIG || {};
+  var DEFAULT_ID = "admin";
   var DEFAULT_EMAIL = CFG.adminEmail || "platform2416@gmail.com";
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -48,7 +49,7 @@
   var cardsEmpty = $("#cardsEmpty");
   var addCardBtn = $("#addCardBtn");
 
-  pwEmail.value = DEFAULT_EMAIL;
+  pwEmail.value = DEFAULT_ID;
 
   /* ---------- 공통 메시지 ---------- */
   var toastTimer = null;
@@ -71,7 +72,7 @@
 
   function translateAuthError(err) {
     var s = String((err && (err.message || err.error_description || err.msg || err.msg)) || "");
-    if (/Invalid login credentials/i.test(s)) return "이메일 또는 비밀번호가 올바르지 않습니다.";
+    if (/Invalid login credentials/i.test(s)) return "아이디 또는 비밀번호가 올바르지 않습니다.";
     if (/Email logins are disabled|Email not confirmed/i.test(s)) return "이메일 로그인이 허용되지 않았습니다.";
     if (/Signups not allowed|Signup.*disabled/i.test(s)) return "등록된 관리자 계정이 아닙니다.";
     if (/rate limit|too many|security purposes/i.test(s)) return "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.";
@@ -93,12 +94,21 @@
   /* ---------- 로그인 ---------- */
   pwForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var email = pwEmail.value.trim();
+    var rawId = pwEmail.value.trim();
     var pw = pwPassword.value;
-    if (!email || !pw) { setMsg(loginMsg, "이메일과 비밀번호를 입력해 주세요.", "error"); return; }
+    if (!rawId || !pw) { setMsg(loginMsg, "아이디와 비밀번호를 입력해 주세요.", "error"); return; }
+    var mappedEmail;
+    if (rawId.toLowerCase() === DEFAULT_ID) {
+      mappedEmail = DEFAULT_EMAIL;
+    } else if (rawId.indexOf("@") !== -1) {
+      mappedEmail = rawId;
+    } else {
+      setMsg(loginMsg, "아이디 또는 비밀번호가 올바르지 않습니다.", "error");
+      return;
+    }
     setBusy(pwLoginBtn, true);
     setMsg(loginMsg, "로그인하는 중…", "");
-    sb.auth.signInWithPassword({ email: email, password: pw })
+    sb.auth.signInWithPassword({ email: mappedEmail, password: pw })
       .then(function (res) {
         setBusy(pwLoginBtn, false);
         if (res.error) { setMsg(loginMsg, translateAuthError(res.error), "error"); return; }
@@ -132,7 +142,8 @@
     logoutBtn.hidden = !loggedIn;
 
     if (loggedIn) {
-      userEmail.textContent = session.user.email || DEFAULT_EMAIL;
+      var userMail = session.user.email || DEFAULT_EMAIL;
+      userEmail.textContent = (userMail === DEFAULT_EMAIL) ? DEFAULT_ID : userMail;
       if (!wasLoggedIn) {
         resetLoginForms();
         loadSettings();
