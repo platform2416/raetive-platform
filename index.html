@@ -27,7 +27,6 @@
       </a>
       <nav class="nav" aria-label="주요 메뉴">
         <a href="#solutions">솔루션</a>
-        <a href="#pricing">결제·도입</a>
         <a href="#download"><span class="nav-long">프로그램 다운로드</span><span class="nav-short">다운로드</span></a>
         <a href="#contact">문의</a>
       </nav>
@@ -164,72 +163,6 @@
             <ul class="tag-list"><li>무중단 서버</li><li>모바일 관리자</li><li>자동 백업</li></ul>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- ===== 도입 플랜 & PG 결제 ===== -->
-    <section class="section section-pricing" id="pricing" aria-labelledby="pricing-title">
-      <div class="container">
-        <div class="section-head reveal">
-          <p class="eyebrow eyebrow-gold">PLAN &amp; PAYMENT</p>
-          <h2 id="pricing-title">지사 도입 플랜</h2>
-          <p class="section-sub">지사 규모와 연동 범위에 맞춰 선택하세요. 아래 금액은 예시 금액이며 상담 후 확정됩니다.</p>
-        </div>
-
-        <div class="plan-grid">
-          <article class="plan-card reveal">
-            <p class="plan-kicker">초기 세팅</p>
-            <h3>도입 패키지</h3>
-            <p class="plan-desc">지사 개설 시 필요한 초기 구축을 한 번에</p>
-            <div class="plan-price"><strong>3,300,000</strong><span>원 · 1회</span></div>
-            <p class="plan-vat">VAT 별도</p>
-            <ul class="plan-features">
-              <li>지사 프로그램 설치·서버 세팅</li>
-              <li>관리자·가맹점·라이더 구성</li>
-              <li>주문앱·POS 연동 세팅</li>
-              <li>운영 담당자 1:1 교육</li>
-            </ul>
-            <button class="btn btn-outline btn-block js-pay" type="button" data-plan="setup">카드 결제하기</button>
-          </article>
-
-          <article class="plan-card featured reveal">
-            <span class="plan-badge">추천</span>
-            <p class="plan-kicker">월 운영</p>
-            <h3>월 운영 플랜</h3>
-            <p class="plan-desc">지사 운영에 필요한 기능을 매달 이용</p>
-            <div class="plan-price"><strong>550,000</strong><span>원 · 월</span></div>
-            <p class="plan-vat">VAT 별도</p>
-            <ul class="plan-features">
-              <li>지사 프로그램·라이더 앱 운영</li>
-              <li>365일 서버 운영·자동 백업</li>
-              <li>기능 업데이트·기술 지원</li>
-              <li>세무·정산 자료 자동 생성</li>
-            </ul>
-            <button class="btn btn-gold btn-block js-pay" type="button" data-plan="monthly">카드 결제하기</button>
-          </article>
-
-          <article class="plan-card reveal">
-            <p class="plan-kicker">연간 운영</p>
-            <h3>연간 운영 플랜</h3>
-            <p class="plan-desc">1년 단위 계약으로 운영 비용을 절감</p>
-            <div class="plan-price"><strong>5,500,000</strong><span>원 · 년</span></div>
-            <p class="plan-vat">VAT 별도</p>
-            <ul class="plan-features">
-              <li>월 운영 플랜 전체 포함</li>
-              <li>2개월분 요금 절감</li>
-              <li>우선 기술 지원</li>
-              <li>연간 정산 리포트 제공</li>
-            </ul>
-            <button class="btn btn-outline btn-block js-pay" type="button" data-plan="yearly">카드 결제하기</button>
-          </article>
-        </div>
-
-        <div class="pay-trust reveal">
-          <div class="pay-trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>토스페이먼츠 보안 결제창 연동</span></div>
-          <div class="pay-trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>카드 결제 즉시 접수</span></div>
-          <div class="pay-trust-item"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4z"/><path d="M4 10h16"/></svg><span>세금계산서 발행·계좌 이체 상담</span></div>
-        </div>
-        <p class="pricing-note reveal">표시된 금액은 예시 금액이며 부가세 별도입니다. 지사 규모와 연동 범위에 따라 상담 후 최종 금액이 확정됩니다. 결제는 도입 상담 후 진행되며, PG 심사 전에는 상담·계좌 이체 안내로 연결됩니다.</p>
       </div>
     </section>
 
@@ -389,7 +322,6 @@
         </div>
         <nav class="footer-nav" aria-label="바닥글 메뉴">
           <a href="#solutions">솔루션</a>
-          <a href="#pricing">결제·도입</a>
           <a href="#download">프로그램 다운로드</a>
           <a href="#contact">문의</a>
         </nav>
@@ -410,19 +342,6 @@
     </div>
   </footer>
 
-  <!-- ===== 모달: 카드 결제 안내 ===== -->
-  <div class="modal" id="modalPay" role="dialog" aria-modal="true" aria-labelledby="modalPayTitle" hidden>
-    <div class="modal-backdrop" data-close></div>
-    <div class="modal-card">
-      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <p class="modal-eyebrow eyebrow-gold">CARD PAYMENT</p>
-      <h3 class="modal-title" id="modalPayTitle">카드 결제 안내</h3>
-      <div class="pay-summary" id="paySummary"></div>
-      <div class="pay-body" id="payBody"></div>
-      <div class="modal-actions" id="payActions"></div>
-    </div>
-  </div>
-
   <!-- ===== 모달: 이용약관 ===== -->
   <div class="modal" id="modalTerms" role="dialog" aria-modal="true" aria-labelledby="modalTermsTitle" hidden>
     <div class="modal-backdrop" data-close></div>
@@ -440,7 +359,7 @@
         <h4>제4조 (서비스의 제공)</h4>
         <p>회사는 실시간 배차·위치 관제, 정산·세무 자료 생성, POS·주문앱 연동, 서버 운영 및 기술 지원 등의 서비스를 제공합니다. 서비스 내용은 도입 계약과 상담 결과에 따라 달라질 수 있습니다.</p>
         <h4>제5조 (이용료 및 결제)</h4>
-        <p>이용료는 홈페이지에 안내된 플랜 또는 별도 계약에 따르며, 부가세는 별도입니다. 카드 결제·계좌 이체·세금계산서 발행 등 세부 방법은 상담을 통해 안내합니다.</p>
+        <p>이용료는 별도 계약에 따르며, 부가세는 별도입니다. 계좌 이체·세금계산서 발행 등 세부 방법은 상담을 통해 안내합니다.</p>
         <h4>제6조 (이용자의 의무)</h4>
         <p>이용자는 계정 정보를 선량하게 관리해야 하며, 타인에게 양도·대여하거나 서비스를 무단으로 복제·배포·개조할 수 없습니다. 관련 법령 및 배달대행 운영 규정을 준수해야 합니다.</p>
         <h4>제7조 (책임의 제한)</h4>
@@ -507,7 +426,6 @@
     </div>
   </div>
 
-  <script src="https://js.tosspayments.com/v2/standard" defer></script>
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/app.js" defer></script>
 </body>
