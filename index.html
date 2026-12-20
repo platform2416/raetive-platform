@@ -178,18 +178,24 @@
         <div class="download-grid">
           <article class="download-card reveal">
             <div class="dl-ico"><img src="assets/img/app-admin.png" alt="" width="180" height="180"></div>
-            <p class="dl-os">Windows PC · .msi</p>
-            <h3>래티브 관리자 PC</h3>
+            <p class="dl-os">Windows PC · 모바일</p>
+            <h3>래티브 관리자</h3>
             <p class="dl-desc">지사 관리자용 통합 관제·정산 프로그램</p>
-            <a class="btn btn-outline btn-block" href="https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvCompanyPcSetup.msi?v=1.46.0" download>관리자 PC 다운로드</a>
+            <div class="dl-btn-row">
+              <a class="btn btn-outline btn-block" href="https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvCompanyPcSetup.msi?v=1.46.0" download>관리자 PC</a>
+              <button class="btn btn-outline btn-block js-modal" type="button" data-modal="modalComing" aria-haspopup="dialog">관리자 (모바일)</button>
+            </div>
           </article>
 
           <article class="download-card reveal">
             <div class="dl-ico"><img src="assets/img/app-shop.png" alt="" width="180" height="180"></div>
-            <p class="dl-os">Windows PC · .msi</p>
-            <h3>래티브 가맹점 PC</h3>
+            <p class="dl-os">Windows PC · Android</p>
+            <h3>래티브 가맹점</h3>
             <p class="dl-desc">가맹점 주문 접수·배차 요청 프로그램</p>
-            <a class="btn btn-outline btn-block" href="https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvShopPcSetup.msi?v=1.37.0" download>가맹점 PC 다운로드</a>
+            <div class="dl-btn-row">
+              <a class="btn btn-outline btn-block" href="https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvShopPcSetup.msi?v=1.37.0" download>가맹점 PC</a>
+              <a class="btn btn-outline btn-block" href="https://play.google.com/store/apps/details?id=herodv.spidor.shopuser.mobileapp" target="_blank" rel="noopener">가맹점 (모바일)</a>
+            </div>
           </article>
 
           <article class="download-card reveal">
@@ -197,19 +203,11 @@
             <p class="dl-os">Android · iOS</p>
             <h3>래티브 라이더</h3>
             <p class="dl-desc">라이더 배달·정산 모바일 앱</p>
-            <div class="dl-btn-row">
-              <a class="btn btn-outline btn-block" href="https://play.google.com/store/apps/details?id=ractive.driver.mobileapp" target="_blank" rel="noopener">Android</a>
-              <a class="btn btn-outline btn-block" href="https://apps.apple.com/kr/app/id6801440073" target="_blank" rel="noopener">iOS</a>
-            </div>
             <p class="dl-aside">Android 앱은 Google Play 재등록 준비 중입니다. 연결되지 않으면 1688-1825로 문의해 주세요.</p>
-          </article>
-
-          <article class="download-card reveal">
-            <div class="dl-ico"><img src="assets/img/app-shop.png" alt="" width="180" height="180"></div>
-            <p class="dl-os">Android</p>
-            <h3>래티브 가맹점</h3>
-            <p class="dl-desc">가맹점 모바일 주문·배달 앱</p>
-            <a class="btn btn-outline btn-block" href="https://play.google.com/store/apps/details?id=herodv.spidor.shopuser.mobileapp" target="_blank" rel="noopener">가맹점 Android 다운로드</a>
+            <div class="dl-btn-row">
+              <a class="btn btn-outline btn-block" href="https://play.google.com/store/apps/details?id=ractive.driver.mobileapp" target="_blank" rel="noopener">라이더 (안드로이드)</a>
+              <a class="btn btn-outline btn-block" href="https://apps.apple.com/kr/app/id6801440073" target="_blank" rel="noopener">라이더 (아이폰)</a>
+            </div>
           </article>
         </div>
 
@@ -341,6 +339,22 @@
       <p class="footer-copy">© 2026 래티브플랫폼. All rights reserved.</p>
     </div>
   </footer>
+
+  <!-- ===== 모달: 관리자 모바일 준비 중 안내 ===== -->
+  <div class="modal" id="modalComing" role="dialog" aria-modal="true" aria-labelledby="modalComingTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <p class="modal-eyebrow">NOTICE</p>
+      <h3 class="modal-title" id="modalComingTitle">관리자 모바일 앱 준비 중</h3>
+      <p class="modal-notice" id="modalComingText">관리자 모바일 앱 링크 준비 중입니다. 1688-1825로 문의해 주세요.</p>
+      <div class="modal-actions">
+        <a class="btn btn-gold" href="tel:16881825">전화 상담 1688-1825</a>
+        <a class="btn btn-outline" href="sms:16881825">문자 상담</a>
+        <button class="btn btn-ghost" type="button" data-close>닫기</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ===== 모달: 이용약관 ===== -->
   <div class="modal" id="modalTerms" role="dialog" aria-modal="true" aria-labelledby="modalTermsTitle" hidden>

@@ -663,7 +663,7 @@ section { scroll-margin-top: var(--header-h); }
 /* ---------- 프로그램 다운로드 ---------- */
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 .download-card {
@@ -713,13 +713,20 @@ section { scroll-margin-top: var(--header-h); }
 }
 .download-card .btn {
   min-height: 46px;
-  padding: 11px 12px;
+  padding: 11px 8px;
   font-size: 13.5px;
   white-space: nowrap;
+  min-width: 0;
 }
-.dl-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dl-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+.dl-btn-row .btn { width: 100%; }
 .dl-aside {
-  margin-top: 10px;
+  margin: 0 0 14px;
   font-size: 11.5px;
   line-height: 1.55;
   color: #8698b0;
@@ -1056,6 +1063,9 @@ section { scroll-margin-top: var(--header-h); }
 .modal-close svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .modal-eyebrow { margin-bottom: 8px; padding-right: 44px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.2em; color: var(--cyan); }
 .modal-title { padding-right: 44px; font-size: 23px; font-weight: 800; letter-spacing: -0.04em; color: #f5f9ff; }
+.modal-notice { margin-top: 16px; font-size: 14px; line-height: 1.75; color: #aabdd5; word-break: keep-all; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.modal-actions .btn { flex: 1 1 150px; min-height: 48px; font-size: 14.5px; }
 .legal-body { margin-top: 18px; font-size: 13.5px; line-height: 1.8; color: #a9bcd4; word-break: keep-all; }
 .legal-body h4 { margin: 18px 0 6px; font-size: 14.5px; font-weight: 700; color: #e8f1fd; letter-spacing: -0.02em; }
 .legal-body h4:first-child { margin-top: 0; }
@@ -1077,7 +1087,7 @@ section { scroll-margin-top: var(--header-h); }
   .float-card { left: 16px; }
   .hero-copy { text-align: left; }
   .solution-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .download-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .download-grid { grid-template-columns: 1fr; max-width: 560px; margin: 0 auto; }
 }
 
 @media (max-width: 900px) {
@@ -1133,9 +1143,12 @@ section { scroll-margin-top: var(--header-h); }
   .solution-card p { font-size: 13.5px; }
   .tag-list { margin-top: 16px; }
 
-  .download-grid { grid-template-columns: 1fr; gap: 13px; }
-  .download-card { padding: 22px 20px; }
-  .dl-desc { margin-bottom: 18px; }
+  .download-grid { gap: 13px; }
+  .download-card { padding: 22px 18px; }
+  .download-card .btn { min-height: 44px; padding: 10px 6px; font-size: 12.2px; letter-spacing: -0.03em; }
+  .dl-btn-row { gap: 6px; }
+  .dl-desc { margin-bottom: 16px; }
+  .dl-aside { margin-bottom: 12px; font-size: 11px; }
 
   .contact-form { padding: 24px 18px; }
   .form-row.two { grid-template-columns: 1fr; gap: 0; }
@@ -1149,6 +1162,7 @@ section { scroll-margin-top: var(--header-h); }
   .modal { padding: 12px; align-items: flex-end; }
   .modal-card { padding: 26px 20px 24px; max-height: 88vh; border-radius: 20px 20px 16px 16px; }
   .modal-title { font-size: 21px; }
+  .modal-actions .btn { flex: 1 1 100%; }
 }
 
 @media (max-width: 380px) {
@@ -1157,6 +1171,9 @@ section { scroll-margin-top: var(--header-h); }
   .brand-name { font-size: 10.5px; padding-left: 5px; }
   .nav { gap: 7px; }
   .nav a { font-size: 10.2px; }
+  .download-card { padding: 20px 14px; }
+  .download-card .btn { font-size: 11.4px; padding: 10px 4px; }
+  .dl-btn-row { gap: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
