@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
-  <meta name="theme-color" content="#050912">
+  <meta name="theme-color" content="#060D1F">
   <title>래티브플랫폼 | 배달대행 지사 운영 프로그램</title>
   <meta name="description" content="사장님 정성 그대로, 지사·매장·라이더가 하나로 움직입니다. 배차부터 자동 정산·세무까지 현장에 딱 맞춘 전국 배달대행 플랫폼.">
   <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=7">
+  <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body id="top">
 
@@ -38,104 +38,122 @@
     <!-- ===== 히어로 ===== -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-bg" aria-hidden="true">
-        <span class="glow glow-cyan"></span>
-        <span class="glow glow-gold"></span>
-        <span class="grid-lines"></span>
+        <span class="hero-glow hero-glow-gold"></span>
+        <span class="hero-glow hero-glow-blue"></span>
+        <span class="hero-grid"></span>
       </div>
+
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="badge"><span class="badge-dot" aria-hidden="true"></span>전국 배달대행 플랫폼</p>
-          <h1 id="hero-title">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
-          <p class="hero-lead" id="hero-sub">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
+          <p class="badge hero-anim" style="--i:0"><span class="badge-dot" aria-hidden="true"></span>전국 배달대행 플랫폼</p>
+          <h1 id="hero-title" class="hero-anim" style="--i:1">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
+          <p class="hero-lead hero-anim" id="hero-sub" style="--i:2">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
 
-          <div class="hero-cta">
+          <div class="hero-cta hero-anim" style="--i:3">
             <a class="btn btn-gold" href="#contact">배달대행 · 창업 문의</a>
-            <a class="btn btn-outline" href="#download">프로그램 다운로드</a>
+            <a class="btn btn-glass" href="#download">프로그램 다운로드</a>
           </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="control-panel">
-            <div class="panel-head">
-              <div class="panel-title"><span class="live-dot"></span>실시간 배차 현황</div>
-              <span class="panel-chip">전국 지사</span>
+        <div class="hero-visual hero-anim" style="--i:4">
+          <div class="hero-frame">
+            <img class="hero-img" src="assets/img/hero-visual.png" alt="도심 물류·배차 네트워크 비주얼" width="1344" height="756">
+            <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+            <span class="frame-sheen" aria-hidden="true"></span>
+
+            <div class="live-card live-card-a">
+              <span class="live-label"><span class="live-dot" aria-hidden="true"></span>실시간 배차 완료</span>
+              <strong><span class="count" data-count="128">0</span>건</strong>
             </div>
 
-            <div class="panel-map">
-              <svg viewBox="0 0 420 210" preserveAspectRatio="xMidYMid slice">
-                <defs>
-                  <linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stop-color="#2DD4F5"/>
-                    <stop offset="1" stop-color="#E8C27A"/>
-                  </linearGradient>
-                </defs>
-                <g class="map-roads" fill="none" stroke="rgba(127,180,255,.14)" stroke-width="1.2">
-                  <path d="M-10 48 H430"/><path d="M-10 112 H430"/><path d="M-10 168 H430"/>
-                  <path d="M70 -10 V220"/><path d="M160 -10 V220"/><path d="M262 -10 V220"/><path d="M350 -10 V220"/>
-                  <path d="M-10 200 L200 30 L430 120" stroke="rgba(127,180,255,.09)"/>
-                </g>
-                <path d="M42 164 C 110 150, 120 86, 196 78 S 300 96, 372 42" fill="none" stroke="url(#routeGrad)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 7" class="map-route"/>
-                <g class="map-pin">
-                  <circle cx="42" cy="164" r="11" fill="rgba(45,212,245,.16)"/>
-                  <circle cx="42" cy="164" r="4.5" fill="#2DD4F5"/>
-                </g>
-                <g class="map-pin pin-gold">
-                  <circle cx="196" cy="78" r="13" fill="rgba(232,194,122,.18)"/>
-                  <circle cx="196" cy="78" r="5" fill="#E8C27A"/>
-                </g>
-                <g class="map-pin">
-                  <circle cx="300" cy="96" r="10" fill="rgba(45,212,245,.14)"/>
-                  <circle cx="300" cy="96" r="4" fill="#7FE3FF"/>
-                </g>
-                <g class="map-pin pin-gold">
-                  <circle cx="372" cy="42" r="10" fill="rgba(232,194,122,.16)"/>
-                  <circle cx="372" cy="42" r="4" fill="#E8C27A"/>
-                </g>
-              </svg>
-              <div class="map-tag tag-a"><span>배차 완료</span><strong>12건</strong></div>
-              <div class="map-tag tag-b"><span>배달 완료</span><strong>48건</strong></div>
+            <div class="live-card live-card-b">
+              <span class="live-label">이번 달 정산</span>
+              <strong><span class="count" data-count="100">0</span>% 자동 마감</strong>
             </div>
-
-            <ul class="panel-list">
-              <li><span class="dot dot-cyan"></span><div><strong>주문 접수</strong><small>가맹점 · 주문앱 연동</small></div><em>실시간</em></li>
-              <li><span class="dot dot-gold"></span><div><strong>자동 배차</strong><small>가까운 라이더 우선 배정</small></div><em>완료</em></li>
-              <li><span class="dot dot-cyan"></span><div><strong>정산 반영</strong><small>완료콜 기준 자동 집계</small></div><em>자동</em></li>
-            </ul>
-          </div>
-          <div class="float-card">
-            <span class="float-label">이번 달 정산</span>
-            <strong>자동 마감 완료</strong>
-            <div class="float-bar"><span></span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===== 핵심 서비스 ===== -->
-    <section class="section" id="solution" aria-labelledby="solution-title">
+    <!-- ===== 핵심 서비스 (좌우 슬라이드) ===== -->
+    <section class="section section-solution" id="solution" aria-labelledby="solution-title">
       <div class="container">
         <div class="section-head reveal">
-          <h2 id="solution-title">지사장·사장님·라이더가 바로 씁니다</h2>
+          <span class="eyebrow">핵심 기능</span>
+          <h2 id="solution-title">지사장·사장님·라이더가<br class="pc-br"> 바로 씁니다</h2>
         </div>
 
-        <div class="solution-grid">
-          <article class="solution-card reveal">
-            <div class="card-top"><span class="card-no">01</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span></div>
-            <h3>지사장님을 위한 운영</h3>
-            <p>피크타임 랙 없는 실시간 배차부터 자동 입출금·원천세·부가세 정산까지 휴대폰 하나로 관리합니다.</p>
-          </article>
+        <div class="sol-tabs reveal" role="tablist" aria-label="역할 선택">
+          <button type="button" class="sol-tab is-active" role="tab" aria-selected="true" data-slide="0"><span class="sol-tab-no">01</span>지사장</button>
+          <button type="button" class="sol-tab" role="tab" aria-selected="false" data-slide="1"><span class="sol-tab-no">02</span>사장님</button>
+          <button type="button" class="sol-tab" role="tab" aria-selected="false" data-slide="2"><span class="sol-tab-no">03</span>라이더</button>
+        </div>
 
-          <article class="solution-card reveal">
-            <div class="card-top"><span class="card-no">02</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 9h4M7 12h7"/></svg></span></div>
-            <h3>사장님을 위한 접수</h3>
-            <p>매장 업무에만 집중할 수 있도록 주문앱·POS 연동, 배달 현황과 매출 확인을 쉽고 빠르게 지원합니다.</p>
-          </article>
+        <div class="sol-slider reveal" id="solSlider" data-autoplay="5000">
+          <div class="sol-viewport">
+            <div class="sol-track" id="solTrack">
+              <article class="sol-slide is-active" data-slide="0">
+                <div class="sol-media">
+                  <img src="assets/img/card-branch.png" alt="지사 관제·정산 일러스트" width="1344" height="756" decoding="async">
+                </div>
+                <div class="sol-body">
+                  <span class="sol-no">01 · 지사장</span>
+                  <h3>지사장님을 위한 운영</h3>
+                  <p>피크타임 랙 없는 실시간 배차부터 자동 입출금·원천세·부가세 정산까지 휴대폰 하나로 관리합니다.</p>
+                  <ul class="sol-tags">
+                    <li>실시간 배차</li>
+                    <li>자동 입출금</li>
+                    <li>원천세·부가세 정산</li>
+                  </ul>
+                </div>
+              </article>
 
-          <article class="solution-card reveal">
-            <div class="card-top"><span class="card-no">03</span><span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M9.5 7h5M9.5 10.5h5M9.5 14h3"/></svg></span></div>
-            <h3>라이더님을 위한 운행</h3>
-            <p>한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.</p>
-          </article>
+              <article class="sol-slide" data-slide="1">
+                <div class="sol-media">
+                  <img src="assets/img/card-store.png" alt="매장 POS 접수 화면" width="1344" height="756" decoding="async">
+                </div>
+                <div class="sol-body">
+                  <span class="sol-no">02 · 사장님</span>
+                  <h3>사장님을 위한 접수</h3>
+                  <p>매장 업무에만 집중할 수 있도록 주문앱·POS 연동, 배달 현황과 매출 확인을 쉽고 빠르게 지원합니다.</p>
+                  <ul class="sol-tags">
+                    <li>주문앱·POS 연동</li>
+                    <li>배달 현황 확인</li>
+                    <li>매출 한눈에</li>
+                  </ul>
+                </div>
+              </article>
+
+              <article class="sol-slide" data-slide="2">
+                <div class="sol-media">
+                  <img src="assets/img/card-rider.png" alt="도심을 달리는 배달 라이더" width="1344" height="756" decoding="async">
+                </div>
+                <div class="sol-body">
+                  <span class="sol-no">03 · 라이더</span>
+                  <h3>라이더님을 위한 운행</h3>
+                  <p>한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.</p>
+                  <ul class="sol-tags">
+                    <li>간편 콜 수락</li>
+                    <li>최적 동선 안내</li>
+                    <li>실시간 수익 정산</li>
+                  </ul>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <button type="button" class="sol-arrow sol-prev" aria-label="이전 슬라이드">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="sol-arrow sol-next" aria-label="다음 슬라이드">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="sol-dots" role="tablist" aria-label="슬라이드 위치">
+          <button type="button" class="sol-dot is-active" data-slide="0" aria-label="1번 슬라이드" aria-current="true"></button>
+          <button type="button" class="sol-dot" data-slide="1" aria-label="2번 슬라이드"></button>
+          <button type="button" class="sol-dot" data-slide="2" aria-label="3번 슬라이드"></button>
         </div>
       </div>
     </section>
@@ -144,37 +162,49 @@
     <section class="section section-news" id="news" aria-labelledby="news-title">
       <div class="container">
         <div class="section-head reveal">
+          <span class="eyebrow">플랫폼 기준</span>
           <h2 id="news-title">신뢰할 수 있는 플랫폼 기준</h2>
           <p class="section-sub" id="news-sub">실제 제도와 정책 흐름을 기반으로, 지사 운영에 필요한 기준을 갖췄습니다.</p>
         </div>
 
-        <div class="news-grid">
-          <article class="news-card reveal">
-            <div class="news-meta">
-              <span class="news-source">국토교통부 인증</span>
-            </div>
-            <h3>국토부 소화물인증 플랫폼 기반 운영</h3>
-            <p>국토교통부 소화물배송대행서비스사업자 인증을 유지한 ‘래티브’ 프로그램 기반의 안정적인 배차·관제와 운전자격·보험 관리 체계를 제공합니다.</p>
-            <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
+        <div class="news-slider reveal" id="newsSlider">
+          <div class="news-viewport">
+            <div class="news-grid" id="newsTrack">
+              <div class="news-slide">
+                <article class="news-card">
+                  <div class="news-meta">
+                    <span class="news-source">국토교통부 인증</span>
+                  </div>
+                  <h3>국토부 소화물인증 플랫폼 기반 운영</h3>
+                  <p>국토교통부 소화물배송대행서비스사업자 인증을 유지한 ‘래티브’ 프로그램 기반의 안정적인 배차·관제와 운전자격·보험 관리 체계를 제공합니다.</p>
+                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </article>
+              </div>
 
-          <article class="news-card reveal">
-            <div class="news-meta">
-              <span class="news-source">상생배달앱 대응</span>
-            </div>
-            <h3>2027 상생배달앱 확대 정책 대응</h3>
-            <p>정부 1,240억 원 규모 상생배달앱 육성 흐름에 맞춰 공공·민간 주문앱과 매장 POS 연동을 한 번에 지원합니다.</p>
-            <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
+              <div class="news-slide">
+                <article class="news-card">
+                  <div class="news-meta">
+                    <span class="news-source">상생배달앱 대응</span>
+                  </div>
+                  <h3>2027 상생배달앱 확대 정책 대응</h3>
+                  <p>정부 1,240억 원 규모 상생배달앱 육성 흐름에 맞춰 공공·민간 주문앱과 매장 POS 연동을 한 번에 지원합니다.</p>
+                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </article>
+              </div>
 
-          <article class="news-card reveal">
-            <div class="news-meta">
-              <span class="news-source">정산·세무 자동화</span>
+              <div class="news-slide">
+                <article class="news-card">
+                  <div class="news-meta">
+                    <span class="news-source">정산·세무 자동화</span>
+                  </div>
+                  <h3>지사장님을 위한 투명한 정산·세무</h3>
+                  <p>실시간 입출금과 완료콜 자동 집계, 원천세·부가세 세무 자료 정리까지 지사 운영의 핵심을 뒷받침합니다.</p>
+                  <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                </article>
+              </div>
             </div>
-            <h3>지사장님을 위한 투명한 정산·세무</h3>
-            <p>실시간 입출금과 완료콜 자동 집계, 원천세·부가세 세무 자료 정리까지 지사 운영의 핵심을 뒷받침합니다.</p>
-            <a class="news-link news-link-gold" href="#contact">도입 상담하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          </article>
+          </div>
+          <div class="news-dots" id="newsDots" role="tablist" aria-label="소식 슬라이드 위치"></div>
         </div>
       </div>
     </section>
@@ -183,6 +213,7 @@
     <section class="section section-download" id="download" aria-labelledby="download-title">
       <div class="container">
         <div class="section-head reveal">
+          <span class="eyebrow">다운로드</span>
           <h2 id="download-title">프로그램 다운로드</h2>
         </div>
 
@@ -221,6 +252,7 @@
     <section class="section section-contact" id="contact" aria-labelledby="contact-title">
       <div class="container">
         <div class="section-head reveal">
+          <span class="eyebrow">문의</span>
           <h2 id="contact-title">문의·상담 접수</h2>
           <p class="section-sub">남겨 주시면 평일 09:00~18:00 사이에 연락드립니다.</p>
         </div>
@@ -417,7 +449,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=7" defer></script>
-  <script src="assets/js/app.js?v=7" defer></script>
+  <script src="assets/js/config.js?v=8" defer></script>
+  <script src="assets/js/app.js?v=8" defer></script>
 </body>
 </html>
