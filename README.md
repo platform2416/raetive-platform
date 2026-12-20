@@ -5,7 +5,7 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 
 ## 구성
 
-- `index.html` — 단일 페이지 (히어로 · 핵심 솔루션 · 프로그램 다운로드 · 문의 · 푸터)
+- `index.html` — 단일 페이지 (히어로 · 핵심 솔루션 · 업계 주요 소식 · 프로그램 다운로드 · 문의 · 푸터)
 - `assets/css/style.css` — 다크 네이비/블랙 + 시안·골드 테마, 모바일 반응형
 - `assets/js/config.js` — 상담 연락처 설정
 - `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 문의 폼(문자·전화·복사)

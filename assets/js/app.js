@@ -20,7 +20,7 @@
   }
 
   var navLinks = $all(".nav a");
-  var sectionIds = ["solution", "download", "contact"];
+  var sectionIds = ["solution", "news", "download", "contact"];
   function updateActiveNav() {
     var pos = window.scrollY + (window.innerHeight * 0.32);
     var current = "";
