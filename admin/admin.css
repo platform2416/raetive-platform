@@ -53,6 +53,16 @@ body {
   overscroll-behavior-x: none;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 입력칸은 글 입력·커서 이동·복사·붙여넣기가 정상 동작해야 한다 */
+input, textarea, select, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 p, h1, h2, h3, ul { margin: 0; padding: 0; }
