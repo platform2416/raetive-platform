@@ -360,9 +360,11 @@
   <div class="modal" id="modalPurchase" role="dialog" aria-modal="true" aria-labelledby="order-title" hidden>
     <div class="modal-backdrop" data-close></div>
     <div class="modal-card purchase-modal-card">
-      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="purchase-head">
+        <h2 class="modal-title" id="order-title">프로그램 · 물품 구매</h2>
+        <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
       <div class="purchase-scroll">
-      <h2 class="modal-title" id="order-title">프로그램 · 물품 구매</h2>
       <form class="purchase-form" id="orderForm" novalidate>
         <div class="order-options" id="orderOptions" aria-label="주문 물품">
           <div class="order-item" data-index="0" data-name="카드단말기" data-price="37600" data-unit="1대" data-max-qty="99">
