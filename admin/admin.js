@@ -111,6 +111,12 @@
     contact_sub: "남겨 주시면 평일 09:00~18:00 사이에 연락드립니다.",
     contact_card_sub: "전화 또는 문자로 편하게 문의해 주세요.",
     kakao_url: "https://open.kakao.com/o/sqZhHn2i",
+    dl_admin_pc: "https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvCompanyPcSetup.msi?v=1.46.0",
+    dl_admin_mobile: "https://play.google.com/store/apps/details?id=herodv.spidor.companyuser.mobileapp",
+    dl_store_pc: "https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvShopPcSetup.msi?v=1.37.0",
+    dl_store_mobile: "https://play.google.com/store/apps/details?id=herodv.spidor.shopuser.mobileapp",
+    dl_rider_android: "https://play.google.com/store/apps/details?id=ractive.driver.mobileapp",
+    dl_rider_ios: "https://apps.apple.com/kr/app/id6801440073",
     hero_pos: "left-center",
     news_align: "center",
     cards_align: "left"

@@ -59,6 +59,33 @@
     });
   }
 
+  /* ---------- 프로그램 다운로드 링크 6종 반영 ---------- */
+  var DL_SETTING_KEYS = ["dl_admin_pc", "dl_admin_mobile", "dl_store_pc", "dl_store_mobile", "dl_rider_android", "dl_rider_ios"];
+  function applyDownloadLinks(map) {
+    if (!map) return;
+    DL_SETTING_KEYS.forEach(function (key) {
+      /* DB에 키 자체가 없으면 HTML 기본 href 유지 */
+      if (!Object.prototype.hasOwnProperty.call(map, key)) return;
+      var btns = $all('[data-dl-setting="' + key + '"]');
+      if (!btns.length) return;
+      var val = String(map[key] == null ? "" : map[key]).trim();
+      /* 빈 문자열로 저장되면 해당 버튼 숨김 */
+      if (!val) {
+        btns.forEach(function (el) { el.hidden = true; });
+        return;
+      }
+      /* http(s) 주소만 허용, 주소에 스킴이 없으면 https://를 붙임 */
+      if (!/^https?:\/\//i.test(val)) {
+        if (!/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(val)) return;
+        val = "https://" + val;
+      }
+      btns.forEach(function (el) {
+        el.hidden = false;
+        el.setAttribute("href", val);
+      });
+    });
+  }
+
   /* ---------- Supabase 콘텐츠 동기화 ---------- */
   function fetchJson(url) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -511,6 +538,7 @@
     }
     if (map.contact_tel) applyTel(map.contact_tel);
     if (has("kakao_url")) applyKakao(map.kakao_url);
+    applyDownloadLinks(map);
     if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
     applyHeroPos(map.hero_pos);
     applyAlignments(map.news_align, map.cards_align);

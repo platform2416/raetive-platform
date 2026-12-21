@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=23">
+  <link rel="stylesheet" href="admin.css?v=24">
 </head>
 <body>
 
@@ -379,13 +379,13 @@
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accDlContactBody">
           <span class="acc-head-text">
             <span class="panel-eyebrow">홈페이지 순서 6 · 다운로드 · 문의</span>
-            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 섹션 배지·문구 &amp; 연락처</span>
+            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 배지·문구 · 다운로드 링크 &amp; 연락처</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
         <div class="acc-body" id="accDlContactBody">
           <div class="acc-body-inner">
-            <p class="panel-desc">프로그램 다운로드·문의 섹션의 배지·제목·안내 문구와 대표 상담 번호입니다. 줄바꿈도 그대로 반영됩니다.</p>
+            <p class="panel-desc">프로그램 다운로드·문의 섹션의 배지·제목·안내 문구, 다운로드 버튼 링크와 대표 상담 번호입니다. 줄바꿈도 그대로 반영됩니다.</p>
             <form id="dlContactForm" class="form-grid js-settings-form" novalidate>
               <div class="grid-2">
                 <div class="field">
@@ -420,6 +420,36 @@
               <div class="field">
                 <label for="sKakaoUrl">카카오톡 상담 링크 <small>(비우고 저장하면 카톡 버튼이 숨겨집니다)</small></label>
                 <input spellcheck="false" id="sKakaoUrl" data-setting="kakao_url" type="url" inputmode="url" value="https://open.kakao.com/o/sqZhHn2i" placeholder="https://open.kakao.com/o/sqZhHn2i">
+              </div>
+              <div class="form-group dl-links-group" aria-labelledby="dlLinksTitle">
+                <div>
+                  <p class="form-group-title" id="dlLinksTitle">프로그램 다운로드 버튼 링크 6종</p>
+                  <p class="panel-desc">버튼을 누르면 이동할 주소입니다. 비우고 저장하면 해당 버튼이 숨겨집니다.</p>
+                </div>
+                <div class="field">
+                  <label for="sDlAdminPc">관리자 PC 링크</label>
+                  <input spellcheck="false" id="sDlAdminPc" data-setting="dl_admin_pc" type="url" inputmode="url" placeholder="https://">
+                </div>
+                <div class="field">
+                  <label for="sDlAdminMobile">관리자 (모바일) 링크</label>
+                  <input spellcheck="false" id="sDlAdminMobile" data-setting="dl_admin_mobile" type="url" inputmode="url" placeholder="https://">
+                </div>
+                <div class="field">
+                  <label for="sDlStorePc">가맹점 PC 링크</label>
+                  <input spellcheck="false" id="sDlStorePc" data-setting="dl_store_pc" type="url" inputmode="url" placeholder="https://">
+                </div>
+                <div class="field">
+                  <label for="sDlStoreMobile">가맹점 (모바일) 링크</label>
+                  <input spellcheck="false" id="sDlStoreMobile" data-setting="dl_store_mobile" type="url" inputmode="url" placeholder="https://">
+                </div>
+                <div class="field">
+                  <label for="sDlRiderAndroid">라이더 (안드로이드) 링크</label>
+                  <input spellcheck="false" id="sDlRiderAndroid" data-setting="dl_rider_android" type="url" inputmode="url" placeholder="https://">
+                </div>
+                <div class="field">
+                  <label for="sDlRiderIos">라이더 (아이폰) 링크</label>
+                  <input spellcheck="false" id="sDlRiderIos" data-setting="dl_rider_ios" type="url" inputmode="url" placeholder="https://">
+                </div>
               </div>
               <div class="panel-actions">
                 <button type="submit" class="abtn abtn-gold">저장</button>
@@ -528,8 +558,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=23"></script>
+  <script src="../assets/js/config.js?v=24"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=23"></script>
+  <script src="admin.js?v=24"></script>
 </body>
 </html>

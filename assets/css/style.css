@@ -1588,18 +1588,43 @@ section[id] { scroll-margin-top: 60px; }
   .contact-grid { grid-template-columns: 1fr; }
   .contact-aside { order: -1; }
 
-  /* 히어로: 라이더 야경 사진을 히어로 전체 배경으로 깔고, 아래쪽 어두운 그라데이션 위에 문구.
+  /* 히어로(모바일): 16:9 영상 프레임을 좌우 잘림 없이 온전히 보여 주고,
+     아래쪽 #0A1120 다크 네이비 영역에 배지·제목·소개 문구를 놓는다.
      높이는 100svh로 꽉 채워 스크롤 전 첫 화면 아래 흰색 섹션이 어중간하게 삐져나오지 않게 한다 */
   .hero {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     align-items: stretch;
     height: 100svh;
     min-height: 560px;
     max-height: none;
-    padding: calc(var(--header-h) + 24px) 0 34px;
-    background: #04091a;
+    padding: calc(var(--header-h) + 8px) 0 28px;
+    background: #0a1120;
+  }
+  .hero-visual {
+    position: relative;
+    inset: auto;
+    order: 0;
+    z-index: 0;
+    width: 100%;
+    height: auto;
+    margin-top: 0;
+    background: #0a1120;
+  }
+  /* 16:9 비율 그대로(좌우 잘림 0) + 상·하 가장자리는 #0A1120 배경으로 부드럽게 페이드 */
+  .hero-frame {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 88%, transparent 100%);
+  }
+  .hero-video { object-position: 50% 50%; }
+  .hero-shade {
+    background: linear-gradient(180deg, rgba(10, 17, 32, 0.3) 0%, rgba(10, 17, 32, 0) 16%, rgba(10, 17, 32, 0) 84%, rgba(10, 17, 32, 0.45) 100%);
   }
   .hero-inner {
     display: block;
@@ -1608,24 +1633,10 @@ section[id] { scroll-margin-top: 60px; }
     width: 100%;
     max-width: none;
     height: auto;
+    margin-top: clamp(18px, 5svh, 48px);
     padding: 0 20px;
   }
   .hero-copy { width: auto; max-width: 540px; margin: 0; padding: 0; }
-  .hero-visual {
-    position: absolute;
-    inset: 0;
-    order: 0;
-    z-index: 0;
-    width: auto;
-    height: auto;
-    margin-top: 0;
-  }
-  .hero-video { object-position: 50% 22%; }
-  .hero-shade {
-    background:
-      linear-gradient(180deg, rgba(4, 9, 26, 0.86) 0%, rgba(6, 13, 31, 0.42) 15%, rgba(6, 13, 31, 0.14) 30%, rgba(6, 13, 31, 0.5) 50%, rgba(4, 9, 26, 0.92) 70%, #04091a 100%),
-      radial-gradient(ellipse 72% 42% at 50% 38%, rgba(245, 158, 11, 0.09), transparent 70%);
-  }
 
   /* 핵심 기능·소식: 모바일은 좌우 화살표를 숨기고 점 인디케이터 + 터치 스와이프만 남긴다 */
   .sol-arrow,
