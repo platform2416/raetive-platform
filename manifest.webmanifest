@@ -1,6 +1,7 @@
 {
   "name": "래티브플랫폼",
   "short_name": "래티브",
+  "id": "/raetive-platform/",
   "start_url": "/raetive-platform/",
   "scope": "/raetive-platform/",
   "display": "standalone",

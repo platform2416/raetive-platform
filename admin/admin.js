@@ -1796,6 +1796,8 @@
   ].filter(Boolean);
   var modal = document.getElementById("modalAdminInstallGuide");
   var standaloneNote = document.getElementById("adminInstallStandalone");
+  var makeBtn = document.getElementById("adminInstallMakeBtn");
+  var statusNote = document.getElementById("adminInstallStatus");
   var deferredPrompt = null;
 
   function isStandalone() {
@@ -1806,6 +1808,7 @@
   function openGuide() {
     if (!modal) return;
     if (standaloneNote) standaloneNote.hidden = !isStandalone();
+    if (statusNote) { statusNote.hidden = true; statusNote.textContent = ""; }
     modal.hidden = false;
     document.body.classList.add("install-admin-modal-open");
     var closeBtn = modal.querySelector("[data-install-close]");
@@ -1823,6 +1826,19 @@
     buttons.forEach(function (btn) { btn.textContent = "✅ 어드민 바로가기 설치됨"; });
   }
 
+  function promptInstall(e) {
+    if (!deferredPrompt) return false;
+    // 크롬 계열: 브라우저 설치 팝업을 바로 띄운다
+    if (e) e.preventDefault();
+    var promptEvent = deferredPrompt;
+    deferredPrompt = null;
+    try { promptEvent.prompt(); } catch (err) {}
+    if (promptEvent.userChoice && promptEvent.userChoice.then) {
+      promptEvent.userChoice.then(function () {}, function () {});
+    }
+    return true;
+  }
+
   window.addEventListener("beforeinstallprompt", function (e) {
     e.preventDefault();
     deferredPrompt = e;
@@ -1832,21 +1848,30 @@
 
   buttons.forEach(function (btn) {
     btn.addEventListener("click", function (e) {
-      if (deferredPrompt) {
-        // 크롬 계열: 브라우저 설치 팝업을 바로 띄운다
-        e.preventDefault();
-        var promptEvent = deferredPrompt;
-        deferredPrompt = null;
-        try { promptEvent.prompt(); } catch (err) {}
-        if (promptEvent.userChoice && promptEvent.userChoice.then) {
-          promptEvent.userChoice.then(function () {}, function () {});
-        }
-        return;
-      }
+      if (promptInstall(e)) return;
       // beforeinstallprompt가 없는 경우(iOS Safari 등)·이미 설치된 경우: 안내 모달을 띄운다
       openGuide();
     });
   });
+
+  // 안내 모달의 [바로가기 만들기]: 설치 팝업이 잡혀 있으면 띄우고,
+  // 아니면(이미 홈페이지 앱이 설치된 경우 등) 크롬 메뉴 안내를 보여 준다
+  if (makeBtn) {
+    makeBtn.addEventListener("click", function () {
+      if (promptInstall()) {
+        closeGuide();
+        return;
+      }
+      if (statusNote) {
+        statusNote.hidden = false;
+        statusNote.textContent = "브라우저 오른쪽 위 ⋮ → 홈 화면에 추가를 눌러 어드민 아이콘을 따로 추가해 주세요.";
+      }
+      var firstStep = modal && modal.querySelector(".install-admin-guide-list li");
+      if (firstStep && firstStep.scrollIntoView) {
+        firstStep.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+  }
 
   if (modal) {
     modal.addEventListener("click", function (e) {

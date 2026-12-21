@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0A1120">
   <title>래티브플랫폼 | 관리자</title>
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/img/logo-mark.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/admin-apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=33">
+  <link rel="stylesheet" href="admin.css?v=34">
 </head>
 <body>
 
@@ -692,17 +692,22 @@
       <h2 class="install-admin-modal-title" id="admin-install-guide-title">📲 어드민 바로가기 설치</h2>
       <p class="install-admin-modal-note" id="adminInstallStandalone" hidden>이미 바로가기(앱 모드)로 열고 있습니다.</p>
       <p class="install-admin-modal-desc">휴대폰 홈 화면이나 PC 바탕화면에 추가하면 앱처럼 바로 열립니다.</p>
+      <p class="install-admin-modal-tip">홈페이지 앱을 먼저 설치해 '앱이 이미 설치되어 있습니다'가 뜨면, 아래 <b>바로가기 만들기</b>를 눌러 어드민 아이콘을 따로 추가하세요.</p>
       <ul class="install-admin-guide-list">
         <li><strong>안드로이드 Chrome</strong><span>오른쪽 위 ⋮ → <b>홈 화면에 추가</b></span></li>
         <li><strong>아이폰 Safari</strong><span>아래 공유 <span class="install-admin-share" aria-hidden="true">□↑</span> → <b>홈 화면에 추가</b></span></li>
         <li><strong>PC Chrome</strong><span>주소창 오른쪽 <b>설치 아이콘</b> 클릭</span></li>
       </ul>
-      <button type="button" class="abtn abtn-gold abtn-block" data-install-close>확인</button>
+      <p class="install-admin-modal-status" id="adminInstallStatus" role="status" hidden></p>
+      <div class="install-admin-modal-actions">
+        <button type="button" class="abtn abtn-gold abtn-block" id="adminInstallMakeBtn">바로가기 만들기</button>
+        <button type="button" class="abtn abtn-outline abtn-block" data-install-close>확인</button>
+      </div>
     </div>
   </div>
 
-  <script src="../assets/js/config.js?v=33"></script>
+  <script src="../assets/js/config.js?v=34"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=33"></script>
+  <script src="admin.js?v=34"></script>
 </body>
 </html>
