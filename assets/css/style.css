@@ -1548,15 +1548,16 @@ section[id] { scroll-margin-top: 60px; }
   .contact-grid { grid-template-columns: 1fr; }
   .contact-aside { order: -1; }
 
-  /* 히어로: 라이더 야경 사진을 히어로 전체 배경으로 깔고, 아래쪽 어두운 그라데이션 위에 문구 */
+  /* 히어로: 라이더 야경 사진을 히어로 전체 배경으로 깔고, 아래쪽 어두운 그라데이션 위에 문구.
+     높이는 100svh로 꽉 채워 스크롤 전 첫 화면 아래 흰색 섹션이 어중간하게 삐져나오지 않게 한다 */
   .hero {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
     align-items: stretch;
+    height: 100svh;
     min-height: 560px;
-    height: min(78svh, 640px);
-    max-height: 640px;
+    max-height: none;
     padding: calc(var(--header-h) + 24px) 0 34px;
     background: #04091a;
   }
@@ -1689,28 +1690,37 @@ section[id] { scroll-margin-top: 60px; }
 }
 
 @media (min-width: 1100px) {
-  /* PC: 왼쪽 문구 · 가운데~전체 라이더 배경. 100vh 대신 76vh(최대 720px)로 줄여 영상 확대·헬멧 잘림 방지 */
+  /* PC: 첫 화면은 100vh로 꽉 채워(scroll=0에서 아래 흰색 '핵심 기능' 섹션이 보이지 않게) 두고,
+     그 안에서 영상 프레임만 16:9 비율로 줄여 가운데~우측에 배치한다 */
   .hero {
     display: block;
-    height: clamp(540px, 76vh, 720px);
-    min-height: 540px;
-    max-height: 720px;
+    height: 100vh;
+    min-height: 680px;
+    max-height: 1080px;
     padding: 0;
     background: #0a1120;
   }
-  /* 영상 프레임은 16:9 비율 유지(높이 720px→폭 1280px, 최대 1480px)로 가운데 정렬.
-     초광폭에서도 바이크가 확대·세로 크롭되지 않고, 양옆은 #0A1120과 그라데이션으로 블렌딩 */
+  /* 영상 프레임: 16:9 비율 유지(최대 폭 1180px, 78vh 이하)로 가운데~우측(53%) 배치.
+     바이크가 확대·세로 크롭되지 않고, 상하좌우 가장자리는 #0A1120과 마스크 페이드로 블렌딩 */
   .hero-visual { background: #0a1120; }
   .hero-frame {
-    left: 50%;
+    top: 52%;
+    left: 53%;
     right: auto;
-    width: auto;
-    height: 100%;
+    bottom: auto;
+    width: min(1180px, 84vw, calc(78vh * 16 / 9));
+    height: auto;
     aspect-ratio: 16 / 9;
-    max-width: min(1480px, 100%);
-    transform: translateX(-50%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    max-height: 78vh;
+    transform: translate(-50%, -50%);
+    -webkit-mask-image:
+      linear-gradient(180deg, transparent 0%, #000 4%, #000 94%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(180deg, transparent 0%, #000 4%, #000 94%, transparent 100%),
+      linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    mask-composite: intersect;
   }
   .hero-video { object-position: 50% 20%; }
   .hero-inner {
@@ -1742,6 +1752,11 @@ section[id] { scroll-margin-top: 60px; }
   .hero[data-hero-pos="center-bottom"] .hero-lead { margin-left: auto; margin-right: auto; }
 }
 
+/* 1080px보다 큰 세로 화면에서도 첫 화면 아래 흰색 섹션이 보이지 않도록 히어로를 뷰포트 높이에 맞춘다 */
+@media (min-width: 1100px) and (min-height: 1081px) {
+  .hero { max-height: none; }
+}
+
 @media (min-width: 1680px) {
   .hero-inner { padding: calc(var(--header-h) + 20px) 48px 28px; }
   .hero-copy { max-width: 440px; }
@@ -1752,6 +1767,11 @@ section[id] { scroll-margin-top: 60px; }
   .hero-inner { padding: calc(var(--header-h) + 16px) 22px 24px; }
   .hero-copy { max-width: 320px; }
   .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(560px, calc(100vw - 64px)); max-width: 560px; }
+}
+
+/* 좁은 PC 폭(1100~1200px)에서는 문구 오른쪽 끝과 바이크 꼬리가 겹치지 않게 프레임을 살짝 줄여 오른쪽에 배치 */
+@media (min-width: 1100px) and (max-width: 1200px) {
+  .hero-frame { left: 56%; width: min(1180px, 78vw, calc(78vh * 16 / 9)); }
 }
 
 @media (max-width: 380px) {
