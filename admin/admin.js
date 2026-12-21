@@ -137,6 +137,7 @@
     network_badge: "전국 네트워크",
     network_title: "전국을 촘촘히 잇는 배송 네트워크",
     network_sub: "수도권부터 제주까지 — 래티브 지사·가맹점이 전국 어디서나 함께합니다.",
+    partners_title: "함께하는 파트너",
     download_badge: "다운로드",
     download_title: "프로그램 다운로드",
     contact_badge: "문의",

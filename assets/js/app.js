@@ -165,6 +165,8 @@
   function renderCards(cards, dates) {
     var grid = $("#news .news-grid");
     if (!grid) return;
+    var news = document.getElementById("news");
+    if (news) news.hidden = false;
     var frag = document.createDocumentFragment();
     cards.forEach(function (c, idx) {
       if (!c) return;
@@ -200,12 +202,38 @@
       p.textContent = c.description || "";
       card.appendChild(p);
 
+      /* 버튼 문구(cta_label)가 있을 때만 카드 하단에 문의 섹션 이동 버튼을 렌더한다 */
+      var ctaText = c.cta_label == null ? "" : String(c.cta_label).trim();
+      if (ctaText) {
+        var cta = document.createElement("a");
+        cta.className = "news-cta";
+        cta.setAttribute("href", "#contact");
+        cta.textContent = ctaText;
+        card.appendChild(cta);
+      }
+
       slide.appendChild(card);
       frag.appendChild(slide);
     });
     while (grid.firstChild) grid.removeChild(grid.firstChild);
     grid.appendChild(frag);
     grid.setAttribute("data-count", String(grid.querySelectorAll(".news-slide").length));
+    if (newsSlider) newsSlider.refresh();
+  }
+
+  /* 노출 카드 0건(성공 응답이 빈 배열)일 때 정적 기본 카드 3장과 점·화살표를 지우고 섹션을 숨긴다 */
+  function hideNewsSection() {
+    var news = document.getElementById("news");
+    var grid = $("#news .news-grid");
+    if (grid) {
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      grid.setAttribute("data-count", "0");
+    }
+    var dotsWrap = document.getElementById("newsDots");
+    if (dotsWrap) while (dotsWrap.firstChild) dotsWrap.removeChild(dotsWrap.firstChild);
+    var slider = document.getElementById("newsSlider");
+    if (slider) slider.classList.add("is-single");
+    if (news) news.hidden = true;
     if (newsSlider) newsSlider.refresh();
   }
 
@@ -755,7 +783,11 @@
       var cards = res[0];
       var map = res[1];
       var dates = map ? parseCardDates(map.card_dates_json) : null;
-      if (Array.isArray(cards) && cards.length) renderCards(cards, dates);
+      /* 통신 실패(cards === null)는 기존 기본 HTML 유지, 성공 응답이 빈 배열이면 섹션 숨김 */
+      if (Array.isArray(cards)) {
+        if (cards.length) renderCards(cards, dates);
+        else hideNewsSection();
+      }
     });
   }
 
@@ -1394,6 +1426,8 @@
   var orderForm = $("#orderForm");
   if (orderForm) {
     var orderOptionsEl = $("#orderOptions");
+    var orderEmptyMsg = $("#orderEmptyMsg");
+    var orderSubmitBtn = orderForm.querySelector('button[type="submit"]');
     var orderTotalLines = $("#orderTotalLines");
     var orderTotalAmount = $("#orderTotalAmount");
     var orderName = $("#orderName");
@@ -1600,7 +1634,6 @@
     function renderOrderOptions() {
       if (!orderOptionsEl) return;
       var shown = orderItems.filter(function (it) { return it && it.visible !== false; });
-      if (!shown.length) shown = ORDER_DEFAULT_ITEMS.slice();
       var feats = featureEnabled
         ? featureItems.filter(function (it) { return it && it.visible !== false; })
         : [];
@@ -1630,6 +1663,11 @@
         if (!showFeature) featureOpen = false;
         applyFeatureOpen();
       }
+      /* 노출 품목이 하나도 없으면 기본 물품을 되살리지 않고 안내문만 표시·주문하기 비활성 */
+      var hasItems = combined.length > 0;
+      if (orderEmptyMsg) orderEmptyMsg.hidden = hasItems;
+      orderForm.classList.toggle("is-empty", !hasItems);
+      if (orderSubmitBtn) orderSubmitBtn.disabled = !hasItems;
       refreshOrderBox();
     }
 
@@ -1766,12 +1804,10 @@
         var parsed;
         try { parsed = JSON.parse(String(map.order_items_json)); } catch (err) { parsed = null; }
         if (Array.isArray(parsed)) {
-          var list = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
-          if (list.length) {
-            orderItems = list;
-            orderCart = [];
-            changed = true;
-          }
+          /* 저장된 배열은 빈 배열·전부 노출 OFF도 그대로 반영한다(키 자체가 없을 때만 기본 2종 유지) */
+          orderItems = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+          orderCart = [];
+          changed = true;
         }
       }
       if (Object.prototype.hasOwnProperty.call(map, "feature_enabled")) {
@@ -1803,6 +1839,17 @@
       target.scrollIntoView({ behavior: "auto", block: "start" });
       try { history.replaceState(null, "", href); } catch (err) {}
     });
+  });
+
+  /* 기준 카드 버튼(동적 생성) — 클릭 시 문의 섹션으로 부드럽게 이동 */
+  document.addEventListener("click", function (e) {
+    var cta = e.target && e.target.closest ? e.target.closest(".news-cta") : null;
+    if (!cta) return;
+    var target = document.getElementById("contact");
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    try { history.replaceState(null, "", "#contact"); } catch (err) {}
   });
 
   /* ---------- 초기화 ---------- */
