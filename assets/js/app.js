@@ -468,6 +468,73 @@
     } catch (err) { return []; }
   }
 
+  var partnerNames = [];
+  var partnersKey = "";
+  var partnersLastVpWidth = 0;
+  var partnersResizeTimer = null;
+
+  function buildPartnerList(names, dup) {
+    var ul = document.createElement("ul");
+    ul.className = "partners-list";
+    if (dup) ul.setAttribute("aria-hidden", "true");
+    names.forEach(function (name) {
+      var li = document.createElement("li");
+      li.className = "partner-name";
+      li.textContent = name;
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  /* 항목 수와 무관하게 끊김 없는 무한 마퀴
+     · set1: 화면 폭의 1.5배 이상이 될 때까지 같은 목록을 반복 채움
+     · set2: set1과 동일한 세트를 1벌 더 복제 → translateX(-50%)가 정확히 한 세트 폭이 되어 끊김 없이 반복 */
+  function renderPartnersMarquee() {
+    var section = document.getElementById("partners");
+    var track = document.getElementById("partnersTrack");
+    if (!section || !track || !partnerNames.length) return;
+    var viewport = section.querySelector(".partners-viewport");
+    if (!viewport) return;
+
+    while (track.firstChild) track.removeChild(track.firstChild);
+    track.classList.remove("is-running");
+    track.style.removeProperty("--partners-duration");
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      /* 움직임 줄이기 설정: 복제 없이 한 벌만 정지 표시(가로 스크롤 없음) */
+      track.appendChild(buildPartnerList(partnerNames, false));
+      partnersLastVpWidth = viewport.clientWidth;
+      return;
+    }
+
+    var vpWidth = viewport.clientWidth;
+    if (!vpWidth) return;
+    partnersLastVpWidth = vpWidth;
+    var target = Math.max(vpWidth * 1.5, vpWidth + 240);
+
+    /* 한 벌 폭을 재서 화면 폭보다 충분히 넓어질 때까지 반복 횟수를 정한다 */
+    var probe = buildPartnerList(partnerNames, false);
+    track.appendChild(probe);
+    var oneWidth = probe.getBoundingClientRect().width;
+    if (!oneWidth) { track.removeChild(probe); return; }
+    var reps = Math.max(1, Math.ceil(target / oneWidth));
+    var repeated = [];
+    for (var i = 0; i < reps; i++) repeated = repeated.concat(partnerNames);
+
+    var set1 = buildPartnerList(repeated, false);
+    track.replaceChild(set1, probe);
+    var setWidth = set1.getBoundingClientRect().width;
+    var set2 = buildPartnerList(repeated, true);
+    track.appendChild(set2);
+
+    /* 너비 비례 일정 속도(약 68px/s) — 항목이 적어도 같은 속도로 자연스럽게 흐른다 */
+    var duration = Math.min(60, Math.max(14, setWidth / 68));
+    track.style.setProperty("--partners-duration", duration.toFixed(1) + "s");
+    void track.offsetWidth; /* 애니메이션을 처음부터 다시 시작 */
+    track.classList.add("is-running");
+  }
+
   function applyPartners(map) {
     var section = document.getElementById("partners");
     var track = document.getElementById("partnersTrack");
@@ -476,30 +543,37 @@
       if (n && typeof n === "object") n = n.name;
       return String(n == null ? "" : n).trim();
     }).filter(Boolean);
-    while (track.firstChild) track.removeChild(track.firstChild);
+    var hero = document.getElementById("hero");
+    var key = names.join("|");
+    /* 캐시 반영 뒤 같은 목록이 다시 들어오면 애니메이션을 불필요하게 재시작하지 않는다 */
+    if (key === partnersKey && !section.hidden && track.firstChild) return;
+    partnersKey = key;
+    partnerNames = names;
     if (!names.length) {
+      while (track.firstChild) track.removeChild(track.firstChild);
+      track.classList.remove("is-running");
+      track.style.removeProperty("--partners-duration");
       section.hidden = true;
-      track.style.animationDuration = "";
+      if (hero) hero.classList.remove("has-partners");
+      partnersLastVpWidth = 0;
       return;
     }
-    function buildCopy(dup) {
-      var ul = document.createElement("ul");
-      ul.className = "partners-list";
-      if (dup) ul.setAttribute("aria-hidden", "true");
-      names.forEach(function (name) {
-        var li = document.createElement("li");
-        li.className = "partner-name";
-        li.textContent = name;
-        ul.appendChild(li);
-      });
-      return ul;
-    }
-    /* 같은 목록 2벌을 이어 붙여 -50% 이동이 끊김 없이 반복되게 한다 */
-    track.appendChild(buildCopy(false));
-    track.appendChild(buildCopy(true));
-    track.style.animationDuration = Math.max(16, names.length * 3.2).toFixed(1) + "s";
     section.hidden = false;
+    if (hero) hero.classList.add("has-partners");
+    renderPartnersMarquee();
   }
+
+  window.addEventListener("resize", function () {
+    if (!partnerNames.length) return;
+    clearTimeout(partnersResizeTimer);
+    partnersResizeTimer = setTimeout(function () {
+      var section = document.getElementById("partners");
+      var viewport = section && section.querySelector(".partners-viewport");
+      if (!viewport) return;
+      if (viewport.clientWidth === partnersLastVpWidth) return;
+      renderPartnersMarquee();
+    }, 180);
+  });
 
   /* ---------- 어드민 설정 반영: 전국 네트워크 ---------- */
   function networkCountNumber(count) {
