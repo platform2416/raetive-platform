@@ -1647,6 +1647,16 @@
     });
   }
 
+  function showInquiriesError(err) {
+    setMsg(inquiriesMsg, "문의 내역을 불러오지 못했습니다. " + translateAuthError(err), "error");
+    if (inquiries.length) {
+      renderInquiries();
+    } else {
+      if (inquiriesEmpty) inquiriesEmpty.hidden = true;
+      if (inquiriesCount) inquiriesCount.hidden = true;
+    }
+  }
+
   function loadInquiries() {
     if (!inquiriesWrap) return;
     if (!currentSession) { inquiries = []; renderInquiries(); return; }
@@ -1661,8 +1671,7 @@
       .then(function (res) {
         setBusy(inquiriesRefreshBtn, false);
         if (res && res.error) {
-          setMsg(inquiriesMsg, "문의 내역을 불러오지 못했습니다. " + translateAuthError(res.error), "error");
-          renderInquiries();
+          showInquiriesError(res.error);
           return;
         }
         inquiries = (res && Array.isArray(res.data)) ? res.data : [];
@@ -1671,8 +1680,7 @@
         renderInquiries();
       }, function (err) {
         setBusy(inquiriesRefreshBtn, false);
-        setMsg(inquiriesMsg, "문의 내역을 불러오지 못했습니다. " + translateAuthError(err), "error");
-        renderInquiries();
+        showInquiriesError(err);
       });
   }
 
