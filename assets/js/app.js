@@ -4,7 +4,7 @@
    · 역할별 좌우 슬라이더(탭·화살표·점·스와이프·자동전환)
    · 소식 슬라이드(모바일) · 스크롤 리빌(폴백 포함)
    · 모달(이용약관·개인정보처리방침·환불 규정)
-   · 문의 폼(문자·전화·복사) · 스크롤 내비게이션
+   · 문의 폼(제출 즉시 접수·Supabase 저장·메일 알림) · 스크롤 내비게이션
    ========================================================= */
 (function () {
   "use strict";
@@ -1199,15 +1199,23 @@
     }
   });
 
-  /* ---------- 문의 폼 ---------- */
+  /* ---------- 문의 폼 (제출 즉시 접수 → Supabase 저장) ---------- */
   var form = $("#contactForm");
   if (form) {
     var errorBox = $("#formError");
-    var resultBox = $("#contactResult");
-    var resultText = $("#resultText");
-    var resultSms = $("#resultSms");
-    var copyBtn = $("#copyResult");
-    var copyMsg = $("#copyMsg");
+    var doneBox = $("#contactDone");
+    var againBtn = $("#contactAgain");
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var submitLabel = submitBtn ? submitBtn.textContent : "문의 접수하기";
+    var honeypot = $("#cf-hp");
+    var sending = false;
+
+    var fieldName = $("#cf-name");
+    var fieldPhone = $("#cf-phone");
+    var fieldRegion = $("#cf-region");
+    var fieldType = $("#cf-type");
+    var fieldMessage = $("#cf-message");
+    var fieldConsent = $("#cf-consent");
 
     function showError(msg, field) {
       errorBox.textContent = msg;
@@ -1217,6 +1225,61 @@
     function clearError() {
       errorBox.hidden = true;
       errorBox.textContent = "";
+    }
+    function showFailError() {
+      errorBox.textContent = "접수에 실패했습니다. 잠시 후 다시 시도하시거나 ";
+      var tel = document.createElement("a");
+      tel.href = CFG.telLink || "tel:16881825";
+      tel.textContent = CFG.tel || "1688-1825";
+      tel.setAttribute("data-tel-link", "");
+      errorBox.appendChild(tel);
+      errorBox.appendChild(document.createTextNode("로 전화해 주세요."));
+      errorBox.hidden = false;
+    }
+    function setSending(on) {
+      sending = !!on;
+      if (submitBtn) {
+        submitBtn.disabled = !!on;
+        submitBtn.textContent = on ? "접수 중..." : submitLabel;
+      }
+      form.setAttribute("aria-busy", on ? "true" : "false");
+    }
+    function showDone() {
+      clearError();
+      form.hidden = true;
+      if (doneBox) {
+        doneBox.hidden = false;
+        if (doneBox.scrollIntoView) doneBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    function resetContactForm() {
+      form.reset();
+      $all("input, select, textarea", form).forEach(function (el) { el.classList.remove("invalid"); });
+      clearError();
+      if (doneBox) doneBox.hidden = true;
+      form.hidden = false;
+      setSending(false);
+      if (fieldName) fieldName.focus({ preventScroll: true });
+    }
+
+    function sendMailNotice(data) {
+      /* 메일 알림은 참고용(best effort) — 실패해도 접수 결과에 영향 없음 */
+      try {
+        fetch("https://formsubmit.co/ajax/" + (CFG.adminEmail || "platform2416@gmail.com"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: "[래티브플랫폼] 새 문의 — " + data.name,
+            이름: data.name,
+            연락처: data.phone,
+            지역: data.region,
+            "문의 유형": data.inquiry_type,
+            "문의 내용": data.message || "(없음)",
+            _template: "table",
+            _captcha: "false"
+          })
+        }).catch(function () {});
+      } catch (err) {}
     }
 
     $all("input, select, textarea", form).forEach(function (el) {
@@ -1230,55 +1293,61 @@
       });
     });
 
+    if (againBtn) againBtn.addEventListener("click", resetContactForm);
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (sending) return;
       clearError();
 
-      var name = $("#cf-name");
-      var phone = $("#cf-phone");
-      var region = $("#cf-region");
-      var type = $("#cf-type");
-      var message = $("#cf-message");
-      var consent = $("#cf-consent");
+      [fieldName, fieldPhone, fieldRegion, fieldType].forEach(function (el) { el.classList.remove("invalid"); });
 
-      [name, phone, region, type].forEach(function (el) { el.classList.remove("invalid"); });
+      if (!fieldName.value.trim()) { fieldName.classList.add("invalid"); showError("이름 또는 상호를 입력해 주세요.", fieldName); return; }
+      if (!fieldPhone.value.trim()) { fieldPhone.classList.add("invalid"); showError("연락처를 입력해 주세요.", fieldPhone); return; }
+      if (!/^[0-9+\-\s()]{8,20}$/.test(fieldPhone.value.trim())) { fieldPhone.classList.add("invalid"); showError("연락처를 숫자로 정확히 입력해 주세요.", fieldPhone); return; }
+      if (!fieldRegion.value.trim()) { fieldRegion.classList.add("invalid"); showError("지역을 입력해 주세요. (예: 서울 강남구)", fieldRegion); return; }
+      if (!fieldType.value) { fieldType.classList.add("invalid"); showError("문의 유형을 선택해 주세요.", fieldType); return; }
+      if (!fieldConsent.checked) { showError("개인정보 수집·이용에 동의해 주세요.", fieldConsent); return; }
 
-      if (!name.value.trim()) { name.classList.add("invalid"); showError("이름 또는 상호를 입력해 주세요.", name); return; }
-      if (!phone.value.trim()) { phone.classList.add("invalid"); showError("연락처를 입력해 주세요.", phone); return; }
-      if (!/^[0-9+\-\s()]{8,20}$/.test(phone.value.trim())) { phone.classList.add("invalid"); showError("연락처를 숫자로 정확히 입력해 주세요.", phone); return; }
-      if (!region.value.trim()) { region.classList.add("invalid"); showError("지역을 입력해 주세요. (예: 서울 강남구)", region); return; }
-      if (!type.value) { type.classList.add("invalid"); showError("문의 유형을 선택해 주세요.", type); return; }
-      if (!consent.checked) { showError("개인정보 수집·이용에 동의해 주세요.", consent); return; }
+      /* 허니팟(사람에게는 안 보이는 칸)이 채워져 있으면 조용히 완료 화면 */
+      if (honeypot && honeypot.value.trim()) { showDone(); return; }
 
-      var lines = [
-        "[래티브플랫폼 문의]",
-        "· 이름/상호: " + name.value.trim(),
-        "· 연락처: " + phone.value.trim(),
-        "· 지역: " + region.value.trim(),
-        "· 문의 유형: " + type.value
-      ];
-      if (message.value.trim()) lines.push("· 문의 내용: " + message.value.trim().replace(/\s+/g, " "));
+      var payload = {
+        name: fieldName.value.trim().slice(0, 120),
+        phone: fieldPhone.value.trim().slice(0, 30),
+        region: fieldRegion.value.trim().slice(0, 120),
+        inquiry_type: fieldType.value.slice(0, 80),
+        message: fieldMessage.value.trim() ? fieldMessage.value.trim().slice(0, 2000) : null,
+        source: "homepage"
+      };
 
-      var text = lines.join("\n");
-      resultText.value = text;
-      resultSms.href = SMS_LINK + "?body=" + encodeURIComponent(text);
-      resultBox.hidden = false;
-      copyMsg.hidden = true;
-      resultBox.scrollIntoView({ behavior: "smooth", block: "center" });
-      resultSms.focus({ preventScroll: true });
-    });
-
-    copyBtn.addEventListener("click", function () {
-      var text = resultText.value;
-      function done(ok) {
-        copyMsg.textContent = ok ? "복사되었습니다. 문자나 메신저에 붙여 넣어 보내 주세요." : "복사가 되지 않으면 내용을 길게 눌러 직접 복사해 주세요.";
-        copyMsg.hidden = false;
+      if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") {
+        showFailError();
+        return;
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
-      } else {
-        fallbackCopy(text, done);
-      }
+
+      setSending(true);
+      fetch(String(CFG.supabaseUrl).replace(/\/$/, "") + "/rest/v1/inquiries", {
+        method: "POST",
+        headers: {
+          apikey: CFG.supabaseKey,
+          Authorization: "Bearer " + CFG.supabaseKey,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify(payload)
+      }).then(function (res) {
+        setSending(false);
+        if (res.ok) {
+          showDone();
+          sendMailNotice(payload);
+          return;
+        }
+        showFailError();
+      }, function () {
+        setSending(false);
+        showFailError();
+      });
     });
   }
 
@@ -1733,23 +1802,6 @@
     };
 
     renderOrderOptions();
-  }
-
-  function fallbackCopy(text, done) {
-    try {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand("copy");
-      document.body.removeChild(ta);
-      done(ok);
-    } catch (err) {
-      done(false);
-    }
   }
 
   /* ---------- 부드러운 내부 이동(헤더 높이 보정) ---------- */

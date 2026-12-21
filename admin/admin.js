@@ -101,6 +101,15 @@
   var networkRegions = [];
   var networkCities = [];
 
+  var inquiriesWrap = $(".inquiries-wrap");
+  var inquiriesList = $("#inquiriesList");
+  var inquiriesEmpty = $("#inquiriesEmpty");
+  var inquiriesMsg = $("#inquiriesMsg");
+  var inquiriesRefreshBtn = $("#inquiriesRefreshBtn");
+  var inquiriesCount = $("#inquiriesCount");
+  var inquiries = [];
+  var inquiriesLoaded = false;
+
   var ORDER_DEFAULT_ITEMS = [
     { name: "카드단말기", price: 37600, unit: "1대", max_qty: 99, visible: true },
     { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
@@ -364,9 +373,14 @@
         fillFooter({});
         loadSettings();
         loadCards();
+        loadInquiries();
       }
     } else if (wasLoggedIn) {
       cards = [];
+      inquiries = [];
+      inquiriesLoaded = false;
+      renderInquiries();
+      if (inquiriesMsg) setMsg(inquiriesMsg, "", "");
       resetLoginForms();
     }
   }
@@ -1573,6 +1587,116 @@
     footerFixBtn.addEventListener("click", function () {
       fixSpellingIn(footerForm, footerForm);
     });
+  }
+
+  /* ---------- 문의 접수 내역 (public.inquiries) ---------- */
+  function formatKst(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso || "");
+    /* 브라우저 시간대와 무관하게 KST(UTC+9) 고정 표기 */
+    var k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    return k.getUTCFullYear() + "-" + pad2(k.getUTCMonth() + 1) + "-" + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes());
+  }
+
+  function renderInquiries() {
+    if (!inquiriesList) return;
+    inquiriesList.innerHTML = "";
+    var rows = inquiries || [];
+    if (inquiriesCount) {
+      inquiriesCount.textContent = rows.length ? rows.length + "건" : "";
+      inquiriesCount.hidden = !rows.length;
+    }
+    if (!rows.length) {
+      if (inquiriesEmpty) inquiriesEmpty.hidden = false;
+      return;
+    }
+    if (inquiriesEmpty) inquiriesEmpty.hidden = true;
+
+    rows.forEach(function (it) {
+      if (!it) return;
+      var card = el("article", "inquiry-item");
+      card.setAttribute("data-id", String(it.id == null ? "" : it.id));
+
+      var top = el("div", "inquiry-top");
+      var who = el("div", "inquiry-who");
+      who.appendChild(el("strong", "inquiry-name", it.name || "-"));
+      who.appendChild(el("span", "inquiry-type", it.inquiry_type || "-"));
+      top.appendChild(who);
+      top.appendChild(el("time", "inquiry-time", formatKst(it.created_at)));
+      card.appendChild(top);
+
+      var meta = el("div", "inquiry-meta");
+      var phoneText = String(it.phone || "");
+      var tel = el("a", "inquiry-phone", phoneText || "-");
+      tel.href = "tel:" + phoneText.replace(/[^0-9+]/g, "");
+      meta.appendChild(tel);
+      meta.appendChild(el("span", "inquiry-region", it.region || "-"));
+      card.appendChild(meta);
+
+      if (it.message) card.appendChild(el("p", "inquiry-msg", it.message));
+
+      var actions = el("div", "inquiry-actions");
+      var del = el("button", "abtn abtn-danger abtn-sm inquiry-del", "삭제");
+      del.type = "button";
+      del.setAttribute("aria-label", (it.name || "문의") + " 삭제");
+      del.addEventListener("click", function () { deleteInquiry(it); });
+      actions.appendChild(del);
+      card.appendChild(actions);
+
+      inquiriesList.appendChild(card);
+    });
+  }
+
+  function loadInquiries() {
+    if (!inquiriesWrap) return;
+    if (!currentSession) { inquiries = []; renderInquiries(); return; }
+    if (inquiriesMsg) setMsg(inquiriesMsg, "", "");
+    setBusy(inquiriesRefreshBtn, true);
+    if (!inquiriesLoaded) {
+      inquiriesList.innerHTML = "";
+      if (inquiriesEmpty) inquiriesEmpty.hidden = true;
+      setMsg(inquiriesMsg, "불러오는 중…", "");
+    }
+    sb.from("inquiries").select("*").order("created_at", { ascending: false }).limit(100)
+      .then(function (res) {
+        setBusy(inquiriesRefreshBtn, false);
+        if (res && res.error) {
+          setMsg(inquiriesMsg, "문의 내역을 불러오지 못했습니다. " + translateAuthError(res.error), "error");
+          renderInquiries();
+          return;
+        }
+        inquiries = (res && Array.isArray(res.data)) ? res.data : [];
+        inquiriesLoaded = true;
+        if (inquiriesMsg) setMsg(inquiriesMsg, "", "");
+        renderInquiries();
+      }, function (err) {
+        setBusy(inquiriesRefreshBtn, false);
+        setMsg(inquiriesMsg, "문의 내역을 불러오지 못했습니다. " + translateAuthError(err), "error");
+        renderInquiries();
+      });
+  }
+
+  function deleteInquiry(it) {
+    if (!it || it.id == null) return;
+    if (!window.confirm("이 문의를 삭제할까요?\n\n" + (it.name || "") + " · " + formatKst(it.created_at))) return;
+    if (inquiriesMsg) setMsg(inquiriesMsg, "", "");
+    sb.from("inquiries").delete().eq("id", it.id).then(function (res) {
+      if (res && res.error) {
+        setMsg(inquiriesMsg, "삭제하지 못했습니다. " + translateAuthError(res.error), "error");
+        toast("문의를 삭제하지 못했습니다.", true);
+        return;
+      }
+      inquiries = inquiries.filter(function (x) { return x && x.id !== it.id; });
+      renderInquiries();
+      toast("문의를 삭제했습니다.");
+    }, function (err) {
+      setMsg(inquiriesMsg, "삭제하지 못했습니다. " + translateAuthError(err), "error");
+      toast("문의를 삭제하지 못했습니다.", true);
+    });
+  }
+
+  if (inquiriesRefreshBtn) {
+    inquiriesRefreshBtn.addEventListener("click", loadInquiries);
   }
 
   /* ---------- 아코디언 섹션 패널 (초기 모두 접힘 · 헤더 클릭 시 펼침) ---------- */

@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=25">
+  <link rel="stylesheet" href="assets/css/style.css?v=26">
 </head>
 <body id="top">
 
@@ -51,8 +51,8 @@
     <section class="hero" id="hero" data-hero-pos="left-center" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame" id="heroFrame">
-          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=25" tabindex="-1">
-            <source src="assets/video/hero-story.mp4?v=25" type="video/mp4">
+          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=26" tabindex="-1">
+            <source src="assets/video/hero-story.mp4?v=26" type="video/mp4">
           </video>
         </div>
         <span class="hero-shade"></span>
@@ -300,7 +300,19 @@
         </div>
 
         <div class="contact-grid">
+          <!-- 문의 접수 완료 (같은 자리에서 폼을 대체) -->
+          <div class="contact-done reveal" id="contactDone" role="status" aria-live="polite" hidden>
+            <span class="done-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l3.8 3.8L16 6.6"/></svg></span>
+            <h3>문의가 접수되었습니다</h3>
+            <p>확인 후 연락드리겠습니다.</p>
+            <button type="button" class="link-btn contact-again" id="contactAgain">새 문의 보내기</button>
+          </div>
+
           <form class="contact-form reveal" id="contactForm" novalidate>
+            <div class="cf-hp" aria-hidden="true">
+              <label for="cf-hp">웹사이트</label>
+              <input id="cf-hp" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <div class="form-row two">
               <div class="field">
                 <label for="cf-name">이름 / 상호 <span class="req">*</span></label>
@@ -343,7 +355,7 @@
 
             <p class="form-error" id="formError" role="alert" hidden></p>
             <button class="btn btn-gold btn-block btn-lg" type="submit">문의 접수하기</button>
-            <p class="form-hint">접수는 전화·문자 상담으로 바로 연결되며, 별도 서버에 저장되지 않습니다.</p>
+            <p class="form-hint">접수 내용은 상담 목적으로만 저장됩니다.</p>
           </form>
 
           <aside class="contact-aside reveal">
@@ -358,24 +370,6 @@
               </div>
             </div>
           </aside>
-        </div>
-
-        <!-- 문의 접수 결과 -->
-        <div class="contact-result" id="contactResult" hidden>
-          <div class="result-head">
-            <span class="result-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l3.8 3.8L16 6.6"/></svg></span>
-            <div>
-              <h3>문의 내용이 준비되었습니다</h3>
-              <p>문자를 보내거나 전화를 걸어 주세요.</p>
-            </div>
-          </div>
-          <textarea class="result-text" id="resultText" readonly rows="7" aria-label="문의 내용"></textarea>
-          <div class="result-actions">
-            <a class="btn btn-gold" id="resultSms" href="sms:16881825" data-sms-link>문자로 보내기</a>
-            <a class="btn btn-outline" href="tel:16881825" data-tel-link>전화 상담</a>
-            <button class="btn btn-ghost" type="button" id="copyResult">내용 복사</button>
-          </div>
-          <p class="result-msg" id="copyMsg" role="status" hidden>복사되었습니다.</p>
         </div>
       </div>
     </section>
@@ -528,7 +522,7 @@
         <h4>1. 수집하는 개인정보 항목</h4>
         <p>문의 접수 시: 이름 또는 상호, 연락처, 지역, 문의 유형, 문의 내용(선택). 도입 계약 시: 사업자 정보, 담당자 연락처, 결제·정산에 필요한 정보.</p>
         <h4>2. 개인정보의 수집·이용 목적</h4>
-        <p>문의 응대 및 상담, 도입 안내, 서비스 제공·운영, 정산·세무 자료 작성, 요금 결제 및 세금계산서 발행, 공지사항 전달.</p>
+        <p>홈페이지 문의 접수 내용은 상담 목적으로만 저장되며, 문의 응대 및 상담, 도입 안내, 서비스 제공·운영, 정산·세무 자료 작성, 요금 결제 및 세금계산서 발행, 공지사항 전달에 이용합니다.</p>
         <h4>3. 보유 및 이용 기간</h4>
         <p>문의 정보는 상담 완료 후 지체 없이 파기합니다. 다만 관련 법령(전자상거래법, 국세기본법 등)에 따라 보존이 필요한 거래·세무 기록은 해당 기간 동안 보관합니다.</p>
         <h4>4. 제3자 제공</h4>
@@ -609,7 +603,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=25" defer></script>
-  <script src="assets/js/app.js?v=25" defer></script>
+  <script src="assets/js/config.js?v=26" defer></script>
+  <script src="assets/js/app.js?v=26" defer></script>
 </body>
 </html>
