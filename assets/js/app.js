@@ -1,6 +1,6 @@
 /* =========================================================
    래티브플랫폼 — 인터랙션
-   · 히어로 배경 영상(스토리 무한 반복·음소거 토글) · 히어로 캔버스(배차 빛줄기·노드 펄스) · 숫자 카운트업
+   · 히어로 배경 영상(스토리 무한 반복·음소거 토글) · 숫자 카운트업
    · 역할별 좌우 슬라이더(탭·화살표·점·스와이프·자동전환)
    · 소식 슬라이드(모바일) · 스크롤 리빌(폴백 포함)
    · 모달(이용약관·개인정보처리방침·환불 규정)
@@ -486,164 +486,6 @@
     setTimeout(sweep, 2500);
     window.addEventListener("scroll", sweep, { passive: true });
     window.addEventListener("resize", sweep, { passive: true });
-  }
-
-  /* ---------- 히어로 캔버스: 실시간 배차 빛줄기·노드 펄스 ---------- */
-  function initHeroCanvas() {
-    var canvas = $("#heroCanvas");
-    if (!canvas) return;
-    var ctx = canvas.getContext ? canvas.getContext("2d") : null;
-    if (!ctx) return;
-    var frame = canvas.parentElement;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = 0, H = 0;
-    var rafId = null;
-    var visible = true;
-
-    var nodes = [
-      { x: 0.15, y: 0.72, r: 4.2, color: "gold" },
-      { x: 0.33, y: 0.50, r: 3.2, color: "blue" },
-      { x: 0.52, y: 0.44, r: 4.8, color: "gold" },
-      { x: 0.69, y: 0.58, r: 3.4, color: "blue" },
-      { x: 0.85, y: 0.36, r: 4.2, color: "gold" },
-      { x: 0.25, y: 0.27, r: 3.0, color: "blue" },
-      { x: 0.75, y: 0.22, r: 3.2, color: "gold" }
-    ];
-    var routes = [
-      { a: 0, b: 2, c: -0.18, color: "gold", speed: 0.30, phase: 0.00 },
-      { a: 2, b: 4, c: 0.16, color: "blue", speed: 0.24, phase: 0.35 },
-      { a: 1, b: 3, c: 0.14, color: "gold", speed: 0.27, phase: 0.60 },
-      { a: 5, b: 2, c: -0.12, color: "blue", speed: 0.22, phase: 0.12 },
-      { a: 3, b: 6, c: 0.12, color: "gold", speed: 0.26, phase: 0.78 },
-      { a: 0, b: 1, c: 0.10, color: "blue", speed: 0.33, phase: 0.48 }
-    ];
-    var PALETTE = {
-      gold: { line: "253,211,77", glow: "245,158,11" },
-      blue: { line: "125,211,252", glow: "56,189,248" }
-    };
-
-    function resize() {
-      var rect = frame.getBoundingClientRect();
-      W = Math.max(1, Math.round(rect.width));
-      H = Math.max(1, Math.round(rect.height));
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (reduce) draw(0);
-    }
-
-    function pointOf(route, t) {
-      var a = nodes[route.a], b = nodes[route.b];
-      var x0 = a.x * W, y0 = a.y * H, x2 = b.x * W, y2 = b.y * H;
-      var mx = (x0 + x2) / 2, my = (y0 + y2) / 2;
-      var dx = x2 - x0, dy = y2 - y0;
-      var cx = mx - dy * route.c, cy = my + dx * route.c;
-      var u = 1 - t;
-      return {
-        x: u * u * x0 + 2 * u * t * cx + t * t * x2,
-        y: u * u * y0 + 2 * u * t * cy + t * t * y2
-      };
-    }
-
-    function draw(now) {
-      var t = now / 1000;
-      ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-
-      routes.forEach(function (r) {
-        var pal = PALETTE[r.color];
-        var head = (t * r.speed + r.phase) % 1;
-        var steps = 16;
-        var span = 0.16;
-        for (var i = 0; i < steps; i++) {
-          var t1 = head - (i / steps) * span;
-          var t0 = head - ((i + 1) / steps) * span;
-          if (t1 <= 0) continue;
-          if (t0 < 0) t0 = 0;
-          var p0 = pointOf(r, t0);
-          var p1 = pointOf(r, t1);
-          var alpha = (1 - i / steps) * 0.55;
-          ctx.strokeStyle = "rgba(" + pal.line + "," + alpha.toFixed(3) + ")";
-          ctx.lineWidth = Math.max(1, 3.4 - i * 0.12);
-          ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.stroke();
-        }
-        var hp = pointOf(r, head);
-        var headGrad = ctx.createRadialGradient(hp.x, hp.y, 0, hp.x, hp.y, 19);
-        headGrad.addColorStop(0, "rgba(" + pal.line + ",0.95)");
-        headGrad.addColorStop(0.4, "rgba(" + pal.glow + ",0.45)");
-        headGrad.addColorStop(1, "rgba(" + pal.glow + ",0)");
-        ctx.fillStyle = headGrad;
-        ctx.beginPath();
-        ctx.arc(hp.x, hp.y, 19, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      nodes.forEach(function (n, i) {
-        var pal = PALETTE[n.color];
-        var cx = n.x * W, cy = n.y * H;
-        var phase = (t * 0.55 + i * 0.23) % 1;
-        var ringR = n.r + phase * 28;
-        ctx.strokeStyle = "rgba(" + pal.line + "," + ((1 - phase) * 0.55).toFixed(3) + ")";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-        ctx.stroke();
-
-        var halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, n.r * 5.4);
-        halo.addColorStop(0, "rgba(" + pal.glow + ",0.5)");
-        halo.addColorStop(1, "rgba(" + pal.glow + ",0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(cx, cy, n.r * 5.4, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(" + pal.line + ",0.95)";
-        ctx.beginPath();
-        ctx.arc(cx, cy, n.r * 0.7, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      ctx.globalCompositeOperation = "source-over";
-    }
-
-    function loop(ts) {
-      if (!visible) { rafId = null; return; }
-      draw(ts || performance.now());
-      rafId = requestAnimationFrame(loop);
-    }
-    function start() {
-      if (reduce || !visible || rafId != null) return;
-      rafId = requestAnimationFrame(loop);
-    }
-    function stop() {
-      if (rafId != null) { cancelAnimationFrame(rafId); rafId = null; }
-    }
-
-    resize();
-    if (!reduce) {
-      if ("IntersectionObserver" in window) {
-        var vio = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            visible = entry.isIntersecting;
-            if (visible) start(); else stop();
-          });
-        }, { threshold: 0.01 });
-        vio.observe(frame);
-      }
-      start();
-    }
-
-    if (typeof ResizeObserver !== "undefined") {
-      var ro = new ResizeObserver(function () { resize(); if (reduce) draw(0); });
-      ro.observe(frame);
-    } else {
-      window.addEventListener("resize", function () { resize(); if (reduce) draw(0); }, { passive: true });
-    }
   }
 
   /* ---------- 히어로 배경 영상: 자동재생 보정 + 음소거 토글 ---------- */
@@ -1577,7 +1419,6 @@
 
   /* ---------- 초기화 ---------- */
   initReveal();
-  initHeroCanvas();
   initHeroVideo();
   initSolutionSlider();
   newsSlider = createNewsSlider();

@@ -308,7 +308,7 @@ section[id] { scroll-margin-top: 60px; }
   isolation: isolate;
 }
 
-/* 풀블리드 배경 영상(21초 스토리, 무한 반복) + 빛줄기 캔버스 */
+/* 풀블리드 배경 영상(21초 스토리, 무한 반복) */
 .hero-visual {
   position: absolute;
   inset: 0;
@@ -330,14 +330,6 @@ section[id] { scroll-margin-top: 60px; }
   max-width: none;
   object-fit: cover;
   object-position: 50% 50%;
-  pointer-events: none;
-}
-.hero-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
   pointer-events: none;
 }
 .hero-shade {
@@ -1523,7 +1515,7 @@ section[id] { scroll-margin-top: 60px; }
     height: clamp(240px, 44vw, 360px);
     margin-top: 22px;
   }
-  .hero-video { object-position: 50% 50%; }
+  .hero-video { object-position: 50% 20%; }
   .hero-shade {
     background: linear-gradient(180deg, rgba(6, 13, 31, 0.92) 0%, rgba(6, 13, 31, 0) 15%, rgba(6, 13, 31, 0) 85%, rgba(6, 13, 31, 0.92) 100%);
   }
@@ -1587,7 +1579,7 @@ section[id] { scroll-margin-top: 60px; }
     height: auto;
     margin-top: 0;
   }
-  .hero-video { object-position: 50% 50%; }
+  .hero-video { object-position: 50% 22%; }
   .hero-shade {
     background:
       linear-gradient(180deg, rgba(4, 9, 26, 0.86) 0%, rgba(6, 13, 31, 0.42) 15%, rgba(6, 13, 31, 0.14) 30%, rgba(6, 13, 31, 0.5) 50%, rgba(4, 9, 26, 0.92) 70%, #04091a 100%),
@@ -1697,14 +1689,30 @@ section[id] { scroll-margin-top: 60px; }
 }
 
 @media (min-width: 1100px) {
-  /* PC: 왼쪽 문구 · 가운데~전체 라이더 배경 */
+  /* PC: 왼쪽 문구 · 가운데~전체 라이더 배경. 100vh 대신 76vh(최대 720px)로 줄여 영상 확대·헬멧 잘림 방지 */
   .hero {
     display: block;
-    min-height: 680px;
-    height: 100vh;
-    max-height: 1080px;
+    height: clamp(540px, 76vh, 720px);
+    min-height: 540px;
+    max-height: 720px;
     padding: 0;
+    background: #0a1120;
   }
+  /* 영상 프레임은 16:9 비율 유지(높이 720px→폭 1280px, 최대 1480px)로 가운데 정렬.
+     초광폭에서도 바이크가 확대·세로 크롭되지 않고, 양옆은 #0A1120과 그라데이션으로 블렌딩 */
+  .hero-visual { background: #0a1120; }
+  .hero-frame {
+    left: 50%;
+    right: auto;
+    width: auto;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    max-width: min(1480px, 100%);
+    transform: translateX(-50%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  }
+  .hero-video { object-position: 50% 20%; }
   .hero-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
