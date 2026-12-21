@@ -279,26 +279,18 @@ section { scroll-margin-top: var(--header-h); }
   isolation: isolate;
 }
 
-/* 풀블리드 도심 물류 네트워크 배경 (패럴랙스 + 부유 모션 + 빛줄기 캔버스) */
+/* 풀블리드 도심 물류 네트워크 배경 (안정적인 Ken Burns 느린 줌 + 빛줄기 캔버스) */
 .hero-visual {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  perspective: 1200px;
   pointer-events: none;
 }
 .hero-frame {
   position: absolute;
-  inset: -3%;
-  transform-style: preserve-3d;
-  transform:
-    translate3d(calc(var(--hero-px, 0) * -18px), calc(var(--hero-py, 0) * -12px), 0)
-    rotateY(calc(var(--hero-px, 0) * -1.6deg))
-    rotateX(calc(var(--hero-py, 0) * 1.2deg))
-    scale(1.02);
-  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.26, 1);
-  will-change: transform;
+  inset: 0;
+  overflow: hidden;
 }
 .hero-img {
   position: absolute;
@@ -307,15 +299,14 @@ section { scroll-margin-top: var(--header-h); }
   height: 100%;
   max-width: none;
   object-fit: cover;
-  object-position: 72% 50%;
-  transform-origin: 72% 50%;
-  animation: heroDrift 20s ease-in-out infinite alternate;
+  object-position: 60% 18%;
+  transform-origin: 60% 18%;
+  animation: heroZoom 14s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes heroDrift {
-  0% { transform: scale(1.05) translate3d(1.4%, 0.6%, 0); }
-  50% { transform: scale(1.1) translate3d(2.6%, -0.8%, 0); }
-  100% { transform: scale(1.16) translate3d(3.8%, 0.8%, 0); }
+@keyframes heroZoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
 }
 .hero-canvas {
   position: absolute;
@@ -415,6 +406,7 @@ section { scroll-margin-top: var(--header-h); }
   overflow: hidden;
 }
 .section-solution { background: linear-gradient(180deg, #ffffff 0%, var(--slate-50) 100%); }
+.section.section-solution { padding-top: 48px; }
 .section-news { background: var(--slate-50); }
 .section-download { background: #ffffff; }
 .section-contact { background: linear-gradient(180deg, var(--slate-50) 0%, #eef2f7 100%); }
@@ -1156,9 +1148,8 @@ section { scroll-margin-top: var(--header-h); }
     background: linear-gradient(180deg, #0a1730 0%, #060d1f 100%);
   }
   .hero-copy { max-width: none; }
-  .hero-visual { inset: auto 0 0 0; height: 336px; perspective: none; }
-  .hero-frame { inset: 0; transform: none; transition: none; }
-  .hero-img { object-position: 50% 42%; transform-origin: 50% 42%; }
+  .hero-visual { inset: auto 0 0 0; height: 336px; }
+  .section.section-solution { padding-top: 36px; }
   .hero-shade {
     background:
       linear-gradient(180deg, #060d1f 0%, rgba(6, 13, 31, 0.72) 8%, rgba(6, 13, 31, 0.14) 22%, rgba(6, 13, 31, 0) 40%, rgba(6, 13, 31, 0.32) 100%),

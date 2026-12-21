@@ -406,30 +406,6 @@
     }
   }
 
-  /* ---------- 히어로 패럴랙스 (포인터·스크롤에 따라 배경이 부드럽게 따라 움직임) ---------- */
-  function initHeroParallax() {
-    var hero = $(".hero");
-    var frame = $("#heroFrame");
-    if (!hero || !frame) return;
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-
-    hero.addEventListener("pointermove", function (e) {
-      var rect = hero.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      var px = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      var py = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      px = Math.max(-1, Math.min(1, px));
-      py = Math.max(-1, Math.min(1, py));
-      frame.style.setProperty("--hero-px", px.toFixed(3));
-      frame.style.setProperty("--hero-py", py.toFixed(3));
-    }, { passive: true });
-    hero.addEventListener("pointerleave", function () {
-      frame.style.setProperty("--hero-px", "0");
-      frame.style.setProperty("--hero-py", "0");
-    });
-  }
-
   /* ---------- 공통 터치 스와이프 ---------- */
   function attachSwipe(viewport, track, opts) {
     var dragging = false, horizontal = false, startX = 0, startY = 0, dx = 0;
@@ -848,7 +824,6 @@
   /* ---------- 초기화 ---------- */
   initReveal();
   initHeroCanvas();
-  initHeroParallax();
   initSolutionSlider();
   newsSlider = createNewsSlider();
 
