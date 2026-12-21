@@ -1,4 +1,4 @@
-name: apk-assemble
+name: msi-assemble
 on: workflow_dispatch
 permissions:
   contents: write
@@ -9,10 +9,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - run: |
-          gh release download apps-v1 -R $GITHUB_REPOSITORY -D p -p 'company-part0' -p 'company-part1' -p 'company-part2' -p 'shop-part0' -p 'shop-part1' -p 'shop-part2'
-          cat p/company-part0 p/company-part1 p/company-part2 > app-ractiveReleaseCompanyUser-legacy.apk
-          cat p/shop-part0 p/shop-part1 p/shop-part2 > app-ractiveReleaseShopUser-legacy.apk
-          echo "3cc7aa0750c0a17ec29bfca58450036e2dc64d61adbb51e045ad8686241ab5c7  app-ractiveReleaseCompanyUser-legacy.apk" | sha256sum -c -
-          echo "875f0913e57dd4973ea4ef09c218994b55e3ebdfdeacef05b685a48fac81f52c  app-ractiveReleaseShopUser-legacy.apk" | sha256sum -c -
-          gh release upload apps-v1 -R $GITHUB_REPOSITORY app-ractiveReleaseCompanyUser-legacy.apk app-ractiveReleaseShopUser-legacy.apk
-          for n in company-part0 company-part1 company-part2 shop-part0 shop-part1 shop-part2; do gh release delete-asset apps-v1 $n -R $GITHUB_REPOSITORY -y; done
+          gh release download apps-v1 -R $GITHUB_REPOSITORY -D p -p 'msi-part0' -p 'msi-part1'
+          cat p/msi-part0 p/msi-part1 > Ractive_Company.msi
+          echo "59045b29e8b718b1d0fcd6cdfb6a8c64f31a9623f72128b54b7e40142cfd63a0  Ractive_Company.msi" | sha256sum -c -
+          gh release upload apps-v1 -R $GITHUB_REPOSITORY Ractive_Company.msi
+          for n in msi-part0 msi-part1; do gh release delete-asset apps-v1 $n -R $GITHUB_REPOSITORY -y; done
