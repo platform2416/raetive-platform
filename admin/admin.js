@@ -107,6 +107,9 @@
   var inquiriesMsg = $("#inquiriesMsg");
   var inquiriesRefreshBtn = $("#inquiriesRefreshBtn");
   var inquiriesCount = $("#inquiriesCount");
+  var inquiriesTopBtn = $("#inquiriesTopBtn");
+  var inquiriesTopCount = $("#inquiriesTopCount");
+  var inquiriesPanel = $('[data-admin-section="inquiries"]');
   var inquiries = [];
   var inquiriesLoaded = false;
 
@@ -139,7 +142,7 @@
     contact_badge: "문의",
     contact_title: "문의·상담 접수",
     contact_sub: "남겨 주시면 평일 09:00~18:00 사이에 연락드립니다.",
-    contact_card_sub: "전화 또는 문자로 편하게 문의해 주세요.",
+    contact_card_sub: "전화로 편하게 문의해 주세요.",
     kakao_url: "https://open.kakao.com/o/sqZhHn2i",
     dl_admin_pc: "https://api-storage.cloud.toast.com/v1/AUTH_48e06a0054f64ce59ccecad5506a6a40/production-deploy/SpidordvCompanyPcSetup.msi?v=1.46.0",
     dl_admin_mobile: "https://play.google.com/store/apps/details?id=herodv.spidor.companyuser.mobileapp",
@@ -1598,14 +1601,18 @@
     return k.getUTCFullYear() + "-" + pad2(k.getUTCMonth() + 1) + "-" + pad2(k.getUTCDate()) + " " + pad2(k.getUTCHours()) + ":" + pad2(k.getUTCMinutes());
   }
 
+  function setInquiryBadge(node, count) {
+    if (!node) return;
+    node.textContent = count ? count + "건" : "";
+    node.hidden = !count;
+  }
+
   function renderInquiries() {
     if (!inquiriesList) return;
     inquiriesList.innerHTML = "";
     var rows = inquiries || [];
-    if (inquiriesCount) {
-      inquiriesCount.textContent = rows.length ? rows.length + "건" : "";
-      inquiriesCount.hidden = !rows.length;
-    }
+    setInquiryBadge(inquiriesCount, rows.length);
+    setInquiryBadge(inquiriesTopCount, rows.length);
     if (!rows.length) {
       if (inquiriesEmpty) inquiriesEmpty.hidden = false;
       return;
@@ -1653,7 +1660,8 @@
       renderInquiries();
     } else {
       if (inquiriesEmpty) inquiriesEmpty.hidden = true;
-      if (inquiriesCount) inquiriesCount.hidden = true;
+      setInquiryBadge(inquiriesCount, 0);
+      setInquiryBadge(inquiriesTopCount, 0);
     }
   }
 
@@ -1708,25 +1716,37 @@
   }
 
   /* ---------- 아코디언 섹션 패널 (초기 모두 접힘 · 헤더 클릭 시 펼침) ---------- */
-  var accPanels = $all(".acc-panel");
-  accPanels.forEach(function (panel) {
+  function setAccOpen(panel, open) {
     var head = $(".acc-head", panel);
     var body = $(".acc-body", panel);
     var toggle = $(".acc-toggle", panel);
     if (!head || !body) return;
+    panel.classList.toggle("is-open", open);
+    head.setAttribute("aria-expanded", open ? "true" : "false");
+    if ("inert" in body) body.inert = !open;
+    if (toggle) toggle.textContent = open ? "▴ 접기" : "▾ 펼치기";
+  }
 
-    function setOpen(open) {
-      panel.classList.toggle("is-open", open);
-      head.setAttribute("aria-expanded", open ? "true" : "false");
-      if ("inert" in body) body.inert = !open;
-      if (toggle) toggle.textContent = open ? "▴ 접기" : "▾ 펼치기";
-    }
+  var accPanels = $all(".acc-panel");
+  accPanels.forEach(function (panel) {
+    var head = $(".acc-head", panel);
+    var body = $(".acc-body", panel);
+    if (!head || !body) return;
 
-    setOpen(false);
+    setAccOpen(panel, false);
     head.addEventListener("click", function () {
-      setOpen(!panel.classList.contains("is-open"));
+      setAccOpen(panel, !panel.classList.contains("is-open"));
     });
   });
+
+  /* 상단 '문의 접수 내역' 버튼: 문의 아코디언 펼치고 이동 */
+  if (inquiriesTopBtn) {
+    inquiriesTopBtn.addEventListener("click", function () {
+      if (inquiriesPanel) setAccOpen(inquiriesPanel, true);
+      var body = $("#accInquiriesBody");
+      if (body && body.scrollIntoView) body.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
 })();
 
   /* ---------- 모바일 확대(줌)·가로 흔들림 차단 ---------- */

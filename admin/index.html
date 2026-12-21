@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=26">
+  <link rel="stylesheet" href="admin.css?v=27">
 </head>
 <body>
 
@@ -66,11 +66,36 @@
         </div>
         <div class="header-actions">
           <a class="abtn abtn-outline abtn-sm" href="../" target="_blank" rel="noopener">홈페이지 바로 보기</a>
+          <button type="button" class="abtn abtn-gold abtn-sm" id="inquiriesTopBtn">문의 접수 내역<span class="acc-count" id="inquiriesTopCount" hidden></span></button>
           <button type="button" class="abtn abtn-ghost abtn-sm" id="logoutBtn2">로그아웃</button>
         </div>
       </div>
 
-      <!-- 1. 메인 공지 팝업 -->
+      <!-- 1. 문의 접수 내역 (맨 위 · 상단 버튼과 연결) -->
+      <section class="panel acc-panel" data-admin-section="inquiries" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accInquiriesBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">고객 문의</span>
+            <span class="acc-title" role="heading" aria-level="2">문의 접수 내역<span class="acc-count" id="inquiriesCount" hidden></span></span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accInquiriesBody">
+          <div class="acc-body-inner">
+            <div class="inquiries-wrap">
+              <div class="inquiries-head">
+                <p class="panel-desc">홈페이지 문의 폼으로 접수된 최근 100건입니다.</p>
+                <button type="button" class="abtn abtn-outline abtn-sm" id="inquiriesRefreshBtn">새로고침</button>
+              </div>
+              <p class="form-msg" id="inquiriesMsg" role="alert" hidden></p>
+              <div class="inquiries-list" id="inquiriesList" aria-live="polite"></div>
+              <p class="empty-msg" id="inquiriesEmpty" hidden>아직 접수된 문의가 없습니다.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 메인 공지 팝업 -->
       <section class="panel acc-panel" data-admin-section="notice" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accNoticeBody">
           <span class="acc-head-text">
@@ -500,7 +525,7 @@
               </div>
               <div class="field">
                 <label for="sContactCardSub">대표 상담 카드 안내 문구 <small>(전화번호 아래 안내)</small></label>
-                <textarea spellcheck="false" id="sContactCardSub" data-setting="contact_card_sub" rows="2" placeholder="전화 또는 문자로 편하게 문의해 주세요."></textarea>
+                <textarea spellcheck="false" id="sContactCardSub" data-setting="contact_card_sub" rows="2" placeholder="전화로 편하게 문의해 주세요."></textarea>
               </div>
               <div class="field">
                 <label for="sKakaoUrl">카카오톡 상담 링크 <small>(비우고 저장하면 카톡 버튼이 숨겨집니다)</small></label>
@@ -640,35 +665,11 @@
         </div>
       </section>
 
-      <!-- 10. ⑧ 문의 접수 내역 -->
-      <section class="panel acc-panel" data-admin-section="inquiries" data-acc>
-        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accInquiriesBody">
-          <span class="acc-head-text">
-            <span class="panel-eyebrow">고객 문의</span>
-            <span class="acc-title" role="heading" aria-level="2">⑧ 문의 접수 내역<span class="acc-count" id="inquiriesCount" hidden></span></span>
-          </span>
-          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
-        </button>
-        <div class="acc-body" id="accInquiriesBody">
-          <div class="acc-body-inner">
-            <div class="inquiries-wrap">
-              <div class="inquiries-head">
-                <p class="panel-desc">홈페이지 문의 폼으로 접수된 최근 100건입니다.</p>
-                <button type="button" class="abtn abtn-outline abtn-sm" id="inquiriesRefreshBtn">새로고침</button>
-              </div>
-              <p class="form-msg" id="inquiriesMsg" role="alert" hidden></p>
-              <div class="inquiries-list" id="inquiriesList" aria-live="polite"></div>
-              <p class="empty-msg" id="inquiriesEmpty" hidden>아직 접수된 문의가 없습니다.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=26"></script>
+  <script src="../assets/js/config.js?v=27"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=26"></script>
+  <script src="admin.js?v=27"></script>
 </body>
 </html>

@@ -3,7 +3,6 @@ window.RAETIVE_CONFIG = {
   company: "래티브플랫폼",
   tel: "1688-1825",
   telLink: "tel:16881825",
-  smsLink: "sms:16881825",
 
   /* Supabase (공개용 publishable 키 — 쓰기 권한은 로그인 세션에만 있음) */
   supabaseUrl: "https://rymdohsxvmvraeysvcxa.supabase.co",

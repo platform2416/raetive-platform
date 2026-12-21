@@ -10,7 +10,6 @@
   "use strict";
 
   var CFG = window.RAETIVE_CONFIG || {};
-  var SMS_LINK = CFG.smsLink || "sms:16881825";
   var newsSlider = null;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -29,13 +28,10 @@
     var digits = digitsOf(raw);
     if (!digits) return;
     var pretty = formatTel(digits);
-    SMS_LINK = "sms:" + digits;
     CFG.tel = pretty;
     CFG.telLink = "tel:" + digits;
-    CFG.smsLink = SMS_LINK;
     $all("[data-tel-text]").forEach(function (el) { el.textContent = pretty; });
     $all("[data-tel-link]").forEach(function (el) { el.setAttribute("href", "tel:" + digits); });
-    $all("[data-sms-link]").forEach(function (el) { el.setAttribute("href", "sms:" + digits); });
   }
 
   /* ---------- 카카오톡 상담 링크 반영 ---------- */
@@ -1404,7 +1400,6 @@
     var orderPhone = $("#orderPhone");
     var orderConsent = $("#orderConsent");
     var orderError = $("#orderError");
-    var orderSms = $("#orderSms");
 
     /* 주문하기 버튼 아래 추가 기능 품목 (기본 접힘 · 어드민 feature_enabled ON + 노출 품목 1개 이상일 때만 표시) */
     var featureItemsBox = $("#featureItemsBox");
@@ -1760,13 +1755,6 @@
       if (sumTotal) sumTotal.textContent = totalText;
       if (sumName) sumName.textContent = nm;
       if (sumPhone) sumPhone.textContent = ph;
-      var orderText = "[래티브플랫폼 주문·결제 신청]\n" +
-        "· 선택 물품: " + productText + "\n" +
-        "· 총 수량: " + totalQty + "개\n" +
-        "· 총 금액: " + totalText + "\n" +
-        "· 이름/상호: " + nm + "\n" +
-        "· 연락처: " + ph;
-      if (orderSms) orderSms.href = SMS_LINK + "?body=" + encodeURIComponent(orderText);
       openModal("modalOrder");
     });
 
