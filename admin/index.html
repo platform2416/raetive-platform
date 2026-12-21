@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=21">
+  <link rel="stylesheet" href="admin.css?v=22">
 </head>
 <body>
 
@@ -379,13 +379,13 @@
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accDlContactBody">
           <span class="acc-head-text">
             <span class="panel-eyebrow">홈페이지 순서 6 · 다운로드 · 문의</span>
-            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 섹션 배지 &amp; 연락처</span>
+            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 섹션 배지·문구 &amp; 연락처</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
         <div class="acc-body" id="accDlContactBody">
           <div class="acc-body-inner">
-            <p class="panel-desc">프로그램 다운로드·문의 섹션의 배지와 대표 상담 번호입니다.</p>
+            <p class="panel-desc">프로그램 다운로드·문의 섹션의 배지·제목·안내 문구와 대표 상담 번호입니다. 줄바꿈도 그대로 반영됩니다.</p>
             <form id="dlContactForm" class="form-grid js-settings-form" novalidate>
               <div class="grid-2">
                 <div class="field">
@@ -393,13 +393,29 @@
                   <input spellcheck="false" id="sDownloadBadge" data-setting="download_badge" type="text" placeholder="다운로드">
                 </div>
                 <div class="field">
+                  <label for="sDownloadTitle">다운로드 섹션 제목 <small>(배지 아래 큰 제목)</small></label>
+                  <textarea spellcheck="false" id="sDownloadTitle" data-setting="download_title" rows="2" placeholder="프로그램 다운로드"></textarea>
+                </div>
+                <div class="field">
                   <label for="sContactBadge">문의 배지 <small>(문의·상담 섹션 제목 위)</small></label>
                   <input spellcheck="false" id="sContactBadge" data-setting="contact_badge" type="text" placeholder="문의">
                 </div>
+                <div class="field">
+                  <label for="sContactTitle">문의 섹션 제목 <small>(배지 아래 큰 제목)</small></label>
+                  <textarea spellcheck="false" id="sContactTitle" data-setting="contact_title" rows="2" placeholder="문의·상담 접수"></textarea>
+                </div>
+              </div>
+              <div class="field">
+                <label for="sContactSub">문의 섹션 안내 문구 <small>(문의·상담 제목 아래)</small></label>
+                <textarea spellcheck="false" id="sContactSub" data-setting="contact_sub" rows="2" placeholder="남겨 주시면 평일 09:00~18:00 사이에 연락드립니다."></textarea>
               </div>
               <div class="field">
                 <label for="set-contact_tel">대표 상담 번호 <small>(하단 문의·상담 전화번호)</small></label>
                 <input spellcheck="false" id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
+              </div>
+              <div class="field">
+                <label for="sContactCardSub">대표 상담 카드 안내 문구 <small>(전화번호 아래 안내)</small></label>
+                <textarea spellcheck="false" id="sContactCardSub" data-setting="contact_card_sub" rows="2" placeholder="전화 또는 문자로 편하게 문의해 주세요."></textarea>
               </div>
               <div class="field">
                 <label for="sKakaoUrl">카카오톡 상담 링크 <small>(비우고 저장하면 카톡 버튼이 숨겨집니다)</small></label>
@@ -499,8 +515,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=21"></script>
+  <script src="../assets/js/config.js?v=22"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=21"></script>
+  <script src="admin.js?v=22"></script>
 </body>
 </html>

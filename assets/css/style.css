@@ -73,6 +73,16 @@ img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration: none; }
 button, a { touch-action: manipulation; }
 button { font-family: inherit; cursor: pointer; }
+
+/* 어드민 설정을 불러오기 전 HTML 기본 문구가 잠깐 보이는 현상(FOUC) 방지 */
+html.is-hydrating .hero-copy,
+html.is-hydrating .section-head,
+html.is-hydrating .sol-body,
+html.is-hydrating .aside-desc,
+html.is-hydrating #footerBizLine,
+html.is-hydrating #footerCopy {
+  opacity: 0;
+}
 ul, dl, dd, p, h1, h2, h3, h4 { margin: 0; padding: 0; }
 ul { list-style: none; }
 ::selection { background: rgba(245, 158, 11, 0.32); color: #0f172a; }
@@ -255,44 +265,47 @@ section[id] { scroll-margin-top: 60px; }
 .nav {
   display: flex;
   align-items: center;
-  gap: 30px;
+  gap: 8px;
   white-space: nowrap;
 }
 .nav a, .nav-buy {
   position: relative;
-  padding: 8px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.84);
   font-size: 14.5px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.25;
   letter-spacing: -0.02em;
-  transition: color 0.2s ease;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .nav-buy {
-  border: 0;
-  background: none;
+  appearance: none;
+  -webkit-appearance: none;
   font-family: inherit;
-  line-height: inherit;
   cursor: pointer;
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(245, 158, 11, 0.11);
+  color: #FDE68A;
 }
-.nav a::after, .nav-buy::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--amber), var(--gold-300));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.25s ease;
+.nav a::after, .nav-buy::after { content: none; }
+.nav a:hover, .nav .nav-buy:hover, .nav a.active, .nav a.is-active {
+  color: #FBBF24;
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.08), 0 0 18px -8px rgba(251, 191, 36, 0.55);
 }
-.nav a:hover, .nav-buy:hover { color: #ffffff; }
-.nav a:hover::after, .nav a.active::after, .nav-buy:hover::after { transform: scaleX(1); }
-.nav a.active { color: #ffffff; }
-
-.site-header.scrolled .nav a, .site-header.scrolled .nav-buy { color: rgba(255, 255, 255, 0.82); }
-.site-header.scrolled .nav a:hover, .site-header.scrolled .nav a.active, .site-header.scrolled .nav-buy:hover { color: #ffffff; }
+.nav .nav-buy:hover {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: #FBBF24;
+}
 .nav-short { display: none; }
 
 /* ---------- 히어로 ---------- */
@@ -386,7 +399,7 @@ section[id] { scroll-margin-top: 60px; }
   position: relative;
   z-index: 1;
 }
-.hero-copy { max-width: 600px; }
+.hero-copy { max-width: 600px; transition: opacity 0.22s ease; }
 
 /* ---------- 구매·결제 모달 (프로그램 · 물품 구매) ---------- */
 /* 카드 전체가 아니라 안쪽(.purchase-scroll)만 스크롤 → 제목과 우상단 닫기 X는 항상 제자리에 고정 */
@@ -1541,6 +1554,13 @@ section[id] { scroll-margin-top: 60px; }
 }
 
 @media (max-width: 900px) {
+  /* 헤더: 로고 + 5개 박스 메뉴를 한 줄에 유지 (모바일 컴팩트 규격) */
+  .header-inner { gap: 8px; }
+  .nav { gap: 4px; }
+  .nav a, .nav-buy { padding: 4px 7px; font-size: 11.5px; letter-spacing: -0.04em; }
+  .nav-long { display: none; }
+  .nav-short { display: inline; }
+
   .section { padding: 48px 0; }
   .section.section-solution { padding-bottom: 60px; }
   .sol-slide { grid-template-columns: 1fr; }
@@ -1626,10 +1646,6 @@ section[id] { scroll-margin-top: 60px; }
   .brand { gap: 6px; }
   .brand-mark { width: 26px; height: 26px; border-radius: 7px; }
   .brand-name { font-size: 16px; letter-spacing: -0.05em; }
-  .nav { gap: 8px; }
-  .nav a, .nav-buy { padding: 6px 0; font-size: 10.8px; letter-spacing: -0.045em; }
-  .nav-long { display: none; }
-  .nav-short { display: inline; }
 
   .hero-copy { max-width: none; }
   .section.section-solution { padding-top: 36px; }
@@ -1775,15 +1791,22 @@ section[id] { scroll-margin-top: 60px; }
 }
 
 @media (max-width: 380px) {
-  .container { padding: 0 14px; }
+  .container { padding: 0 12px; }
+  .header-inner { gap: 6px; }
+  .brand { gap: 5px; }
   .brand-mark { width: 24px; height: 24px; }
-  .brand-name { font-size: 14.5px; }
-  .nav { gap: 6px; }
-  .nav a, .nav-buy { font-size: 10.2px; }
+  .brand-name { font-size: 14px; }
   .download-card { padding: 20px 14px; }
   .download-card h3 { margin-bottom: 14px; }
   .download-card .btn { font-size: 11.4px; padding: 10px 4px; }
   .dl-btn-row { gap: 5px; }
+}
+
+@media (max-width: 344px) {
+  .container { padding: 0 8px; }
+  .brand-mark { width: 22px; height: 22px; }
+  .brand-name { font-size: 12.5px; }
+  .nav a, .nav-buy { padding: 4px 5px; font-size: 10.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

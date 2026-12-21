@@ -273,10 +273,14 @@
   /* ---------- 어드민 설정 반영: 핵심 기능 제목·슬라이드 3종 ---------- */
   function applySolution(map) {
     if (!map) return;
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
     var titleEl = document.getElementById("solutionTitle");
-    if (titleEl && map.solution_title != null) {
-      var titleText = String(map.solution_title).trim();
-      if (titleText) {
+    if (titleEl && has("solution_title")) {
+      var titleText = String(map.solution_title == null ? "" : map.solution_title).trim();
+      if (!titleText) {
+        titleEl.hidden = true;
+      } else {
+        titleEl.hidden = false;
         var lines = titleText.split(/\r?\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
         if (lines.length) {
           while (titleEl.firstChild) titleEl.removeChild(titleEl.firstChild);
@@ -295,22 +299,34 @@
     for (var i = 1; i <= 3; i++) {
       var slide = document.querySelector('.sol-slide[data-sol="' + i + '"]');
       if (!slide) continue;
-      var t = map["sol_" + i + "_title"];
-      var d = map["sol_" + i + "_desc"];
+      var tk = "sol_" + i + "_title";
+      var dk = "sol_" + i + "_desc";
+      var t = map[tk];
+      var d = map[dk];
       var tags = map["sol_" + i + "_tags"];
-      if (t != null && String(t).trim()) {
+      if (has(tk)) {
         var h3 = slide.querySelector("[data-sol-title]");
-        if (h3) h3.textContent = String(t).trim();
+        if (h3) {
+          var tv = String(t == null ? "" : t).trim();
+          h3.hidden = !tv;
+          if (tv) h3.textContent = tv;
+        }
       }
-      if (d != null && String(d).trim()) {
+      if (has(dk)) {
         var p = slide.querySelector("[data-sol-desc]");
-        if (p) p.textContent = String(d).trim();
+        if (p) {
+          var dv = String(d == null ? "" : d).trim();
+          p.hidden = !dv;
+          if (dv) p.textContent = dv;
+        }
       }
-      if (tags != null) {
-        var list = String(tags).split(/[,\uff0c]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3);
+      var tagsKey = "sol_" + i + "_tags";
+      if (has(tagsKey)) {
+        var list = String(tags == null ? "" : tags).split(/[,\uff0c]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3);
         var ul = slide.querySelector("[data-sol-tags]");
-        if (ul && list.length) {
+        if (ul) {
           while (ul.firstChild) ul.removeChild(ul.firstChild);
+          ul.hidden = !list.length;
           list.forEach(function (tag) {
             var li = document.createElement("li");
             li.textContent = tag;
@@ -368,17 +384,63 @@
     if (modal.hidden) openModal("modalNotice");
   }
 
-  function applySettingsMap(map) {
+  /* 어드민 설정 문구 반영(줄바꿈은 <br>로 유지 · 빈 문자열은 숨김) */
+  function setSettingMultiline(key, value) {
+    var el = document.querySelector('[data-setting="' + key + '"]');
+    if (!el) return;
+    var text = String(value == null ? "" : value).replace(/\r\n?/g, "\n").trim();
+    if (!text) { el.hidden = true; return; }
+    el.hidden = false;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    text.split("\n").forEach(function (line, i) {
+      if (i > 0) el.appendChild(document.createElement("br"));
+      el.appendChild(document.createTextNode(line));
+    });
+  }
+
+  function applySettingsMap(map, opts) {
     var has = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
-    if (map.hero_title) setHeroTitle(map.hero_title);
-    if (map.hero_sub) { var heroSub = $("#hero-sub"); if (heroSub) heroSub.textContent = map.hero_sub; }
+    if (has("hero_title")) {
+      var heroTitleEl = $("#hero-title");
+      if (heroTitleEl) {
+        var heroTitleText = String(map.hero_title == null ? "" : map.hero_title).trim();
+        if (!heroTitleText) heroTitleEl.hidden = true;
+        else { heroTitleEl.hidden = false; setHeroTitle(map.hero_title); }
+      }
+    }
+    if (has("hero_sub")) {
+      var heroSub = $("#hero-sub");
+      if (heroSub) {
+        var heroSubText = String(map.hero_sub == null ? "" : map.hero_sub).trim();
+        if (!heroSubText) heroSub.hidden = true;
+        else { heroSub.hidden = false; heroSub.textContent = map.hero_sub; }
+      }
+    }
     if (has("hero_badge")) setBadgeText("heroBadgeText", map.hero_badge, document.getElementById("heroBadge"));
     if (has("solution_badge")) setBadgeText("solutionBadge", map.solution_badge);
     if (has("news_badge")) setBadgeText("newsBadge", map.news_badge);
     if (has("download_badge")) setBadgeText("downloadBadge", map.download_badge);
+    if (has("download_title")) setSettingMultiline("download_title", map.download_title);
     if (has("contact_badge")) setBadgeText("contactBadge", map.contact_badge);
-    if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
-    if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
+    if (has("contact_title")) setSettingMultiline("contact_title", map.contact_title);
+    if (has("contact_sub")) setSettingMultiline("contact_sub", map.contact_sub);
+    if (has("contact_card_sub")) setSettingMultiline("contact_card_sub", map.contact_card_sub);
+    if (has("news_title")) {
+      var newsTitle = $("#news-title");
+      if (newsTitle) {
+        var newsTitleText = String(map.news_title == null ? "" : map.news_title).trim();
+        if (!newsTitleText) newsTitle.hidden = true;
+        else { newsTitle.hidden = false; newsTitle.textContent = map.news_title; }
+      }
+    }
+    if (has("news_sub")) {
+      var newsSub = $("#news-sub");
+      if (newsSub) {
+        var newsSubText = String(map.news_sub == null ? "" : map.news_sub).trim();
+        if (!newsSubText) newsSub.hidden = true;
+        else { newsSub.hidden = false; newsSub.textContent = map.news_sub; }
+      }
+    }
     if (map.contact_tel) applyTel(map.contact_tel);
     if (has("kakao_url")) applyKakao(map.kakao_url);
     if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
@@ -386,31 +448,53 @@
     applyAlignments(map.news_align, map.cards_align);
     applySolution(map);
     renderFooterBiz(map);
-    applyNotice(map);
+    if (!(opts && opts.skipNotice)) applyNotice(map);
     applyOrderItems(map);
   }
 
+  var SETTINGS_CACHE_KEY = "raetive_settings_cache";
+  function finishHydration() {
+    document.documentElement.classList.remove("is-hydrating");
+  }
+  function readSettingsCache() {
+    try {
+      var raw = window.localStorage.getItem(SETTINGS_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+      return parsed;
+    } catch (err) { return null; }
+  }
+  function saveSettingsCache(map) {
+    try { window.localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(map)); } catch (err) {}
+  }
+
   function loadContent() {
-    if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") return;
+    if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") {
+      finishHydration();
+      return;
+    }
     var base = String(CFG.supabaseUrl).replace(/\/$/, "") + "/rest/v1/";
 
     /* 카드와 발행일자(card_dates_json)를 함께 받아 한 번에 그린다 — 각각 실패해도 나머지는 반영 */
     var cardsReq = fetchJson(base + "trust_cards?select=*&is_visible=eq.true&order=sort_order.asc")
       .catch(function () { return null; });
     var settingsReq = fetchJson(base + "site_settings?select=*")
-      .then(function (rows) { return Array.isArray(rows) ? rows : null; })
-      .catch(function () { return null; });
+      .then(function (rows) {
+        if (!Array.isArray(rows)) return null;
+        var map = {};
+        rows.forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
+        applySettingsMap(map);
+        saveSettingsCache(map);
+        return map;
+      })
+      .catch(function () { return null; })
+      .then(function (map) { finishHydration(); return map; });
 
     Promise.all([cardsReq, settingsReq]).then(function (res) {
       var cards = res[0];
-      var rows = res[1];
-      var dates = null;
-      if (rows) {
-        var map = {};
-        rows.forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
-        dates = parseCardDates(map.card_dates_json);
-        applySettingsMap(map);
-      }
+      var map = res[1];
+      var dates = map ? parseCardDates(map.card_dates_json) : null;
       if (Array.isArray(cards) && cards.length) renderCards(cards, dates);
     });
   }
@@ -1424,6 +1508,10 @@
   newsSlider = createNewsSlider();
 
   /* ---------- Supabase 콘텐츠 반영(실패 시 기본 HTML 유지) ---------- */
+  var cachedSettings = readSettingsCache();
+  if (cachedSettings) {
+    try { applySettingsMap(cachedSettings, { skipNotice: true }); } catch (err) {}
+  }
   loadContent();
 })();
 
