@@ -1,6 +1,6 @@
 /* =========================================================
    래티브플랫폼 — 인터랙션
-   · 히어로 캔버스(배차 빛줄기·노드 펄스) · 숫자 카운트업
+   · 히어로 배경 영상(스토리 무한 반복·음소거 토글) · 히어로 캔버스(배차 빛줄기·노드 펄스) · 숫자 카운트업
    · 역할별 좌우 슬라이더(탭·화살표·점·스와이프·자동전환)
    · 소식 슬라이드(모바일) · 스크롤 리빌(폴백 포함)
    · 모달(이용약관·개인정보처리방침·환불 규정)
@@ -644,6 +644,46 @@
     } else {
       window.addEventListener("resize", function () { resize(); if (reduce) draw(0); }, { passive: true });
     }
+  }
+
+  /* ---------- 히어로 배경 영상: 자동재생 보정 + 음소거 토글 ---------- */
+  function initHeroVideo() {
+    var video = $("#heroVideo");
+    var btn = $("#heroSoundBtn");
+    if (!video) return;
+
+    // muted + playsinline으로 자동재생 시도(브라우저 정책으로 막히면 포스터가 그대로 보임)
+    if (video.paused && typeof video.play === "function") {
+      var playTry = video.play();
+      if (playTry && typeof playTry.catch === "function") playTry.catch(function () {});
+    }
+
+    if (!btn) return;
+    var icon = btn.querySelector(".hero-sound-icon");
+
+    function sync() {
+      var muted = !!(video.muted || video.volume === 0);
+      btn.classList.toggle("is-on", !muted);
+      btn.setAttribute("aria-pressed", muted ? "false" : "true");
+      btn.setAttribute("aria-label", muted ? "히어로 영상 소리 켜기" : "히어로 영상 소리 끄기");
+      if (icon) icon.textContent = muted ? "🔇" : "🔊";
+    }
+
+    btn.addEventListener("click", function () {
+      var nextMuted = !video.muted;
+      video.muted = nextMuted;
+      if (!nextMuted) {
+        try { if (video.volume === 0) video.volume = 1; } catch (err) {}
+        if (video.paused && typeof video.play === "function") {
+          var pr = video.play();
+          if (pr && typeof pr.catch === "function") pr.catch(function () {});
+        }
+      }
+      sync();
+    });
+
+    video.addEventListener("volumechange", sync);
+    sync();
   }
 
   /* ---------- 공통 터치 스와이프 ---------- */
@@ -1538,6 +1578,7 @@
   /* ---------- 초기화 ---------- */
   initReveal();
   initHeroCanvas();
+  initHeroVideo();
   initSolutionSlider();
   newsSlider = createNewsSlider();
 
