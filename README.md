@@ -7,8 +7,8 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 
 - `index.html` — 단일 페이지 (히어로 · 파트너 띠 · 핵심 솔루션 · 신뢰할 수 있는 플랫폼 기준 · 전국 네트워크 · 프로그램 다운로드 · 문의 · 푸터, 상단 `구매` 메뉴 → 구매·결제 모달). 첫 화면 히어로(`#hero`) 배경은 21초 스토리 영상(`assets/video/hero-story.mp4`, 무한 반복·자동재생·음소거)으로, 초기 로딩 순간에는 포스터(`assets/img/hero-ak550-poster.png`)가 먼저 보이며 우측 하단(모바일은 헤더 아래 우측 상단) `🔇/🔊` 버튼으로 소리를 켜고 끌 수 있습니다. PC 히어로 높이는 `clamp(540px, 76vh, 720px)`로 제한하고, 영상 프레임은 16:9 비율(최대 1480px)로 가운데 정렬해 초광폭에서도 바이크가 과도하게 확대·잘리지 않습니다. 히어로 바로 아래 `#partners`는 `partners_json` 이름들이 끊김 없이 왼쪽으로 흐르는 한 줄 마퀴 띠(목록이 없으면 숨김, `prefers-reduced-motion`이면 정지)이고, `#news` 아래 `#network`는 숫자 배지·지역별 분포 바·운영 거점 칩·문의 CTA 카드 섹션(목록이 모두 비면 제목만 표시)입니다.
 - `assets/css/style.css` — 다크 네이비/블랙 + 시안·골드 테마, 모바일 반응형
-- `assets/js/config.js` — 상담 연락처·Supabase 공개 키 설정
-- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 공지 팝업(오늘 하루 안 열기, Asia/Seoul 날짜 기준), 문의 폼(제출 즉시 접수·Supabase 저장), 카카오톡 상담 버튼(문의 카드·주문 확인 모달), 구매·결제 모달(품목별 수량 조절·소계·총액 합산 장바구니형, 주문하기 버튼 아래 추가 기능 품목 접기/펼치기 기본 접힘, 어드민 물품·금액, 상단 `구매` 메뉴 ON/OFF), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
+- `assets/js/config.js` — 상담 연락처·Supabase 공개 키·ntfy 푸시 토픽 설정
+- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 공지 팝업(오늘 하루 안 열기, Asia/Seoul 날짜 기준), 문의 폼(제출 즉시 접수·Supabase 저장, 메일·ntfy 푸시 알림), 카카오톡 상담 버튼(문의 카드·주문 확인 모달), 구매·결제 모달(품목별 수량 조절·소계·총액 합산 장바구니형, 주문하기 버튼 아래 추가 기능 품목 접기/펼치기 기본 접힘, 어드민 물품·금액, 상단 `구매` 메뉴 ON/OFF), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
 - `admin/` — 관리자 페이지(`index.html`·`admin.css`·`admin.js`, `noindex`)
 - `assets/img/` — 로고, 앱 아이콘, 히어로 포스터
 - `assets/video/` — 히어로 배경 영상(`hero-story.mp4`, 1280×720 · 21.5초 · H.264/AAC)

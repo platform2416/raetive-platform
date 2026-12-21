@@ -1278,6 +1278,24 @@
       } catch (err) {}
     }
 
+    function sendNtfyNotice(data) {
+      /* ntfy 폰 푸시 알림은 참고용(best effort) — 실패해도 접수 결과에 영향 없음 */
+      if (!CFG.ntfyTopic || typeof fetch !== "function") return;
+      try {
+        var text = "새 문의가 접수되었습니다.\n· 이름/상호: " + data.name +
+          "\n· 연락처: " + data.phone +
+          "\n· 지역: " + data.region +
+          "\n· 문의 유형: " + data.inquiry_type;
+        if (data.message) text += "\n· 문의 내용: " + data.message;
+        fetch("https://ntfy.sh/" + CFG.ntfyTopic +
+          "?title=" + encodeURIComponent("새 문의 — " + data.name) +
+          "&tags=bell&priority=4&click=" + encodeURIComponent("https://platform2416.github.io/raetive-platform/admin/"), {
+          method: "POST",
+          body: text
+        }).catch(function () {});
+      } catch (err) {}
+    }
+
     $all("input, select, textarea", form).forEach(function (el) {
       el.addEventListener("input", function () {
         el.classList.remove("invalid");
@@ -1337,6 +1355,7 @@
         if (res.ok) {
           showDone();
           sendMailNotice(payload);
+          sendNtfyNotice(payload);
           return;
         }
         showFailError();
