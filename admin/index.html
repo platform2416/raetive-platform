@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=13">
+  <link rel="stylesheet" href="admin.css?v=14">
 </head>
 <body>
 
@@ -67,222 +67,363 @@
         </div>
       </div>
 
-      <!-- 비밀번호 설정·변경 -->
-      <section class="panel" aria-labelledby="pw-title">
-        <div class="panel-head">
-          <span class="panel-eyebrow">계정 보안</span>
-          <h2 id="pw-title">비밀번호 설정·변경</h2>
-          <p class="panel-desc">새 비밀번호를 입력해 저장하면 다음 로그인부터 새 비밀번호를 사용합니다.</p>
+      <!-- 1. 메인 공지 팝업 -->
+      <section class="panel acc-panel" data-admin-section="notice" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accNoticeBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 1 · 공지</span>
+            <span class="acc-title" role="heading" aria-level="2">메인 공지 팝업</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accNoticeBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">켜 두면 홈페이지 첫 화면 가운데에 공지 팝업이 뜹니다. 제목과 내용을 모두 비우거나 스위치를 끄면 팝업이 나오지 않습니다.</p>
+            <form id="noticeForm" class="form-grid" novalidate>
+              <div class="field">
+                <label class="switch notice-switch" for="nEnabled">
+                  <input type="checkbox" id="nEnabled">
+                  <span>메인 화면에 공지 팝업 띄우기</span>
+                </label>
+              </div>
+              <div class="field">
+                <label for="nTitle">공지 제목</label>
+                <input spellcheck="false" id="nTitle" type="text" placeholder="예: 연휴 기간 상담 안내">
+              </div>
+              <div class="field">
+                <label for="nBody">공지 내용</label>
+                <textarea spellcheck="false" id="nBody" rows="4" placeholder="공지 내용을 입력해 주세요."></textarea>
+              </div>
+              <div class="panel-actions">
+                <button type="button" class="abtn abtn-outline" id="noticeFixBtn">맞춤법 교정</button>
+                <button type="submit" class="abtn abtn-gold" id="noticeSaveBtn">공지 저장</button>
+                <span class="inline-msg" id="noticeMsg" role="status"></span>
+              </div>
+            </form>
+          </div>
         </div>
-        <form id="pwChangeForm" class="form-grid" novalidate>
-          <div class="field">
-            <label for="newPassword">새 비밀번호 (6자 이상)</label>
-            <input spellcheck="false" id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
-          </div>
-          <div class="field">
-            <label for="newPassword2">새 비밀번호 확인</label>
-            <input spellcheck="false" id="newPassword2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
-          </div>
-          <div class="panel-actions">
-            <button type="submit" class="abtn abtn-gold" id="pwSaveBtn">비밀번호 저장</button>
-            <span class="inline-msg" id="pwChangeMsg" role="status"></span>
-          </div>
-        </form>
       </section>
 
-      <!-- 사이트 설정 -->
-      <section class="panel" aria-labelledby="settings-title">
-        <div class="panel-head">
-          <span class="panel-eyebrow">첫 화면 · 기준 섹션 · 문의</span>
-          <h2 id="settings-title">홈페이지 문구·연락처</h2>
-          <p class="panel-desc">아래 입력칸이 홈페이지 어느 위치에 들어가는지 함께 적어 두었습니다. 저장하면 홈페이지를 새로 열었을 때 바로 반영됩니다.</p>
-        </div>
-        <form id="settingsForm" class="form-grid" novalidate>
-          <div class="form-group">
-            <p class="form-group-title">섹션 배지 (각 섹션 제목 위 작은 문구)</p>
-            <div class="grid-2">
+      <!-- 2. ① 첫 화면 (메인) 설정 -->
+      <section class="panel acc-panel" data-admin-section="hero" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accHeroBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 2 · 첫 화면</span>
+            <span class="acc-title" role="heading" aria-level="2">① 첫 화면 (메인) 설정</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accHeroBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">홈페이지 맨 위 첫 화면의 배지·제목·소개 문구와 문구 위치입니다.</p>
+            <form id="heroForm" class="form-grid js-settings-form" novalidate>
               <div class="field">
                 <label for="sHeroBadge">메인 상단 배지 문구 <small>(첫 화면 맨 위 노란 배지)</small></label>
                 <input spellcheck="false" id="sHeroBadge" data-setting="hero_badge" type="text" placeholder="전국 배달대행 플랫폼">
                 <p class="field-hint">비워 두면 배지가 숨겨집니다.</p>
               </div>
               <div class="field">
-                <label for="sSolutionBadge">핵심 기능 배지 <small>(핵심 기능 섹션 제목 위)</small></label>
-                <input spellcheck="false" id="sSolutionBadge" data-setting="solution_badge" type="text" placeholder="핵심 기능">
+                <label for="set-hero_title">메인 제목 <small>(첫 화면 맨 위 큰 제목)</small></label>
+                <textarea spellcheck="false" id="set-hero_title" data-setting="hero_title" rows="2"></textarea>
+                <p class="field-hint">줄바꿈으로 두 줄을 구분할 수 있습니다.</p>
               </div>
+              <div class="field">
+                <label for="set-hero_sub">메인 소개 문구 <small>(첫 화면 큰 제목 바로 아래)</small></label>
+                <textarea spellcheck="false" id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
+              </div>
+              <div class="field">
+                <label for="sHeroPos">메인 문구 위치 <small>(PC 첫 화면에서 문구가 놓이는 위치)</small></label>
+                <select id="sHeroPos" data-setting="hero_pos">
+                  <option value="left-top">왼쪽 위</option>
+                  <option value="left-center" selected>왼쪽 가운데 (기본)</option>
+                  <option value="left-bottom">왼쪽 아래</option>
+                  <option value="center-bottom">가운데 아래</option>
+                </select>
+              </div>
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold">저장</button>
+                <button type="button" class="abtn abtn-outline" data-fix-btn>맞춤법 교정</button>
+                <span class="inline-msg" data-form-msg role="status"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ② 핵심 기능 섹션 -->
+      <section class="panel acc-panel" data-admin-section="solution" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accSolutionBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 3 · 핵심 기능</span>
+            <span class="acc-title" role="heading" aria-level="2">② 핵심 기능 섹션 (01 지사장 · 02 사장님 · 03 라이더)</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accSolutionBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">핵심 기능 섹션의 배지·큰 제목과 슬라이드 3개(지사장·사장님·라이더)의 제목·설명·태그를 편집합니다.</p>
+            <form id="solutionForm" class="form-grid js-settings-form" novalidate>
+              <div class="form-group">
+                <p class="form-group-title">섹션 제목</p>
+                <div class="field">
+                  <label for="sSolutionBadge">핵심 기능 배지 <small>(핵심 기능 섹션 제목 위)</small></label>
+                  <input spellcheck="false" id="sSolutionBadge" data-setting="solution_badge" type="text" placeholder="핵심 기능">
+                </div>
+                <div class="field">
+                  <label for="set-solution_title">핵심 기능 큰 제목 <small>(섹션 가운데 큰 제목)</small></label>
+                  <textarea spellcheck="false" id="set-solution_title" data-setting="solution_title" rows="2" placeholder="현장에 꼭 필요한 기능만&#10;담았습니다"></textarea>
+                  <p class="field-hint">줄바꿈으로 두 줄을 구분할 수 있습니다. PC에서는 입력한 줄 그대로, 모바일에서는 화면 폭에 맞춰 이어집니다.</p>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <p class="form-group-title">01 · 지사장 슬라이드</p>
+                <div class="field">
+                  <label for="sol1Title">제목</label>
+                  <input spellcheck="false" id="sol1Title" data-setting="sol_1_title" type="text" placeholder="지사장님을 위한 운영">
+                </div>
+                <div class="field">
+                  <label for="sol1Desc">설명 문구</label>
+                  <textarea spellcheck="false" id="sol1Desc" data-setting="sol_1_desc" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sol1Tags">태그 3개 <small>(쉼표로 구분)</small></label>
+                  <input spellcheck="false" id="sol1Tags" data-setting="sol_1_tags" type="text" placeholder="실시간 배차, 자동 입출금, 원천세·부가세 정산">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <p class="form-group-title">02 · 사장님 슬라이드</p>
+                <div class="field">
+                  <label for="sol2Title">제목</label>
+                  <input spellcheck="false" id="sol2Title" data-setting="sol_2_title" type="text" placeholder="사장님을 위한 접수">
+                </div>
+                <div class="field">
+                  <label for="sol2Desc">설명 문구</label>
+                  <textarea spellcheck="false" id="sol2Desc" data-setting="sol_2_desc" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sol2Tags">태그 3개 <small>(쉼표로 구분)</small></label>
+                  <input spellcheck="false" id="sol2Tags" data-setting="sol_2_tags" type="text" placeholder="주문앱·POS 연동, 배달 현황 확인, 매출 한눈에">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <p class="form-group-title">03 · 라이더 슬라이드</p>
+                <div class="field">
+                  <label for="sol3Title">제목</label>
+                  <input spellcheck="false" id="sol3Title" data-setting="sol_3_title" type="text" placeholder="라이더님을 위한 운행">
+                </div>
+                <div class="field">
+                  <label for="sol3Desc">설명 문구</label>
+                  <textarea spellcheck="false" id="sol3Desc" data-setting="sol_3_desc" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label for="sol3Tags">태그 3개 <small>(쉼표로 구분)</small></label>
+                  <input spellcheck="false" id="sol3Tags" data-setting="sol_3_tags" type="text" placeholder="간편 콜 수락, 최적 동선 안내, 실시간 수익 정산">
+                </div>
+              </div>
+
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold">저장</button>
+                <button type="button" class="abtn abtn-outline" data-fix-btn>맞춤법 교정</button>
+                <span class="inline-msg" data-form-msg role="status"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ③ 신뢰할 수 있는 플랫폼 기준 + 기준 카드 목록 -->
+      <section class="panel acc-panel" data-admin-section="trust" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accTrustBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 4 · 플랫폼 기준</span>
+            <span class="acc-title" role="heading" aria-level="2">③ 신뢰할 수 있는 플랫폼 기준</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accTrustBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">홈페이지 가운데 '신뢰할 수 있는 플랫폼 기준' 섹션의 배지·제목·소개 문구·정렬과 기준 카드 목록입니다.</p>
+            <form id="trustTextForm" class="form-grid js-settings-form" novalidate>
               <div class="field">
                 <label for="sNewsBadge">기준 섹션 배지 <small>(신뢰할 수 있는 플랫폼 기준 위)</small></label>
                 <input spellcheck="false" id="sNewsBadge" data-setting="news_badge" type="text" placeholder="플랫폼 기준">
               </div>
               <div class="field">
-                <label for="sDownloadBadge">다운로드 배지 <small>(프로그램 다운로드 위)</small></label>
-                <input spellcheck="false" id="sDownloadBadge" data-setting="download_badge" type="text" placeholder="다운로드">
+                <label for="set-news_title">기준 섹션 제목 <small>(가운데 '신뢰할 수 있는 플랫폼 기준' 제목)</small></label>
+                <input spellcheck="false" id="set-news_title" data-setting="news_title" type="text">
               </div>
               <div class="field">
-                <label for="sContactBadge">문의 배지 <small>(문의·상담 섹션 제목 위)</small></label>
-                <input spellcheck="false" id="sContactBadge" data-setting="contact_badge" type="text" placeholder="문의">
+                <label for="set-news_sub">기준 섹션 소개 문구 <small>(기준 섹션 제목 바로 아래)</small></label>
+                <textarea spellcheck="false" id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
               </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="sNewsAlign">기준 섹션 문구 정렬 <small>(제목·소개 문구)</small></label>
+                  <select id="sNewsAlign" data-setting="news_align">
+                    <option value="center" selected>가운데 (기본)</option>
+                    <option value="left">왼쪽</option>
+                    <option value="right">오른쪽</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sCardsAlign">기준 카드 글자 정렬 <small>(카드 안 배지·제목·설명)</small></label>
+                  <select id="sCardsAlign" data-setting="cards_align">
+                    <option value="left" selected>왼쪽 (기본)</option>
+                    <option value="center">가운데</option>
+                  </select>
+                </div>
+              </div>
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold">저장</button>
+                <button type="button" class="abtn abtn-outline" data-fix-btn>맞춤법 교정</button>
+                <span class="inline-msg" data-form-msg role="status"></span>
+              </div>
+            </form>
+
+            <div class="sub-block" aria-labelledby="cards-title">
+              <div class="panel-head panel-head-row sub-block-head">
+                <div>
+                  <p class="form-group-title" id="cards-title">기준 카드 목록</p>
+                  <p class="panel-desc">노출을 켠 카드만 홈페이지 가운데 '신뢰할 수 있는 플랫폼 기준' 영역에 정렬 순서대로 보입니다.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" class="abtn abtn-outline" id="cardsFixBtn">맞춤법 교정</button>
+                  <button type="button" class="abtn abtn-outline" id="addCardBtn">+ 새 카드 추가</button>
+                </div>
+              </div>
+              <div class="cards-list" id="cardsList" aria-live="polite"></div>
+              <p class="empty-msg" id="cardsEmpty" hidden>등록된 카드가 없습니다. [새 카드 추가]로 만들어 보세요.</p>
             </div>
           </div>
-          <div class="form-group">
-            <p class="form-group-title">첫 화면 (홈페이지 맨 위)</p>
-            <div class="field">
-              <label for="set-hero_title">메인 제목 <small>(첫 화면 맨 위 큰 제목)</small></label>
-              <textarea spellcheck="false" id="set-hero_title" data-setting="hero_title" rows="2"></textarea>
-              <p class="field-hint">줄바꿈으로 두 줄을 구분할 수 있습니다.</p>
-            </div>
-            <div class="field">
-              <label for="set-hero_sub">메인 소개 문구 <small>(첫 화면 큰 제목 바로 아래)</small></label>
-              <textarea spellcheck="false" id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="sHeroPos">메인 문구 위치 <small>(PC 첫 화면에서 문구가 놓이는 위치)</small></label>
-              <select id="sHeroPos" data-setting="hero_pos">
-                <option value="left-top">왼쪽 위</option>
-                <option value="left-center" selected>왼쪽 가운데 (기본)</option>
-                <option value="left-bottom">왼쪽 아래</option>
-                <option value="center-bottom">가운데 아래</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-group">
-            <p class="form-group-title">가운데 · 신뢰할 수 있는 플랫폼 기준</p>
-            <div class="field">
-              <label for="set-news_title">기준 섹션 제목 <small>(가운데 '신뢰할 수 있는 플랫폼 기준' 제목)</small></label>
-              <input spellcheck="false" id="set-news_title" data-setting="news_title" type="text">
-            </div>
-            <div class="field">
-              <label for="set-news_sub">기준 섹션 소개 문구 <small>(기준 섹션 제목 바로 아래)</small></label>
-              <textarea spellcheck="false" id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
-            </div>
-            <div class="grid-2">
+        </div>
+      </section>
+
+      <!-- 5. ④ 다운로드·문의 섹션 배지 & 연락처 -->
+      <section class="panel acc-panel" data-admin-section="download-contact" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accDlContactBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 5 · 다운로드 · 문의</span>
+            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 섹션 배지 &amp; 연락처</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accDlContactBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">프로그램 다운로드·문의 섹션의 배지와 대표 상담 번호입니다.</p>
+            <form id="dlContactForm" class="form-grid js-settings-form" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="sDownloadBadge">다운로드 배지 <small>(프로그램 다운로드 위)</small></label>
+                  <input spellcheck="false" id="sDownloadBadge" data-setting="download_badge" type="text" placeholder="다운로드">
+                </div>
+                <div class="field">
+                  <label for="sContactBadge">문의 배지 <small>(문의·상담 섹션 제목 위)</small></label>
+                  <input spellcheck="false" id="sContactBadge" data-setting="contact_badge" type="text" placeholder="문의">
+                </div>
+              </div>
               <div class="field">
-                <label for="sNewsAlign">기준 섹션 문구 정렬 <small>(제목·소개 문구)</small></label>
-                <select id="sNewsAlign" data-setting="news_align">
-                  <option value="center" selected>가운데 (기본)</option>
-                  <option value="left">왼쪽</option>
-                  <option value="right">오른쪽</option>
-                </select>
+                <label for="set-contact_tel">대표 상담 번호 <small>(하단 문의·상담 전화번호)</small></label>
+                <input spellcheck="false" id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
+              </div>
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold">저장</button>
+                <button type="button" class="abtn abtn-outline" data-fix-btn>맞춤법 교정</button>
+                <span class="inline-msg" data-form-msg role="status"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ⑤ 홈페이지 하단 정보 -->
+      <section class="panel acc-panel" data-admin-section="footer" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accFooterBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 6 · 맨 아래</span>
+            <span class="acc-title" role="heading" aria-level="2">⑤ 홈페이지 하단 정보</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accFooterBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">저장하면 홈페이지 맨 아래 사업자 정보·카피라이트에 바로 반영됩니다.</p>
+            <form id="footerForm" class="form-grid" novalidate>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="fCompany">상호</label>
+                  <input spellcheck="false" id="fCompany" type="text" autocomplete="organization" placeholder="예: 래티브플랫폼">
+                </div>
+                <div class="field">
+                  <label for="fBizNo">사업자등록번호</label>
+                  <input spellcheck="false" id="fBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890">
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="fCeo">대표자</label>
+                  <input spellcheck="false" id="fCeo" type="text" autocomplete="name" placeholder="대표자 이름">
+                </div>
+                <div class="field">
+                  <label for="fTel">연락처</label>
+                  <input spellcheck="false" id="fTel" type="tel" inputmode="tel" placeholder="예: 1688-1825">
+                </div>
               </div>
               <div class="field">
-                <label for="sCardsAlign">기준 카드 글자 정렬 <small>(카드 안 배지·제목·설명)</small></label>
-                <select id="sCardsAlign" data-setting="cards_align">
-                  <option value="left" selected>왼쪽 (기본)</option>
-                  <option value="center">가운데</option>
-                </select>
+                <label for="fAddress">주소</label>
+                <input spellcheck="false" id="fAddress" type="text" autocomplete="street-address" placeholder="사업장 주소">
               </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <p class="form-group-title">하단 · 문의·상담</p>
-            <div class="field">
-              <label for="set-contact_tel">대표 상담 번호 <small>(하단 문의·상담 전화번호)</small></label>
-              <input spellcheck="false" id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
-            </div>
-          </div>
-          <div class="panel-actions">
-            <button type="submit" class="abtn abtn-gold" id="settingsSaveBtn">저장</button>
-            <button type="button" class="abtn abtn-outline" id="settingsFixBtn">맞춤법 교정</button>
-            <span class="inline-msg" id="settingsMsg" role="status"></span>
-          </div>
-        </form>
-      </section>
-
-      <!-- 메인 공지 팝업 -->
-      <section class="panel" aria-labelledby="notice-title">
-        <div class="panel-head">
-          <span class="panel-eyebrow">메인 화면 · 공지</span>
-          <h2 id="notice-title">메인 공지 팝업</h2>
-          <p class="panel-desc">켜 두면 홈페이지 첫 화면 가운데에 공지 팝업이 뜹니다. 제목과 내용을 모두 비우거나 스위치를 끄면 팝업이 나오지 않습니다.</p>
-        </div>
-        <form id="noticeForm" class="form-grid" novalidate>
-          <div class="field">
-            <label class="switch notice-switch" for="nEnabled">
-              <input type="checkbox" id="nEnabled">
-              <span>메인 화면에 공지 팝업 띄우기</span>
-            </label>
-          </div>
-          <div class="field">
-            <label for="nTitle">공지 제목</label>
-            <input spellcheck="false" id="nTitle" type="text" placeholder="예: 연휴 기간 상담 안내">
-          </div>
-          <div class="field">
-            <label for="nBody">공지 내용</label>
-            <textarea spellcheck="false" id="nBody" rows="4" placeholder="공지 내용을 입력해 주세요."></textarea>
-          </div>
-          <div class="panel-actions">
-            <button type="button" class="abtn abtn-outline" id="noticeFixBtn">맞춤법 교정</button>
-            <button type="submit" class="abtn abtn-gold" id="noticeSaveBtn">공지 저장</button>
-            <span class="inline-msg" id="noticeMsg" role="status"></span>
-          </div>
-        </form>
-      </section>
-
-      <!-- 신뢰 카드 -->
-      <section class="panel" aria-labelledby="cards-title">
-        <div class="panel-head panel-head-row">
-          <div>
-            <span class="panel-eyebrow">가운데 카드</span>
-            <h2 id="cards-title">신뢰할 수 있는 플랫폼 기준 카드</h2>
-            <p class="panel-desc">노출을 켠 카드만 홈페이지 가운데 '신뢰할 수 있는 플랫폼 기준' 영역에 정렬 순서대로 보입니다.</p>
-          </div>
-          <div class="panel-head-actions">
-            <button type="button" class="abtn abtn-outline" id="cardsFixBtn">맞춤법 교정</button>
-            <button type="button" class="abtn abtn-outline" id="addCardBtn">+ 새 카드 추가</button>
+              <div class="field">
+                <label for="fCopyright">하단 카피라이트 문구</label>
+                <input spellcheck="false" id="fCopyright" type="text" placeholder="© 2026 래티브플랫폼.">
+              </div>
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold" id="footerSaveBtn">하단 정보 저장</button>
+                <button type="button" class="abtn abtn-outline" id="footerFixBtn">맞춤법 교정</button>
+                <span class="inline-msg" id="footerMsg" role="status"></span>
+              </div>
+            </form>
           </div>
         </div>
-        <div class="cards-list" id="cardsList" aria-live="polite"></div>
-        <p class="empty-msg" id="cardsEmpty" hidden>등록된 카드가 없습니다. [새 카드 추가]로 만들어 보세요.</p>
       </section>
 
-      <!-- 홈페이지 하단 정보 -->
-      <section class="panel" aria-labelledby="footer-title">
-        <div class="panel-head">
-          <span class="panel-eyebrow">맨 아래 · 푸터</span>
-          <h2 id="footer-title">홈페이지 하단 정보</h2>
-          <p class="panel-desc">저장하면 홈페이지 맨 아래 사업자 정보·카피라이트에 바로 반영됩니다.</p>
+      <!-- 7. ⑥ 관리자 비밀번호 변경 -->
+      <section class="panel acc-panel" data-admin-section="password" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accPwBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">계정 보안</span>
+            <span class="acc-title" role="heading" aria-level="2">⑥ 관리자 비밀번호 변경</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accPwBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">새 비밀번호를 입력해 저장하면 다음 로그인부터 새 비밀번호를 사용합니다.</p>
+            <form id="pwChangeForm" class="form-grid" novalidate>
+              <div class="field">
+                <label for="newPassword">새 비밀번호 (6자 이상)</label>
+                <input spellcheck="false" id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
+              </div>
+              <div class="field">
+                <label for="newPassword2">새 비밀번호 확인</label>
+                <input spellcheck="false" id="newPassword2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
+              </div>
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold" id="pwSaveBtn">비밀번호 저장</button>
+                <span class="inline-msg" id="pwChangeMsg" role="status"></span>
+              </div>
+            </form>
+          </div>
         </div>
-        <form id="footerForm" class="form-grid" novalidate>
-          <div class="grid-2">
-            <div class="field">
-              <label for="fCompany">상호</label>
-              <input spellcheck="false" id="fCompany" type="text" autocomplete="organization" placeholder="예: 래티브플랫폼">
-            </div>
-            <div class="field">
-              <label for="fBizNo">사업자번호</label>
-              <input spellcheck="false" id="fBizNo" type="text" inputmode="numeric" placeholder="예: 123-45-67890">
-            </div>
-          </div>
-          <div class="grid-2">
-            <div class="field">
-              <label for="fCeo">이름</label>
-              <input spellcheck="false" id="fCeo" type="text" autocomplete="name" placeholder="대표자 이름">
-            </div>
-            <div class="field">
-              <label for="fTel">연락처</label>
-              <input spellcheck="false" id="fTel" type="tel" inputmode="tel" placeholder="예: 1688-1825">
-            </div>
-          </div>
-          <div class="field">
-            <label for="fAddress">주소</label>
-            <input spellcheck="false" id="fAddress" type="text" autocomplete="street-address" placeholder="사업장 주소">
-          </div>
-          <div class="field">
-            <label for="fCopyright">하단 카피라이트 문구</label>
-            <input spellcheck="false" id="fCopyright" type="text" placeholder="© 2026 래티브플랫폼.">
-          </div>
-          <div class="panel-actions">
-            <button type="submit" class="abtn abtn-gold" id="footerSaveBtn">하단 정보 저장</button>
-            <span class="inline-msg" id="footerMsg" role="status"></span>
-          </div>
-        </form>
       </section>
 
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=13"></script>
+  <script src="../assets/js/config.js?v=14"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=13"></script>
+  <script src="admin.js?v=14"></script>
 </body>
 </html>

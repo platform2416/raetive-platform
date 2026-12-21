@@ -590,3 +590,80 @@ button { font-family: inherit; cursor: pointer; }
   border-color: rgba(232, 194, 122, 0.65);
   box-shadow: 0 0 0 3px rgba(232, 194, 122, 0.14);
 }
+
+/* ---------- 아코디언 섹션 패널 ---------- */
+.acc-panel { padding: 0; overflow: hidden; }
+
+.acc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 20px 26px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: background 0.18s ease;
+}
+.acc-head:hover { background: rgba(255, 255, 255, 0.025); }
+.acc-head:focus-visible { outline-offset: -3px; }
+
+.acc-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+}
+.acc-head .panel-eyebrow { margin-bottom: 0; }
+.acc-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.35;
+  color: #f2f8ff;
+  word-break: keep-all;
+}
+.acc-toggle {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border: 1px solid rgba(232, 194, 122, 0.35);
+  border-radius: 999px;
+  background: rgba(232, 194, 122, 0.08);
+  color: var(--gold);
+  font-size: 12.8px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.acc-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.3s ease, visibility 0.3s ease;
+}
+.acc-body-inner { overflow: hidden; min-height: 0; }
+.acc-panel.is-open .acc-body { grid-template-rows: 1fr; visibility: visible; }
+.acc-body-inner > .panel-desc { padding: 0 26px; }
+.acc-body-inner > form { padding: 0 26px 24px; }
+.acc-body-inner > .sub-block { margin: 0 26px 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.075); }
+
+.sub-block-head { margin-bottom: 14px; }
+
+@media (max-width: 640px) {
+  .acc-head { padding: 16px 16px; }
+  .acc-title { font-size: 18px; }
+  .acc-toggle { font-size: 12px; padding: 5px 9px; }
+  .acc-body-inner > .panel-desc { padding: 0 16px; }
+  .acc-body-inner > form { padding: 0 16px 18px; }
+  .acc-body-inner > .sub-block { margin: 0 16px 18px; }
+  .sub-block-head .panel-head-actions { width: 100%; }
+  .sub-block-head .panel-head-actions .abtn { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-body { transition: none !important; }
+}

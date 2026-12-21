@@ -183,6 +183,57 @@
     news.setAttribute("data-cards-align", ca);
   }
 
+  /* ---------- 어드민 설정 반영: 핵심 기능 제목·슬라이드 3종 ---------- */
+  function applySolution(map) {
+    if (!map) return;
+    var titleEl = document.getElementById("solutionTitle");
+    if (titleEl && map.solution_title != null) {
+      var titleText = String(map.solution_title).trim();
+      if (titleText) {
+        var lines = titleText.split(/\r?\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (lines.length) {
+          while (titleEl.firstChild) titleEl.removeChild(titleEl.firstChild);
+          lines.forEach(function (line, i) {
+            if (i > 0) {
+              var br = document.createElement("br");
+              br.className = "pc-br";
+              titleEl.appendChild(br);
+              titleEl.appendChild(document.createTextNode(" "));
+            }
+            titleEl.appendChild(document.createTextNode(line));
+          });
+        }
+      }
+    }
+    for (var i = 1; i <= 3; i++) {
+      var slide = document.querySelector('.sol-slide[data-sol="' + i + '"]');
+      if (!slide) continue;
+      var t = map["sol_" + i + "_title"];
+      var d = map["sol_" + i + "_desc"];
+      var tags = map["sol_" + i + "_tags"];
+      if (t != null && String(t).trim()) {
+        var h3 = slide.querySelector("[data-sol-title]");
+        if (h3) h3.textContent = String(t).trim();
+      }
+      if (d != null && String(d).trim()) {
+        var p = slide.querySelector("[data-sol-desc]");
+        if (p) p.textContent = String(d).trim();
+      }
+      if (tags != null) {
+        var list = String(tags).split(/[,\uff0c]/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 3);
+        var ul = slide.querySelector("[data-sol-tags]");
+        if (ul && list.length) {
+          while (ul.firstChild) ul.removeChild(ul.firstChild);
+          list.forEach(function (tag) {
+            var li = document.createElement("li");
+            li.textContent = tag;
+            ul.appendChild(li);
+          });
+        }
+      }
+    }
+  }
+
   function applyNotice(map) {
     var enabled = String((map && map.notice_enabled) || "").trim().toLowerCase() === "true";
     var title = String((map && map.notice_title) || "").trim();
@@ -223,6 +274,7 @@
         if (map.contact_tel) applyTel(map.contact_tel);
         applyHeroPos(map.hero_pos);
         applyAlignments(map.news_align, map.cards_align);
+        applySolution(map);
         renderFooterBiz(map);
         applyNotice(map);
       })

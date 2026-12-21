@@ -15,8 +15,8 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 ## 콘텐츠 (Supabase)
 
 - 테이블 `trust_cards` — `#news` 카드(배지·제목·설명·버튼 문구·정렬 순서·노출 여부). 읽기는 공개, 쓰기는 관리자 로그인 세션만.
-- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `solution_badge`, `news_badge`, `download_badge`, `contact_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `contact_tel`, `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
-- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 이메일 인증코드(OTP) 또는 비밀번호로 로그인, 로그인 후 비밀번호 설정·변경 가능.
+- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `solution_badge`, `solution_title`, `sol_1_title`·`sol_1_desc`·`sol_1_tags`, `sol_2_title`·`sol_2_desc`·`sol_2_tags`, `sol_3_title`·`sol_3_desc`·`sol_3_tags`(태그는 쉼표 구분), `news_badge`, `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `download_badge`, `contact_badge`, `contact_tel`, `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
+- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 아이디(`admin`)·비밀번호로 로그인. 섹션 패널은 홈페이지 위→아래 순서(공지 → ① 첫 화면 → ② 핵심 기능 → ③ 플랫폼 기준 → ④ 다운로드·문의 → ⑤ 하단 정보 → ⑥ 비밀번호 변경)의 아코디언이며 처음에는 모두 접혀 있습니다.
 
 ## 문의·다운로드
 

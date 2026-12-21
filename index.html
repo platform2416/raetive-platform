@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=13">
+  <link rel="stylesheet" href="assets/css/style.css?v=14">
 </head>
 <body id="top">
 
@@ -95,11 +95,11 @@
     </section>
 
     <!-- ===== 핵심 서비스 (좌우 슬라이드) ===== -->
-    <section class="section section-solution" id="solution" aria-labelledby="solution-title">
+    <section class="section section-solution" id="solution" aria-labelledby="solutionTitle">
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow" id="solutionBadge">핵심 기능</span>
-          <h2 id="solution-title">현장에 꼭 필요한 기능만<br class="pc-br"> 담았습니다</h2>
+          <h2 id="solutionTitle">현장에 꼭 필요한 기능만<br class="pc-br"> 담았습니다</h2>
         </div>
 
         <div class="sol-tabs reveal" role="tablist" aria-label="역할 선택">
@@ -111,15 +111,15 @@
         <div class="sol-slider reveal" id="solSlider" data-autoplay="5000">
           <div class="sol-viewport">
             <div class="sol-track" id="solTrack">
-              <article class="sol-slide is-active" data-slide="0">
+              <article class="sol-slide is-active" data-slide="0" data-sol="1">
                 <div class="sol-media">
                   <img src="assets/img/card-branch.png" alt="지사 관제·정산 일러스트" width="1344" height="756" decoding="async">
                 </div>
                 <div class="sol-body">
                   <span class="sol-no">01 · 지사장</span>
-                  <h3>지사장님을 위한 운영</h3>
-                  <p>피크타임 랙 없는 실시간 배차부터 자동 입출금·원천세·부가세 정산까지 휴대폰 하나로 관리합니다.</p>
-                  <ul class="sol-tags">
+                  <h3 data-sol-title>지사장님을 위한 운영</h3>
+                  <p data-sol-desc>피크타임 랙 없는 실시간 배차부터 자동 입출금·원천세·부가세 정산까지 휴대폰 하나로 관리합니다.</p>
+                  <ul class="sol-tags" data-sol-tags>
                     <li>실시간 배차</li>
                     <li>자동 입출금</li>
                     <li>원천세·부가세 정산</li>
@@ -127,15 +127,15 @@
                 </div>
               </article>
 
-              <article class="sol-slide" data-slide="1">
+              <article class="sol-slide" data-slide="1" data-sol="2">
                 <div class="sol-media">
                   <img src="assets/img/card-store.png" alt="매장 POS 접수 화면" width="1344" height="756" decoding="async">
                 </div>
                 <div class="sol-body">
                   <span class="sol-no">02 · 사장님</span>
-                  <h3>사장님을 위한 접수</h3>
-                  <p>매장 업무에만 집중할 수 있도록 주문앱·POS 연동, 배달 현황과 매출 확인을 쉽고 빠르게 지원합니다.</p>
-                  <ul class="sol-tags">
+                  <h3 data-sol-title>사장님을 위한 접수</h3>
+                  <p data-sol-desc>매장 업무에만 집중할 수 있도록 주문앱·POS 연동, 배달 현황과 매출 확인을 쉽고 빠르게 지원합니다.</p>
+                  <ul class="sol-tags" data-sol-tags>
                     <li>주문앱·POS 연동</li>
                     <li>배달 현황 확인</li>
                     <li>매출 한눈에</li>
@@ -143,15 +143,15 @@
                 </div>
               </article>
 
-              <article class="sol-slide" data-slide="2">
+              <article class="sol-slide" data-slide="2" data-sol="3">
                 <div class="sol-media">
                   <img src="assets/img/card-rider.png" alt="도심을 달리는 배달 라이더" width="1344" height="756" decoding="async">
                 </div>
                 <div class="sol-body">
                   <span class="sol-no">03 · 라이더</span>
-                  <h3>라이더님을 위한 운행</h3>
-                  <p>한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.</p>
-                  <ul class="sol-tags">
+                  <h3 data-sol-title>라이더님을 위한 운행</h3>
+                  <p data-sol-desc>한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.</p>
+                  <ul class="sol-tags" data-sol-tags>
                     <li>간편 콜 수락</li>
                     <li>최적 동선 안내</li>
                     <li>실시간 수익 정산</li>
@@ -499,7 +499,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=13" defer></script>
-  <script src="assets/js/app.js?v=13" defer></script>
+  <script src="assets/js/config.js?v=14" defer></script>
+  <script src="assets/js/app.js?v=14" defer></script>
 </body>
 </html>

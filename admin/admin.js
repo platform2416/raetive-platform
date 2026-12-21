@@ -1,10 +1,10 @@
 /* =========================================================
    래티브플랫폼 — 관리자
    · 비밀번호 로그인
-   · 비밀번호 설정·변경
-   · site_settings(홈페이지 문구·연락처) 수정
-   · site_settings(홈페이지 하단 사업자 정보·카피라이트 문구) 수정
-   · trust_cards(신뢰 카드) 추가·수정·삭제·정렬·노출
+   · 아코디언 섹션(초기 모두 접힘 · 클릭 시 펼침)
+   · site_settings(첫 화면 · 핵심 기능 · 기준 섹션 · 다운로드·문의 · 하단 정보) 수정
+   · trust_cards(기준 카드) 추가·수정·삭제·정렬·노출
+   · 비밀번호 변경
    ========================================================= */
 (function () {
   "use strict";
@@ -42,9 +42,7 @@
   var pwSaveBtn = $("#pwSaveBtn");
   var pwChangeMsg = $("#pwChangeMsg");
 
-  var settingsForm = $("#settingsForm");
-  var settingsSaveBtn = $("#settingsSaveBtn");
-  var settingsMsg = $("#settingsMsg");
+  var settingsForms = $all("form.js-settings-form");
 
   var cardsList = $("#cardsList");
   var cardsEmpty = $("#cardsEmpty");
@@ -53,6 +51,7 @@
   var footerForm = $("#footerForm");
   var footerSaveBtn = $("#footerSaveBtn");
   var footerMsg = $("#footerMsg");
+  var footerFixBtn = $("#footerFixBtn");
 
   var noticeForm = $("#noticeForm");
   var nEnabled = $("#nEnabled");
@@ -65,6 +64,16 @@
   var SETTING_DEFAULTS = {
     hero_badge: "전국 배달대행 플랫폼",
     solution_badge: "핵심 기능",
+    solution_title: "현장에 꼭 필요한 기능만\n담았습니다",
+    sol_1_title: "지사장님을 위한 운영",
+    sol_1_desc: "피크타임 랙 없는 실시간 배차부터 자동 입출금·원천세·부가세 정산까지 휴대폰 하나로 관리합니다.",
+    sol_1_tags: "실시간 배차, 자동 입출금, 원천세·부가세 정산",
+    sol_2_title: "사장님을 위한 접수",
+    sol_2_desc: "매장 업무에만 집중할 수 있도록 주문앱·POS 연동, 배달 현황과 매출 확인을 쉽고 빠르게 지원합니다.",
+    sol_2_tags: "주문앱·POS 연동, 배달 현황 확인, 매출 한눈에",
+    sol_3_title: "라이더님을 위한 운행",
+    sol_3_desc: "한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.",
+    sol_3_tags: "간편 콜 수락, 최적 동선 안내, 실시간 수익 정산",
     news_badge: "플랫폼 기준",
     download_badge: "다운로드",
     contact_badge: "문의",
@@ -273,10 +282,7 @@
     pwPassword.value = "";
     newPassword.value = "";
     newPassword2.value = "";
-    setMsg(pwChangeMsg, "", "");
-    setMsg(settingsMsg, "", "");
-    setMsg(footerMsg, "", "");
-    setMsg(noticeMsg, "", "");
+    $all(".inline-msg").forEach(function (node) { setMsg(node, "", ""); });
     setMsg(loginMsg, "", "");
   }
 
@@ -361,7 +367,7 @@
   function loadSettings() {
     sb.from("site_settings").select("key,value").then(function (res) {
       if (res.error) {
-        setMsg(settingsMsg, "설정을 불러오지 못했습니다. " + translateAuthError(res.error), "error");
+        toast("설정을 불러오지 못했습니다. " + translateAuthError(res.error), true);
         return;
       }
       var map = {};
@@ -380,7 +386,7 @@
       fillNotice(map);
       fillFooter(map);
     }, function (err) {
-      setMsg(settingsMsg, "설정을 불러오지 못했습니다. " + translateAuthError(err), "error");
+      toast("설정을 불러오지 못했습니다. " + translateAuthError(err), true);
     });
   }
 
@@ -470,29 +476,43 @@
     });
   });
 
-  settingsForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    if (!currentSession) { setMsg(settingsMsg, "로그인이 필요합니다.", "error"); return; }
-    var now = new Date().toISOString();
-    var rows = $all("[data-setting]").map(function (input) {
-      return { key: input.getAttribute("data-setting"), value: input.value.trim(), updated_at: now };
-    });
-    setBusy(settingsSaveBtn, true);
-    setMsg(settingsMsg, "저장 중…", "");
-    sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
-      setBusy(settingsSaveBtn, false);
-      if (res.error) {
-        setMsg(settingsMsg, "저장 실패: " + translateAuthError(res.error), "error");
+  /* ---------- 각 설정 섹션 폼 저장(자기 섹션의 [data-setting]만 upsert) ---------- */
+  settingsForms.forEach(function (form) {
+    var msgNode = $("[data-form-msg]", form);
+    var saveBtn = $("button[type=submit]", form);
+    var fixBtn = $("[data-fix-btn]", form);
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentSession) { setMsg(msgNode, "로그인이 필요합니다.", "error"); return; }
+      var now = new Date().toISOString();
+      var rows = $all("[data-setting]", form).map(function (input) {
+        return { key: input.getAttribute("data-setting"), value: input.value.trim(), updated_at: now };
+      });
+      if (!rows.length) return;
+      setBusy(saveBtn, true);
+      setMsg(msgNode, "저장 중…", "");
+      sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
+        setBusy(saveBtn, false);
+        if (res.error) {
+          setMsg(msgNode, "저장 실패: " + translateAuthError(res.error), "error");
+          toast("저장에 실패했습니다.", true);
+          return;
+        }
+        setMsg(msgNode, "저장했습니다.", "ok");
+        toast("홈페이지 문구·연락처를 저장했습니다.");
+      }, function (err) {
+        setBusy(saveBtn, false);
+        setMsg(msgNode, "저장 실패: " + translateAuthError(err), "error");
         toast("저장에 실패했습니다.", true);
-        return;
-      }
-      setMsg(settingsMsg, "저장했습니다.", "ok");
-      toast("홈페이지 문구·연락처를 저장했습니다.");
-    }, function (err) {
-      setBusy(settingsSaveBtn, false);
-      setMsg(settingsMsg, "저장 실패: " + translateAuthError(err), "error");
-      toast("저장에 실패했습니다.", true);
+      });
     });
+
+    if (fixBtn) {
+      fixBtn.addEventListener("click", function () {
+        fixSpellingIn(form, form);
+      });
+    }
   });
 
   /* ---------- trust_cards ---------- */
@@ -709,18 +729,38 @@
   });
 
   /* ---------- [맞춤법 교정] 버튼 ---------- */
-  var settingsFixBtn = $("#settingsFixBtn");
   var cardsFixBtn = $("#cardsFixBtn");
-  if (settingsFixBtn) {
-    settingsFixBtn.addEventListener("click", function () {
-      fixSpellingIn(settingsForm, settingsForm);
-    });
-  }
   if (cardsFixBtn) {
     cardsFixBtn.addEventListener("click", function () {
       fixSpellingIn(cardsList, cardsList);
     });
   }
+  if (footerFixBtn && footerForm) {
+    footerFixBtn.addEventListener("click", function () {
+      fixSpellingIn(footerForm, footerForm);
+    });
+  }
+
+  /* ---------- 아코디언 섹션 패널 (초기 모두 접힘 · 헤더 클릭 시 펼침) ---------- */
+  var accPanels = $all(".acc-panel");
+  accPanels.forEach(function (panel) {
+    var head = $(".acc-head", panel);
+    var body = $(".acc-body", panel);
+    var toggle = $(".acc-toggle", panel);
+    if (!head || !body) return;
+
+    function setOpen(open) {
+      panel.classList.toggle("is-open", open);
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+      if ("inert" in body) body.inert = !open;
+      if (toggle) toggle.textContent = open ? "▴ 접기" : "▾ 펼치기";
+    }
+
+    setOpen(false);
+    head.addEventListener("click", function () {
+      setOpen(!panel.classList.contains("is-open"));
+    });
+  });
 })();
 
   /* ---------- 모바일 확대(줌)·가로 흔들림 차단 ---------- */
