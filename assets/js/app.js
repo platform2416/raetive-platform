@@ -500,14 +500,7 @@
     track.classList.remove("is-running");
     track.style.removeProperty("--partners-duration");
 
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      /* 움직임 줄이기 설정: 복제 없이 한 벌만 정지 표시(가로 스크롤 없음) */
-      track.appendChild(buildPartnerList(partnerNames, false));
-      partnersLastVpWidth = viewport.clientWidth;
-      return;
-    }
-
+    /* 움직임 줄이기(prefers-reduced-motion: reduce) 설정에서도 파트너 마퀴는 항상 복제·실행한다 */
     var vpWidth = viewport.clientWidth;
     if (!vpWidth) return;
     partnersLastVpWidth = vpWidth;

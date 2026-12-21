@@ -2153,10 +2153,8 @@ section[id] { scroll-margin-top: 60px; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .hero-anim { opacity: 1; transform: none; }
   .reveal { opacity: 1; transform: none; }
-  /* 파트너 마퀴: 정지하고 복제본은 숨겨 한 번만 보이게 한다(가로 스크롤바 금지) */
-  .partners-track { width: auto; animation: none; }
-  .partners-viewport { overflow: hidden; -webkit-mask-image: none; mask-image: none; }
-  .partners-list[aria-hidden="true"] { display: none; }
+  /* 파트너 마퀴는 움직임 줄이기 설정에서도 예외로 계속 흐른다(절전·애니메이션 줄이기 기기에서 멈춤 방지) */
+  .partners-track.is-running { animation: partners-marquee var(--partners-duration, 24s) linear infinite !important; }
 }
 
 /* ---------- 홈페이지 바로가기 설치(PWA) ---------- */
