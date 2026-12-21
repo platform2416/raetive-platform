@@ -82,17 +82,75 @@
     });
   }
 
-  function renderCards(cards) {
+  /* ---------- 기준 카드 발행일자 (site_settings.card_dates_json → 없으면 updated_at) ---------- */
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function normalizeCardDate(value) {
+    var s = String(value == null ? "" : value).trim();
+    if (!s) return "";
+    var digits = s.replace(/[^0-9]/g, "");
+    if (digits.length === 8) return digits.slice(0, 4) + "." + digits.slice(4, 6) + "." + digits.slice(6, 8);
+    return null;
+  }
+
+  function cardDateFromIso(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(d);
+      var y = "", m = "", day = "";
+      parts.forEach(function (p) {
+        if (p.type === "year") y = p.value;
+        else if (p.type === "month") m = p.value;
+        else if (p.type === "day") day = p.value;
+      });
+      if (y && m && day) return y + "." + m + "." + day;
+    } catch (err) { /* 아래 로컬 날짜 계산으로 대체 */ }
+    return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+  }
+
+  function parseCardDates(raw) {
+    if (raw == null || String(raw).trim() === "") return null;
+    try {
+      var obj = JSON.parse(String(raw));
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+      var out = {};
+      Object.keys(obj).forEach(function (k) {
+        var v = normalizeCardDate(obj[k]);
+        if (v) out[String(k)] = v;
+      });
+      return out;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function cardDateOf(c, dates) {
+    if (!c) return "";
+    if (dates) {
+      if (c.id != null && dates[String(c.id)]) return dates[String(c.id)];
+      if (c.sort_order != null && dates[String(c.sort_order)]) return dates[String(c.sort_order)];
+    }
+    var fromUpdated = cardDateFromIso(c.updated_at);
+    if (fromUpdated) return fromUpdated;
+    return cardDateFromIso(new Date().toISOString());
+  }
+
+  function renderCards(cards, dates) {
     var grid = $("#news .news-grid");
     if (!grid) return;
     var frag = document.createDocumentFragment();
-    cards.forEach(function (c) {
+    cards.forEach(function (c, idx) {
       if (!c) return;
       var slide = document.createElement("div");
       slide.className = "news-slide";
 
       var card = document.createElement("article");
       card.className = "news-card";
+      if (c.id != null) card.setAttribute("data-card-id", String(c.id));
 
       var meta = document.createElement("div");
       meta.className = "news-meta";
@@ -102,7 +160,14 @@
         badge.textContent = c.badge;
         meta.appendChild(badge);
       }
-      card.appendChild(meta);
+      var dateText = cardDateOf(c, dates, idx);
+      if (dateText) {
+        var dateEl = document.createElement("span");
+        dateEl.className = "card-date";
+        dateEl.textContent = dateText;
+        meta.appendChild(dateEl);
+      }
+      if (meta.firstChild) card.appendChild(meta);
 
       var h3 = document.createElement("h3");
       h3.textContent = c.title || "";
@@ -302,40 +367,51 @@
     if (modal.hidden) openModal("modalNotice");
   }
 
+  function applySettingsMap(map) {
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
+    if (map.hero_title) setHeroTitle(map.hero_title);
+    if (map.hero_sub) { var heroSub = $("#hero-sub"); if (heroSub) heroSub.textContent = map.hero_sub; }
+    if (has("hero_badge")) setBadgeText("heroBadgeText", map.hero_badge, document.getElementById("heroBadge"));
+    if (has("solution_badge")) setBadgeText("solutionBadge", map.solution_badge);
+    if (has("news_badge")) setBadgeText("newsBadge", map.news_badge);
+    if (has("download_badge")) setBadgeText("downloadBadge", map.download_badge);
+    if (has("contact_badge")) setBadgeText("contactBadge", map.contact_badge);
+    if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
+    if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
+    if (map.contact_tel) applyTel(map.contact_tel);
+    if (has("kakao_url")) applyKakao(map.kakao_url);
+    if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
+    applyHeroPos(map.hero_pos);
+    applyAlignments(map.news_align, map.cards_align);
+    applySolution(map);
+    renderFooterBiz(map);
+    applyNotice(map);
+    applyOrderItems(map);
+  }
+
   function loadContent() {
     if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") return;
     var base = String(CFG.supabaseUrl).replace(/\/$/, "") + "/rest/v1/";
 
-    fetchJson(base + "trust_cards?select=*&is_visible=eq.true&order=sort_order.asc")
-      .then(function (rows) { if (Array.isArray(rows) && rows.length) renderCards(rows); })
-      .catch(function () { /* 실패 시 HTML 기본 카드 유지 */ });
+    /* 카드와 발행일자(card_dates_json)를 함께 받아 한 번에 그린다 — 각각 실패해도 나머지는 반영 */
+    var cardsReq = fetchJson(base + "trust_cards?select=*&is_visible=eq.true&order=sort_order.asc")
+      .catch(function () { return null; });
+    var settingsReq = fetchJson(base + "site_settings?select=*")
+      .then(function (rows) { return Array.isArray(rows) ? rows : null; })
+      .catch(function () { return null; });
 
-    fetchJson(base + "site_settings?select=*")
-      .then(function (rows) {
-        if (!Array.isArray(rows)) return;
+    Promise.all([cardsReq, settingsReq]).then(function (res) {
+      var cards = res[0];
+      var rows = res[1];
+      var dates = null;
+      if (rows) {
         var map = {};
         rows.forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
-        var has = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
-        if (map.hero_title) setHeroTitle(map.hero_title);
-        if (map.hero_sub) { var heroSub = $("#hero-sub"); if (heroSub) heroSub.textContent = map.hero_sub; }
-        if (has("hero_badge")) setBadgeText("heroBadgeText", map.hero_badge, document.getElementById("heroBadge"));
-        if (has("solution_badge")) setBadgeText("solutionBadge", map.solution_badge);
-        if (has("news_badge")) setBadgeText("newsBadge", map.news_badge);
-        if (has("download_badge")) setBadgeText("downloadBadge", map.download_badge);
-        if (has("contact_badge")) setBadgeText("contactBadge", map.contact_badge);
-        if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
-        if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
-        if (map.contact_tel) applyTel(map.contact_tel);
-        if (has("kakao_url")) applyKakao(map.kakao_url);
-        if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
-        applyHeroPos(map.hero_pos);
-        applyAlignments(map.news_align, map.cards_align);
-        applySolution(map);
-        renderFooterBiz(map);
-        applyNotice(map);
-        applyOrderItems(map);
-      })
-      .catch(function () { /* 실패 시 HTML 기본값 유지 */ });
+        dates = parseCardDates(map.card_dates_json);
+        applySettingsMap(map);
+      }
+      if (Array.isArray(cards) && cards.length) renderCards(cards, dates);
+    });
   }
 
   /* ---------- 헤더 상태 & 현재 메뉴 ---------- */
@@ -731,16 +807,17 @@
     restartTimer();
   }
 
-  /* ---------- 소식 슬라이드 (모바일 좌우 스와이프, PC 3열) ---------- */
+  /* ---------- 소식(플랫폼 기준) 슬라이드 — PC·모바일 공통 좌우 1장씩 ---------- */
   function createNewsSlider() {
     var root = $("#newsSlider");
     if (!root) return null;
     var track = $("#newsTrack");
     var viewport = $(".news-viewport", root);
     var dotsWrap = $("#newsDots");
+    var prevBtn = $(".news-prev", root);
+    var nextBtn = $(".news-next", root);
     if (!track || !viewport) return null;
 
-    var mq = window.matchMedia ? window.matchMedia("(max-width: 900px)") : { matches: false };
     var index = 0;
     var count = 0;
     var dots = [];
@@ -748,12 +825,15 @@
     function getSlides() { return $all(".news-slide", track); }
 
     function syncCount() {
-      track.setAttribute("data-count", String(getSlides().length));
+      count = getSlides().length;
+      track.setAttribute("data-count", String(count));
+      root.classList.toggle("is-single", count <= 1);
+      if (count < 1) index = 0;
+      else if (index >= count) index = count - 1;
     }
 
     function rebuildDots() {
-      count = getSlides().length;
-      if (index >= count) index = 0;
+      syncCount();
       if (!dotsWrap) { dots = []; return; }
       while (dotsWrap.firstChild) dotsWrap.removeChild(dotsWrap.firstChild);
       dots = [];
@@ -762,21 +842,24 @@
         b.type = "button";
         b.className = "news-dot" + (i === index ? " is-active" : "");
         b.setAttribute("data-slide", String(i));
-        b.setAttribute("aria-label", (i + 1) + "번 소식");
+        b.setAttribute("aria-label", (i + 1) + "번 기준 카드");
+        if (i === index) b.setAttribute("aria-current", "true");
         b.addEventListener("click", function () { go(i); });
         dotsWrap.appendChild(b);
         dots.push(b);
       });
     }
 
-    function apply() {
-      if (mq.matches) {
-        track.style.transform = "translate3d(" + (-index * 100) + "%, 0, 0)";
-      } else {
-        track.style.transform = "";
-        index = 0;
+    function apply(animate) {
+      if (count > 0) index = ((index % count) + count) % count;
+      if (animate === false) track.style.transition = "none";
+      track.style.transform = "translate3d(" + (-index * 100) + "%, 0, 0)";
+      if (animate === false) {
+        void track.offsetWidth;
+        track.style.transition = "";
       }
       root.setAttribute("data-index", String(index));
+      getSlides().forEach(function (s, k) { s.classList.toggle("is-active", k === index); });
       dots.forEach(function (d, k) {
         var on = k === index;
         d.classList.toggle("is-active", on);
@@ -785,39 +868,32 @@
       });
     }
 
-    function go(i) {
-      if (!mq.matches || count < 1) return;
+    function go(i, animate) {
+      if (count < 1) return;
       index = ((i % count) + count) % count;
-      apply();
+      apply(animate);
     }
+
+    if (prevBtn) prevBtn.addEventListener("click", function () { go(index - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { go(index + 1); });
 
     attachSwipe(viewport, track, {
-      enabled: function () { return mq.matches && count > 1; },
+      enabled: function () { return count > 1; },
       getIndex: function () { return index; },
-      onChange: function (step) {
-        if (!mq.matches) return;
-        index = ((index + step) % count + count) % count;
-        apply();
-      }
+      onChange: function (step) { go(index + step); }
     });
 
-    function onMqChange() {
-      index = 0;
-      apply();
-    }
-    if (mq.addEventListener) mq.addEventListener("change", onMqChange);
-    else if (mq.addListener) mq.addListener(onMqChange);
-
-    window.addEventListener("resize", function () {
-      if (!mq.matches) { index = 0; apply(); }
-    }, { passive: true });
+    root.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") go(index - 1);
+      else if (e.key === "ArrowRight") go(index + 1);
+    });
 
     rebuildDots();
-    syncCount();
-    apply();
+    apply(false);
 
     return {
-      refresh: function () { rebuildDots(); syncCount(); apply(); }
+      refresh: function () { rebuildDots(); apply(true); },
+      go: go
     };
   }
 

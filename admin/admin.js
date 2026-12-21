@@ -67,6 +67,7 @@
   var addOrderItemBtn = $("#addOrderItemBtn");
   var orderItemsFixBtn = $("#orderItemsFixBtn");
   var orderItemsSaveBtn = $("#orderItemsSaveBtn");
+  var orderItemsSaveBtnTop = $("#orderItemsSaveBtnTop");
   var orderItemsMsg = $("#orderItemsMsg");
 
   var ORDER_DEFAULT_ITEMS = [
@@ -210,7 +211,7 @@
     if (tag !== "INPUT") return false;
     var type = (node.getAttribute("type") || "text").toLowerCase();
     if (["text", "search", "tel", "url", "email"].indexOf(type) === -1) return false;
-    if (node.getAttribute("data-field") === "sort_order") return false;
+    if (node.getAttribute("data-field") === "sort_order" || node.getAttribute("data-field") === "card_date") return false;
     return true;
   }
 
@@ -401,6 +402,7 @@
       fillNotice(map);
       fillFooter(map);
       fillOrderItems(map);
+      fillCardDates(map);
     }, function (err) {
       toast("설정을 불러오지 못했습니다. " + translateAuthError(err), true);
     });
@@ -565,7 +567,7 @@
       cur.splice(idx, 1);
       orderItems = cur;
       renderOrderItems();
-      setMsg(orderItemsMsg, "삭제했습니다. [저장]을 눌러 반영해 주세요.", "");
+      setMsg(orderItemsMsg, "삭제했습니다. [저장하기]를 눌러 반영해 주세요.", "");
     });
 
     return item;
@@ -616,45 +618,49 @@
         if (nameEl) { nameEl.focus(); nameEl.select(); }
         if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      setMsg(orderItemsMsg, "새 물품을 추가했습니다. 내용을 입력하고 [저장]을 눌러 주세요.", "");
+      setMsg(orderItemsMsg, "새 물품을 추가했습니다. 내용을 입력하고 [저장하기]를 눌러 주세요.", "");
     });
   }
 
-  if (orderItemsSaveBtn) {
-    orderItemsSaveBtn.addEventListener("click", function () {
-      if (!currentSession) { setMsg(orderItemsMsg, "로그인이 필요합니다.", "error"); return; }
-      var res = readOrderItems(true);
-      if (res.error) {
-        setMsg(orderItemsMsg, res.error, "error");
-        toast(res.error, true);
+  function saveOrderItems() {
+    if (!currentSession) { setMsg(orderItemsMsg, "로그인이 필요합니다.", "error"); return; }
+    var res = readOrderItems(true);
+    if (res.error) {
+      setMsg(orderItemsMsg, res.error, "error");
+      toast(res.error, true);
+      return;
+    }
+    var items = res.items;
+    var now = new Date().toISOString();
+    var rows = [
+      { key: "order_items_json", value: JSON.stringify(items), updated_at: now },
+      { key: "order_enabled", value: (oEnabled && oEnabled.checked) ? "true" : "false", updated_at: now }
+    ];
+    setBusy(orderItemsSaveBtn, true);
+    setBusy(orderItemsSaveBtnTop, true);
+    setMsg(orderItemsMsg, "저장 중…", "");
+    sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (r) {
+      setBusy(orderItemsSaveBtn, false);
+      setBusy(orderItemsSaveBtnTop, false);
+      if (r.error) {
+        setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(r.error), "error");
+        toast("구매 물품 저장에 실패했습니다.", true);
         return;
       }
-      var items = res.items;
-      var now = new Date().toISOString();
-      var rows = [
-        { key: "order_items_json", value: JSON.stringify(items), updated_at: now },
-        { key: "order_enabled", value: (oEnabled && oEnabled.checked) ? "true" : "false", updated_at: now }
-      ];
-      setBusy(orderItemsSaveBtn, true);
-      setMsg(orderItemsMsg, "저장 중…", "");
-      sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (r) {
-        setBusy(orderItemsSaveBtn, false);
-        if (r.error) {
-          setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(r.error), "error");
-          toast("구매 물품 저장에 실패했습니다.", true);
-          return;
-        }
-        orderItems = items;
-        renderOrderItems();
-        setMsg(orderItemsMsg, "저장했습니다.", "ok");
-        toast("구매 메뉴·물품·금액을 저장했습니다.");
-      }, function (err) {
-        setBusy(orderItemsSaveBtn, false);
-        setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(err), "error");
-        toast("구매 물품 저장에 실패했습니다.", true);
-      });
+      orderItems = items;
+      renderOrderItems();
+      setMsg(orderItemsMsg, "저장 완료! 홈페이지에 바로 반영됐습니다.", "ok");
+      toast("저장 완료! 홈페이지에 바로 반영됐습니다.");
+    }, function (err) {
+      setBusy(orderItemsSaveBtn, false);
+      setBusy(orderItemsSaveBtnTop, false);
+      setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(err), "error");
+      toast("구매 물품 저장에 실패했습니다.", true);
     });
   }
+
+  if (orderItemsSaveBtn) orderItemsSaveBtn.addEventListener("click", saveOrderItems);
+  if (orderItemsSaveBtnTop) orderItemsSaveBtnTop.addEventListener("click", saveOrderItems);
 
   if (orderItemsFixBtn) {
     orderItemsFixBtn.addEventListener("click", function () {
@@ -739,6 +745,73 @@
 
   /* ---------- trust_cards ---------- */
   var cards = [];
+  var cardDates = {};
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function dotDateFromIso(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(d);
+      var y = "", m = "", day = "";
+      parts.forEach(function (p) {
+        if (p.type === "year") y = p.value;
+        else if (p.type === "month") m = p.value;
+        else if (p.type === "day") day = p.value;
+      });
+      if (y && m && day) return y + "." + m + "." + day;
+    } catch (err) { /* 아래 로컬 날짜 계산으로 대체 */ }
+    return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+  }
+
+  function normalizeCardDate(value) {
+    var s = String(value == null ? "" : value).trim();
+    if (!s) return "";
+    var digits = s.replace(/[^0-9]/g, "");
+    if (digits.length === 8) return digits.slice(0, 4) + "." + digits.slice(4, 6) + "." + digits.slice(6, 8);
+    return null;
+  }
+
+  function parseCardDates(raw) {
+    if (raw == null || String(raw).trim() === "") return {};
+    try {
+      var obj = JSON.parse(String(raw));
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return {};
+      var out = {};
+      Object.keys(obj).forEach(function (k) {
+        var v = normalizeCardDate(obj[k]);
+        if (v) out[String(k)] = v;
+      });
+      return out;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function cardDateOf(c) {
+    if (!c) return "";
+    if (c.id != null && cardDates[String(c.id)]) return cardDates[String(c.id)];
+    if (c.sort_order != null && cardDates[String(c.sort_order)]) return cardDates[String(c.sort_order)];
+    return dotDateFromIso(c.updated_at);
+  }
+
+  function fillCardDates(map) {
+    cardDates = parseCardDates(map && map.card_dates_json);
+    $all("#cardsList .card-item").forEach(function (item) {
+      var id = item.getAttribute("data-id");
+      var input = item.querySelector('[data-field="card_date"]');
+      if (!id || !input) return;
+      var c = null;
+      for (var i = 0; i < cards.length; i++) {
+        if (String(cards[i].id) === String(id)) { c = cards[i]; break; }
+      }
+      if (c) input.value = cardDateOf(c);
+    });
+  }
 
   function formatDate(iso) {
     if (!iso) return "-";
@@ -806,17 +879,22 @@
     item.appendChild(fieldWrap("제목", makeInput("input", "title", c.title, "카드 제목")));
     item.appendChild(fieldWrap("설명", makeInput("textarea", "description", c.description, "설명")));
 
-    var row2 = el("div", "card-row");
+    var row2 = el("div", "grid-2");
+    var dateInput = makeInput("input", "card_date", cardDateOf(c), "예: 2026.12.21");
+    dateInput.setAttribute("inputmode", "numeric");
+    dateInput.setAttribute("maxlength", "10");
+    var dateWrap = fieldWrap("발행일자 (YYYY.MM.DD)", dateInput);
+    dateWrap.appendChild(el("p", "field-hint", "카드 상단에 표시됩니다. 비우고 저장하면 최근 수정일이 표시됩니다."));
+    row2.appendChild(dateWrap);
+
     var sort = makeInput("input", "sort_order", c.sort_order == null ? 0 : c.sort_order, "");
     sort.type = "number";
     sort.step = "1";
     sort.inputMode = "numeric";
     row2.appendChild(fieldWrap("정렬 순서", sort));
-
-    var meta = el("div", "field");
-    meta.appendChild(el("p", "field-hint", "최근 수정: " + formatDate(c.updated_at)));
-    row2.appendChild(meta);
     item.appendChild(row2);
+
+    item.appendChild(el("p", "field-hint card-updated-hint", "최근 수정: " + formatDate(c.updated_at)));
 
     var actions = el("div", "card-actions");
     var saveBtn = el("button", "abtn abtn-gold", "저장");
@@ -857,15 +935,23 @@
     var cta = readField(item, "cta_label");
     var sort = readField(item, "sort_order");
     var vis = readField(item, "is_visible");
+    var dateInput = readField(item, "card_date");
 
     if (!title.value.trim()) {
       setMsg(msg, "제목을 입력해 주세요.", "error");
       title.focus();
       return;
     }
+    var dateVal = normalizeCardDate(dateInput ? dateInput.value : "");
+    if (dateVal === null) {
+      setMsg(msg, "발행일자는 YYYY.MM.DD 형식으로 입력해 주세요. (예: 2026.12.21)", "error");
+      if (dateInput) dateInput.focus();
+      return;
+    }
     var sortNum = parseInt(sort.value, 10);
     if (isNaN(sortNum)) sortNum = 0;
 
+    var now = new Date().toISOString();
     var payload = {
       badge: badge.value.trim(),
       title: title.value.trim(),
@@ -873,23 +959,44 @@
       cta_label: cta.value.trim() || "도입 상담하기",
       sort_order: sortNum,
       is_visible: !!vis.checked,
-      updated_at: new Date().toISOString()
+      updated_at: now
     };
+
+    var nextDates = {};
+    Object.keys(cardDates).forEach(function (k) { nextDates[k] = cardDates[k]; });
+    if (dateVal) nextDates[String(c.id)] = dateVal;
+    else delete nextDates[String(c.id)];
+    var dateRow = { key: "card_dates_json", value: JSON.stringify(nextDates), updated_at: now };
 
     setBusy(btn, true);
     setMsg(msg, "저장 중…", "");
     sb.from("trust_cards").update(payload).eq("id", c.id).select().then(function (res) {
-      setBusy(btn, false);
       if (res.error) {
+        setBusy(btn, false);
         setMsg(msg, "저장 실패: 관리자 권한·로그인을 확인해 주세요.", "error");
         toast("카드 저장에 실패했습니다.", true);
         return;
       }
-      Object.keys(payload).forEach(function (k) { c[k] = payload[k]; });
-      setMsg(msg, "저장했습니다.", "ok");
-      toast("카드 " + (cards.indexOf(c) + 1) + "을(를) 저장했습니다.");
-      var hint = item.querySelector(".field-hint");
-      if (hint) hint.textContent = "최근 수정: " + formatDate(c.updated_at);
+      sb.from("site_settings").upsert([dateRow], { onConflict: "key" }).then(function (r2) {
+        setBusy(btn, false);
+        if (r2.error) {
+          setMsg(msg, "카드는 저장했지만 발행일자 저장에 실패했습니다: " + translateAuthError(r2.error), "error");
+          toast("발행일자 저장에 실패했습니다.", true);
+          return;
+        }
+        Object.keys(payload).forEach(function (k) { c[k] = payload[k]; });
+        cardDates = nextDates;
+        var cDateInput = readField(item, "card_date");
+        if (cDateInput) cDateInput.value = cardDateOf(c);
+        setMsg(msg, "저장했습니다.", "ok");
+        toast("카드 " + (cards.indexOf(c) + 1) + "을(를) 저장했습니다.");
+        var hint = item.querySelector(".card-updated-hint");
+        if (hint) hint.textContent = "최근 수정: " + formatDate(c.updated_at);
+      }, function () {
+        setBusy(btn, false);
+        setMsg(msg, "저장 실패: 네트워크 연결을 확인해 주세요.", "error");
+        toast("카드 저장에 실패했습니다.", true);
+      });
     }, function () {
       setBusy(btn, false);
       setMsg(msg, "저장 실패: 네트워크 연결을 확인해 주세요.", "error");

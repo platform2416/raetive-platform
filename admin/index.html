@@ -4,13 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#050912">
   <title>래티브플랫폼 | 관리자</title>
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/img/logo-mark.png">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=16">
+  <link rel="stylesheet" href="admin.css?v=17">
 </head>
 <body>
 
@@ -178,12 +181,13 @@
                 <div class="panel-head-actions">
                   <button type="button" class="abtn abtn-outline" id="orderItemsFixBtn">맞춤법 교정</button>
                   <button type="button" class="abtn abtn-outline" id="addOrderItemBtn">+ 물품 추가</button>
+                  <button type="button" class="abtn abtn-gold" id="orderItemsSaveBtnTop">저장하기</button>
                 </div>
               </div>
               <div class="cards-list" id="orderItemsList" aria-live="polite"></div>
               <p class="empty-msg" id="orderItemsEmpty" hidden>등록된 물품이 없습니다. [+ 물품 추가]로 만들어 보세요.</p>
               <div class="panel-actions order-items-actions">
-                <button type="button" class="abtn abtn-gold" id="orderItemsSaveBtn">저장</button>
+                <button type="button" class="abtn abtn-gold" id="orderItemsSaveBtn">저장하기</button>
                 <span class="inline-msg" id="orderItemsMsg" role="status"></span>
               </div>
             </div>
@@ -467,8 +471,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=16"></script>
+  <script src="../assets/js/config.js?v=17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=16"></script>
+  <script src="admin.js?v=17"></script>
 </body>
 </html>
