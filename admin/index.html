@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=17">
+  <link rel="stylesheet" href="admin.css?v=18">
 </head>
 <body>
 
@@ -189,6 +189,34 @@
               <div class="panel-actions order-items-actions">
                 <button type="button" class="abtn abtn-gold" id="orderItemsSaveBtn">저장하기</button>
                 <span class="inline-msg" id="orderItemsMsg" role="status"></span>
+              </div>
+            </div>
+
+            <!-- ①-2 추가 기능 품목 (주문하기 버튼 아래 · 기본 접힘) -->
+            <div class="order-feature-wrap" aria-labelledby="featureItemsTitle">
+              <div class="field order-items-toggle">
+                <label class="switch" for="fEnabled">
+                  <input type="checkbox" id="fEnabled">
+                  <span>기능 품목 영역 노출 (ON/OFF)</span>
+                </label>
+                <p class="field-hint">켜고 저장하면 구매 모달의 [결제 · 주문하기] 버튼 아래에 ‘▸ 추가 기능 품목 보기’가 접힌 상태로 나타납니다. 노출된 기능 품목이 1개 이상 있을 때만 보입니다.</p>
+              </div>
+              <div class="panel-head panel-head-row sub-block-head">
+                <div>
+                  <p class="form-group-title" id="featureItemsTitle">추가 기능 품목 (주문하기 버튼 아래 · 기본 접힘)</p>
+                  <p class="panel-desc">일반 물품과 똑같이 품목명·단가·단위·최대 수량을 관리합니다. 단가가 0원이면 홈페이지에 ‘별도 협의’로 표시됩니다.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" class="abtn abtn-outline" id="featureItemsFixBtn">맞춤법 교정</button>
+                  <button type="button" class="abtn abtn-outline" id="addFeatureItemBtn">+ 기능 품목 추가</button>
+                  <button type="button" class="abtn abtn-gold" id="featureItemsSaveBtnTop">저장하기</button>
+                </div>
+              </div>
+              <div class="cards-list" id="featureItemsList" aria-live="polite"></div>
+              <p class="empty-msg" id="featureItemsEmpty" hidden>등록된 기능 품목이 없습니다. [+ 기능 품목 추가]로 만들어 보세요.</p>
+              <div class="panel-actions order-items-actions">
+                <button type="button" class="abtn abtn-gold" id="featureItemsSaveBtn">저장하기</button>
+                <span class="inline-msg" id="featureItemsMsg" role="status"></span>
               </div>
             </div>
           </div>
@@ -471,8 +499,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=17"></script>
+  <script src="../assets/js/config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=17"></script>
+  <script src="admin.js?v=18"></script>
 </body>
 </html>

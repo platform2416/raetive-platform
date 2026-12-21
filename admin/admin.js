@@ -70,11 +70,21 @@
   var orderItemsSaveBtnTop = $("#orderItemsSaveBtnTop");
   var orderItemsMsg = $("#orderItemsMsg");
 
+  var featureItemsList = $("#featureItemsList");
+  var featureItemsEmpty = $("#featureItemsEmpty");
+  var fEnabled = $("#fEnabled");
+  var addFeatureItemBtn = $("#addFeatureItemBtn");
+  var featureItemsFixBtn = $("#featureItemsFixBtn");
+  var featureItemsSaveBtn = $("#featureItemsSaveBtn");
+  var featureItemsSaveBtnTop = $("#featureItemsSaveBtnTop");
+  var featureItemsMsg = $("#featureItemsMsg");
+
   var ORDER_DEFAULT_ITEMS = [
     { name: "카드단말기", price: 37600, unit: "1대", max_qty: 99, visible: true },
     { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
   ];
   var orderItems = [];
+  var featureItems = [];
 
   var SETTING_DEFAULTS = {
     hero_badge: "전국 배달대행 플랫폼",
@@ -458,7 +468,7 @@
     }
   }
 
-  /* ---------- 구매 메뉴·물품·금액 관리(site_settings.order_items_json · order_enabled) ---------- */
+  /* ---------- 구매 메뉴·물품·금액 관리(site_settings.order_items_json · order_enabled · feature_enabled · feature_items_json) ---------- */
   function normalizeOrderItem(raw) {
     if (!raw || typeof raw !== "object") return null;
     var name = String(raw.name == null ? "" : raw.name).trim();
@@ -485,7 +495,9 @@
       var off = map && String(map.order_enabled == null ? "" : map.order_enabled).trim().toLowerCase() === "false";
       oEnabled.checked = !off;
     }
-    if (!orderItemsList) return;
+    if (fEnabled) {
+      fEnabled.checked = !!(map && String(map.feature_enabled == null ? "" : map.feature_enabled).trim().toLowerCase() === "true");
+    }
     var list = null;
     if (map && map.order_items_json != null && String(map.order_items_json).trim() !== "") {
       try {
@@ -497,23 +509,45 @@
       } catch (err) { list = null; }
     }
     orderItems = list || cloneDefaultOrderItems();
+
+    var feats = [];
+    if (map && map.feature_items_json != null && String(map.feature_items_json).trim() !== "") {
+      try {
+        var fParsed = JSON.parse(String(map.feature_items_json));
+        if (Array.isArray(fParsed)) feats = fParsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+      } catch (err2) { feats = []; }
+    }
+    featureItems = feats;
     renderOrderItems();
+    renderFeatureItems();
   }
 
   function renderOrderItems() {
-    if (!orderItemsList) return;
-    while (orderItemsList.firstChild) orderItemsList.removeChild(orderItemsList.firstChild);
-    if (orderItemsEmpty) orderItemsEmpty.hidden = orderItems.length > 0;
-    orderItems.forEach(function (it, idx) { orderItemsList.appendChild(buildOrderItem(it, idx)); });
+    renderItemList(orderItemsList, orderItemsEmpty, orderItems, "main");
   }
 
-  function buildOrderItem(it, idx) {
+  function renderFeatureItems() {
+    renderItemList(featureItemsList, featureItemsEmpty, featureItems, "feature");
+  }
+
+  function renderItemList(listEl, emptyEl, arr, kind) {
+    if (!listEl) return;
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+    if (emptyEl) emptyEl.hidden = arr.length > 0;
+    arr.forEach(function (it, idx) { listEl.appendChild(buildOrderItem(it, idx, kind)); });
+  }
+
+  function buildOrderItem(it, idx, kind) {
+    var isFeature = kind === "feature";
+    var itemLabel = isFeature ? "기능 품목 " : "물품 ";
+    var listEl = isFeature ? featureItemsList : orderItemsList;
+    var msgEl = isFeature ? featureItemsMsg : orderItemsMsg;
     var item = document.createElement("article");
     item.className = "card-item";
-    item.setAttribute("data-order-item", "1");
+    item.setAttribute(isFeature ? "data-feature-item" : "data-order-item", "1");
 
     var head = el("div", "card-item-head");
-    head.appendChild(el("span", "card-id", "물품 " + (idx + 1)));
+    head.appendChild(el("span", "card-id", itemLabel + (idx + 1)));
 
     var sw = el("label", "switch");
     var cb = document.createElement("input");
@@ -526,8 +560,8 @@
     item.appendChild(head);
 
     var row1 = el("div", "grid-2");
-    var nameInput = makeInput("input", "name", it.name, "예: 카드단말기");
-    row1.appendChild(fieldWrap("물품명", nameInput));
+    var nameInput = makeInput("input", "name", it.name, isFeature ? "예: 추가 기능" : "예: 카드단말기");
+    row1.appendChild(fieldWrap("품목명", nameInput));
 
     var priceInput = makeInput("input", "price", it.price == null ? 0 : it.price, "예: 37600");
     priceInput.type = "number";
@@ -562,22 +596,25 @@
 
     delBtn.addEventListener("click", function () {
       if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
-      if (!window.confirm("물품 " + (idx + 1) + "을(를) 삭제할까요?\n[저장]을 눌러야 홈페이지에 반영됩니다.")) return;
-      var cur = readOrderItems(false).items;
+      if (!window.confirm(itemLabel + (idx + 1) + "을(를) 삭제할까요?\n[저장]을 눌러야 홈페이지에 반영됩니다.")) return;
+      var cur = readItemList(listEl, isFeature ? "feature" : "main", false).items;
       cur.splice(idx, 1);
-      orderItems = cur;
-      renderOrderItems();
-      setMsg(orderItemsMsg, "삭제했습니다. [저장하기]를 눌러 반영해 주세요.", "");
+      if (isFeature) { featureItems = cur; renderFeatureItems(); }
+      else { orderItems = cur; renderOrderItems(); }
+      setMsg(msgEl, "삭제했습니다. [저장하기]를 눌러 반영해 주세요.", "");
     });
 
     return item;
   }
 
-  function readOrderItems(validate) {
+  function readItemList(listEl, kind, validate) {
+    var isFeature = kind === "feature";
+    var attr = isFeature ? "data-feature-item" : "data-order-item";
+    var itemLabel = isFeature ? "기능 품목 " : "물품 ";
     var out = [];
     var err = "";
-    if (!orderItemsList) return { items: out, error: err };
-    $all("[data-order-item]", orderItemsList).forEach(function (itemEl, idx) {
+    if (!listEl) return { items: out, error: err };
+    $all("[" + attr + "]", listEl).forEach(function (itemEl, idx) {
       var nameEl = readField(itemEl, "name");
       var priceEl = readField(itemEl, "price");
       var unitEl = readField(itemEl, "unit");
@@ -585,7 +622,7 @@
       var visEl = readField(itemEl, "visible");
       var name = nameEl ? nameEl.value.trim() : "";
       if (validate && !name && !err) {
-        err = "물품 " + (idx + 1) + "의 물품명을 입력해 주세요.";
+        err = itemLabel + (idx + 1) + "의 품목명을 입력해 주세요.";
         if (nameEl) nameEl.focus();
       }
       var price = parseInt(priceEl ? priceEl.value : "0", 10);
@@ -604,67 +641,109 @@
     return { items: out, error: err };
   }
 
-  if (addOrderItemBtn) {
-    addOrderItemBtn.addEventListener("click", function () {
-      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
-      var cur = readOrderItems(false).items;
-      cur.push({ name: "새 물품", price: 0, unit: "별도 협의", max_qty: 99, visible: true });
-      orderItems = cur;
-      renderOrderItems();
-      var items = $all("[data-order-item]", orderItemsList);
-      var last = items[items.length - 1];
-      if (last) {
-        var nameEl = readField(last, "name");
-        if (nameEl) { nameEl.focus(); nameEl.select(); }
-        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      setMsg(orderItemsMsg, "새 물품을 추가했습니다. 내용을 입력하고 [저장하기]를 눌러 주세요.", "");
-    });
+  function readOrderItems(validate) {
+    return readItemList(orderItemsList, "main", validate);
   }
 
+  function readFeatureItems(validate) {
+    return readItemList(featureItemsList, "feature", validate);
+  }
+
+  function addOrderItemOf(kind) {
+    if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+    var isFeature = kind === "feature";
+    var listEl = isFeature ? featureItemsList : orderItemsList;
+    var msgEl = isFeature ? featureItemsMsg : orderItemsMsg;
+    var cur = isFeature ? readFeatureItems(false).items : readOrderItems(false).items;
+    cur.push(isFeature
+      ? { name: "새 기능 품목", price: 0, unit: "별도 협의", max_qty: 99, visible: true }
+      : { name: "새 물품", price: 0, unit: "별도 협의", max_qty: 99, visible: true });
+    if (isFeature) { featureItems = cur; renderFeatureItems(); }
+    else { orderItems = cur; renderOrderItems(); }
+    var items = $all(isFeature ? "[data-feature-item]" : "[data-order-item]", listEl);
+    var last = items[items.length - 1];
+    if (last) {
+      var nameEl = readField(last, "name");
+      if (nameEl) { nameEl.focus(); nameEl.select(); }
+      if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    setMsg(msgEl, (isFeature ? "새 기능 품목" : "새 물품") + "을 추가했습니다. 내용을 입력하고 [저장하기]를 눌러 주세요.", "");
+  }
+
+  if (addOrderItemBtn) addOrderItemBtn.addEventListener("click", function () { addOrderItemOf("main"); });
+  if (addFeatureItemBtn) addFeatureItemBtn.addEventListener("click", function () { addOrderItemOf("feature"); });
+
   function saveOrderItems() {
-    if (!currentSession) { setMsg(orderItemsMsg, "로그인이 필요합니다.", "error"); return; }
+    if (!currentSession) { setMsg(orderItemsMsg, "로그인이 필요합니다.", "error"); setMsg(featureItemsMsg, "로그인이 필요합니다.", "error"); return; }
     var res = readOrderItems(true);
     if (res.error) {
       setMsg(orderItemsMsg, res.error, "error");
       toast(res.error, true);
       return;
     }
+    var fRes = readFeatureItems(true);
+    if (fRes.error) {
+      setMsg(featureItemsMsg, fRes.error, "error");
+      toast(fRes.error, true);
+      return;
+    }
     var items = res.items;
+    var feats = fRes.items;
     var now = new Date().toISOString();
     var rows = [
       { key: "order_items_json", value: JSON.stringify(items), updated_at: now },
-      { key: "order_enabled", value: (oEnabled && oEnabled.checked) ? "true" : "false", updated_at: now }
+      { key: "order_enabled", value: (oEnabled && oEnabled.checked) ? "true" : "false", updated_at: now },
+      { key: "feature_enabled", value: (fEnabled && fEnabled.checked) ? "true" : "false", updated_at: now },
+      { key: "feature_items_json", value: JSON.stringify(feats), updated_at: now }
     ];
     setBusy(orderItemsSaveBtn, true);
     setBusy(orderItemsSaveBtnTop, true);
+    setBusy(featureItemsSaveBtn, true);
+    setBusy(featureItemsSaveBtnTop, true);
     setMsg(orderItemsMsg, "저장 중…", "");
+    setMsg(featureItemsMsg, "저장 중…", "");
     sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (r) {
       setBusy(orderItemsSaveBtn, false);
       setBusy(orderItemsSaveBtnTop, false);
+      setBusy(featureItemsSaveBtn, false);
+      setBusy(featureItemsSaveBtnTop, false);
       if (r.error) {
         setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(r.error), "error");
+        setMsg(featureItemsMsg, "저장 실패: " + translateAuthError(r.error), "error");
         toast("구매 물품 저장에 실패했습니다.", true);
         return;
       }
       orderItems = items;
+      featureItems = feats;
       renderOrderItems();
+      renderFeatureItems();
       setMsg(orderItemsMsg, "저장 완료! 홈페이지에 바로 반영됐습니다.", "ok");
+      setMsg(featureItemsMsg, "저장 완료! 홈페이지에 바로 반영됐습니다.", "ok");
       toast("저장 완료! 홈페이지에 바로 반영됐습니다.");
     }, function (err) {
       setBusy(orderItemsSaveBtn, false);
       setBusy(orderItemsSaveBtnTop, false);
+      setBusy(featureItemsSaveBtn, false);
+      setBusy(featureItemsSaveBtnTop, false);
       setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(err), "error");
+      setMsg(featureItemsMsg, "저장 실패: " + translateAuthError(err), "error");
       toast("구매 물품 저장에 실패했습니다.", true);
     });
   }
 
   if (orderItemsSaveBtn) orderItemsSaveBtn.addEventListener("click", saveOrderItems);
   if (orderItemsSaveBtnTop) orderItemsSaveBtnTop.addEventListener("click", saveOrderItems);
+  if (featureItemsSaveBtn) featureItemsSaveBtn.addEventListener("click", saveOrderItems);
+  if (featureItemsSaveBtnTop) featureItemsSaveBtnTop.addEventListener("click", saveOrderItems);
 
   if (orderItemsFixBtn) {
     orderItemsFixBtn.addEventListener("click", function () {
       if (orderItemsList) fixSpellingIn(orderItemsList, orderItemsList);
+    });
+  }
+  if (featureItemsFixBtn) {
+    featureItemsFixBtn.addEventListener("click", function () {
+      if (featureItemsList) fixSpellingIn(featureItemsList, featureItemsList);
     });
   }
 

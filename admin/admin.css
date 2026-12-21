@@ -659,6 +659,13 @@ button { font-family: inherit; cursor: pointer; }
 .order-items-toggle .field-hint { margin-top: 6px; }
 .order-items-actions { margin-top: 14px; }
 
+/* 추가 기능 품목 블록 (일반 구매 물품 목록 아래 구분선) */
+.order-feature-wrap {
+  margin-top: 2px;
+  padding: 22px 26px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
 @media (max-width: 640px) {
   .acc-head { padding: 16px 16px; }
   .acc-title { font-size: 18px; }
@@ -667,6 +674,7 @@ button { font-family: inherit; cursor: pointer; }
   .acc-body-inner > form { padding: 0 16px 18px; }
   .acc-body-inner > .sub-block { margin: 0 16px 18px; }
   .order-items-wrap { padding: 0 16px 18px; }
+  .order-feature-wrap { padding: 20px 16px 18px; }
   .sub-block-head .panel-head-actions { width: 100%; }
   .sub-block-head .panel-head-actions .abtn { flex: 1 1 auto; }
 }

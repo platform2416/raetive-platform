@@ -8,15 +8,15 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 - `index.html` — 단일 페이지 (히어로 · 핵심 솔루션 · 신뢰할 수 있는 플랫폼 기준 · 프로그램 다운로드 · 문의 · 푸터, 상단 `구매` 메뉴 → 구매·결제 모달)
 - `assets/css/style.css` — 다크 네이비/블랙 + 시안·골드 테마, 모바일 반응형
 - `assets/js/config.js` — 상담 연락처·Supabase 공개 키 설정
-- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 공지 팝업(오늘 하루 안 열기, Asia/Seoul 날짜 기준), 문의 폼(문자·전화·복사), 카카오톡 상담 버튼(문의 카드·주문 확인 모달), 구매·결제 모달(품목별 수량 조절·소계·총액 합산 장바구니형, 어드민 물품·금액, 상단 `구매` 메뉴 ON/OFF), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
+- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 공지 팝업(오늘 하루 안 열기, Asia/Seoul 날짜 기준), 문의 폼(문자·전화·복사), 카카오톡 상담 버튼(문의 카드·주문 확인 모달), 구매·결제 모달(품목별 수량 조절·소계·총액 합산 장바구니형, 주문하기 버튼 아래 추가 기능 품목 접기/펼치기 기본 접힘, 어드민 물품·금액, 상단 `구매` 메뉴 ON/OFF), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
 - `admin/` — 관리자 페이지(`index.html`·`admin.css`·`admin.js`, `noindex`)
 - `assets/img/` — 로고, 앱 아이콘
 
 ## 콘텐츠 (Supabase)
 
 - 테이블 `trust_cards` — `#news` 기준 카드(배지·제목·설명·버튼 문구·정렬 순서·노출 여부). 읽기는 공개, 쓰기는 관리자 로그인 세션만. `#news`는 PC·모바일 모두 좌우 화살표·점 인디케이터·터치 스와이프로 1장씩 넘기는 슬라이드이며, 각 카드 상단에 발행일자(`YYYY.MM.DD`)를 표시합니다.
-- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `solution_badge`, `solution_title`, `sol_1_title`·`sol_1_desc`·`sol_1_tags`, `sol_2_title`·`sol_2_desc`·`sol_2_tags`, `sol_3_title`·`sol_3_desc`·`sol_3_tags`(태그는 쉼표 구분), `order_items_json`(구매 물품 JSON 배열 — `name`, `price`, `unit`, `max_qty`, `visible`), `order_enabled`(상단 `구매` 메뉴 노출 true·false, 기본 true), `card_dates_json`(기준 카드 발행일자 JSON 객체 — 키는 `trust_cards.id`, 값 `YYYY.MM.DD`, 없는 카드는 `updated_at` 날짜 표시), `news_badge`, `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `download_badge`, `contact_badge`, `contact_tel`, `kakao_url`(카카오톡 상담 링크, 빈 문자열이면 카톡 버튼 숨김), `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
-- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 아이디(`admin`)·비밀번호로 로그인. 섹션 패널은 홈페이지 위→아래 순서(공지 → ① 첫 화면 → ①-2 구매 물품·금액(구매 메뉴 ON/OFF) → ② 핵심 기능 → ③ 플랫폼 기준 → ④ 다운로드·문의 → ⑤ 하단 정보 → ⑥ 비밀번호 변경)의 아코디언이며 처음에는 모두 접혀 있습니다.
+- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `solution_badge`, `solution_title`, `sol_1_title`·`sol_1_desc`·`sol_1_tags`, `sol_2_title`·`sol_2_desc`·`sol_2_tags`, `sol_3_title`·`sol_3_desc`·`sol_3_tags`(태그는 쉼표 구분), `order_items_json`(구매 물품 JSON 배열 — `name`, `price`, `unit`, `max_qty`, `visible`), `order_enabled`(상단 `구매` 메뉴 노출 true·false, 기본 true), `feature_enabled`(구매 모달 주문하기 버튼 아래 기능 품목 영역 노출 true·false, 기본 false), `feature_items_json`(추가 기능 품목 JSON 배열 — 같은 형식, 기능 영역 ON이고 노출 품목이 1개 이상일 때만 기본 접힘 상태로 표시), `card_dates_json`(기준 카드 발행일자 JSON 객체 — 키는 `trust_cards.id`, 값 `YYYY.MM.DD`, 없는 카드는 `updated_at` 날짜 표시), `news_badge`, `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `download_badge`, `contact_badge`, `contact_tel`, `kakao_url`(카카오톡 상담 링크, 빈 문자열이면 카톡 버튼 숨김), `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
+- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 아이디(`admin`)·비밀번호로 로그인. 섹션 패널은 홈페이지 위→아래 순서(공지 → ① 첫 화면 → ①-2 구매 물품·금액(구매 메뉴 ON/OFF + 추가 기능 품목) → ② 핵심 기능 → ③ 플랫폼 기준 → ④ 다운로드·문의 → ⑤ 하단 정보 → ⑥ 비밀번호 변경)의 아코디언이며 처음에는 모두 접혀 있습니다.
 
 ## 문의·다운로드
 

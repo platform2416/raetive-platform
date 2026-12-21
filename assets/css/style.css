@@ -363,7 +363,28 @@ section[id] { scroll-margin-top: 60px; }
 .hero-copy { max-width: 600px; }
 
 /* ---------- 구매·결제 모달 (프로그램 · 물품 구매) ---------- */
-.modal-card.purchase-modal-card { max-width: 460px; }
+/* 카드 전체가 아니라 안쪽(.purchase-scroll)만 스크롤 → 우측 상단 닫기 X가 스크롤에 잘리지 않음 */
+.modal-card.purchase-modal-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 460px;
+  padding: 0;
+  overflow: hidden;
+}
+.purchase-modal-card .purchase-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 30px 28px 28px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.purchase-modal-card .modal-close {
+  z-index: 3;
+  background: rgba(12, 24, 46, 0.9);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+.purchase-modal-card .modal-close:hover { background: rgba(245, 158, 11, 0.26); color: #ffffff; }
 .purchase-form { margin-top: 16px; }
 .purchase-form .order-options { margin-top: 0; }
 .order-options {
@@ -544,6 +565,35 @@ section[id] { scroll-margin-top: 60px; }
   line-height: 1.5;
 }
 .order-submit { min-height: 50px; font-size: 15.5px; }
+
+/* 주문하기 버튼 아래 · 추가 기능 품목 접기/펼치기 (기본 접힘) */
+.feature-items-box { margin-top: 10px; }
+.feature-items-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6e2f2;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.feature-items-toggle:hover { background: rgba(245, 158, 11, 0.12); border-color: rgba(252, 211, 77, 0.5); color: #ffffff; }
+.feature-items-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.feature-toggle-arrow { display: inline-block; font-size: 12px; line-height: 1; color: var(--gold-300); transition: transform 0.2s ease; }
+.feature-items-box.is-open .feature-toggle-arrow { transform: rotate(90deg); }
+.feature-items-box.is-open .feature-items-toggle { border-color: rgba(252, 211, 77, 0.5); color: #ffffff; }
+.feature-items-panel { margin-top: 8px; }
+.feature-options { margin-top: 0; }
 
 
 /* 진입 스태거 (짠! 등장) */
@@ -1449,10 +1499,62 @@ section[id] { scroll-margin-top: 60px; }
 
 @media (max-width: 900px) {
   .section { padding: 48px 0; }
+  .section.section-solution { padding-bottom: 60px; }
   .sol-slide { grid-template-columns: 1fr; }
   .sol-body { padding: 28px 24px 30px; }
   .contact-grid { grid-template-columns: 1fr; }
   .contact-aside { order: -1; }
+
+  /* 히어로: 라이더 야경 사진을 히어로 전체 배경으로 깔고, 아래쪽 어두운 그라데이션 위에 문구 */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: stretch;
+    min-height: 560px;
+    height: min(78svh, 640px);
+    max-height: 640px;
+    padding: calc(var(--header-h) + 24px) 0 34px;
+    background: #04091a;
+  }
+  .hero-inner {
+    display: block;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    padding: 0 20px;
+  }
+  .hero-copy { width: auto; max-width: 540px; margin: 0; padding: 0; }
+  .hero-visual {
+    position: absolute;
+    inset: 0;
+    order: 0;
+    z-index: 0;
+    width: auto;
+    height: auto;
+    margin-top: 0;
+  }
+  .hero-img { object-position: 47% 50%; transform-origin: 47% 50%; }
+  .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(4, 9, 26, 0.86) 0%, rgba(6, 13, 31, 0.4) 15%, rgba(6, 13, 31, 0.1) 30%, rgba(6, 13, 31, 0.42) 50%, rgba(4, 9, 26, 0.9) 72%, #04091a 100%),
+      radial-gradient(ellipse 72% 42% at 50% 38%, rgba(245, 158, 11, 0.09), transparent 70%);
+  }
+
+  /* 핵심 기능: 모바일은 카드 아래 [‹] • • • [›] 조작줄 (이미지와 겹치지 않음) */
+  .sol-arrow {
+    top: auto;
+    bottom: -44px;
+    width: 36px; height: 36px;
+    transform: none;
+  }
+  .sol-arrow:hover { transform: none; }
+  .sol-arrow svg { width: 16px; height: 16px; }
+  .sol-prev { left: calc(50% - 96px); }
+  .sol-next { right: calc(50% - 96px); }
+  .sol-dots { margin-top: 22px; }
 
   /* 소식: 전 구간 좌우 슬라이드 (모바일은 카드 아래 [<] • • • [>] 조작줄) */
   .news-slider { max-width: none; }
@@ -1485,14 +1587,7 @@ section[id] { scroll-margin-top: 60px; }
   .nav-long { display: none; }
   .nav-short { display: inline; }
 
-  .hero {
-    align-items: stretch;
-    min-height: 0;
-    padding: calc(var(--header-h) + 18px) 0 26px;
-    background: linear-gradient(180deg, #0a1730 0%, #060d1f 100%);
-  }
-  .hero-copy { max-width: none; padding: 0 18px; }
-  .hero-visual { height: 300px; margin-top: 18px; }
+  .hero-copy { max-width: none; }
   .section.section-solution { padding-top: 36px; }
   .badge { margin-bottom: 16px; padding: 6px 12px; font-size: 12px; }
   .hero h1 { font-size: clamp(1.78rem, 8.2vw, 2.35rem); line-height: 1.2; }
@@ -1516,11 +1611,6 @@ section[id] { scroll-margin-top: 60px; }
   .sol-body p { margin-top: 11px; font-size: 14px; line-height: 1.75; }
   .sol-tags { margin-top: 16px; gap: 6px; }
   .sol-tags li { padding: 6px 10px; font-size: 11.8px; }
-  .sol-arrow { width: 38px; height: 38px; top: calc(28vw - 10px); }
-  .sol-arrow svg { width: 17px; height: 17px; }
-  .sol-prev { left: 8px; }
-  .sol-next { right: 8px; }
-  .sol-dots { margin-top: 18px; }
 
   .news-slide { padding: 4px 4px 8px; }
   .news-card { min-height: 0; padding: 24px 20px 22px; border-radius: 20px; }
@@ -1544,6 +1634,8 @@ section[id] { scroll-margin-top: 60px; }
 
   .modal { padding: 12px; align-items: flex-end; }
   .modal-card { padding: 26px 20px 24px; max-height: 88vh; border-radius: 20px 20px 16px 16px; }
+  .modal-card.purchase-modal-card { padding: 0; }
+  .purchase-modal-card .purchase-scroll { padding: 26px 20px 24px; }
   .modal-title { font-size: 21px; }
 }
 

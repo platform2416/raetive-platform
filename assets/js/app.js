@@ -324,6 +324,7 @@
   /* ---------- 공지 팝업: '오늘 하루 안 열기'(Asia/Seoul 날짜 기준) ---------- */
   var NOTICE_HIDE_KEY = "raetive_notice_hide_date";
   var applyOrderItems = function () {};
+  var resetPurchaseAccordion = function () {};
 
   function seoulDateKey(date) {
     var d = date instanceof Date ? date : new Date();
@@ -909,6 +910,7 @@
     focusStack.push(document.activeElement);
     modal.hidden = false;
     document.body.classList.add("no-scroll");
+    if (id === "modalPurchase" && typeof resetPurchaseAccordion === "function") resetPurchaseAccordion();
     var closeBtn = $(".modal-close", modal);
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
@@ -1064,6 +1066,8 @@
     { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
   ];
   var orderItems = ORDER_DEFAULT_ITEMS.slice();
+  var featureItems = [];
+  var featureEnabled = false;
   var visibleOrderItems = [];
 
   function normalizeOrderItem(raw) {
@@ -1102,6 +1106,31 @@
     var orderConsent = $("#orderConsent");
     var orderError = $("#orderError");
     var orderSms = $("#orderSms");
+
+    /* 주문하기 버튼 아래 추가 기능 품목 (기본 접힘 · 어드민 feature_enabled ON + 노출 품목 1개 이상일 때만 표시) */
+    var featureItemsBox = $("#featureItemsBox");
+    var featureItemsToggle = $("#featureItemsToggle");
+    var featureItemsPanel = $("#featureItemsPanel");
+    var featureOptionsEl = $("#featureOptions");
+    var featureOpen = false;
+
+    function applyFeatureOpen() {
+      if (featureItemsToggle) featureItemsToggle.setAttribute("aria-expanded", featureOpen ? "true" : "false");
+      if (featureItemsPanel) featureItemsPanel.hidden = !featureOpen;
+      if (featureItemsBox) featureItemsBox.classList.toggle("is-open", featureOpen);
+    }
+
+    resetPurchaseAccordion = function () {
+      featureOpen = false;
+      applyFeatureOpen();
+    };
+
+    if (featureItemsToggle) {
+      featureItemsToggle.addEventListener("click", function () {
+        featureOpen = !featureOpen;
+        applyFeatureOpen();
+      });
+    }
 
     /* 품목별 수량 (visibleOrderItems와 같은 순서, 기본 0개) */
     var orderCart = [];
@@ -1195,9 +1224,9 @@
     }
 
     function updateOrderRow(idx, keepInputValue) {
-      if (!orderOptionsEl) return;
+      if (!orderForm) return;
       var item = visibleOrderItems[idx];
-      var row = orderOptionsEl.querySelector('.order-item[data-index="' + idx + '"]');
+      var row = orderForm.querySelector('.order-item[data-index="' + idx + '"]');
       if (!item || !row) return;
       var max = Math.max(1, item.max_qty || 99);
       var qty = cartQty(idx);
@@ -1278,13 +1307,35 @@
       if (!orderOptionsEl) return;
       var shown = orderItems.filter(function (it) { return it && it.visible !== false; });
       if (!shown.length) shown = ORDER_DEFAULT_ITEMS.slice();
-      visibleOrderItems = shown;
-      orderCart = shown.map(function (_, i) {
-        var v = parseInt(orderCart[i], 10);
+      var feats = featureEnabled
+        ? featureItems.filter(function (it) { return it && it.visible !== false; })
+        : [];
+      var combined = [];
+      var kinds = [];
+      shown.forEach(function (it) { combined.push(it); kinds.push("main"); });
+      feats.forEach(function (it) { combined.push(it); kinds.push("feature"); });
+      var prevCart = orderCart.slice();
+      visibleOrderItems = combined;
+      orderCart = combined.map(function (_, i) {
+        var v = parseInt(prevCart[i], 10);
         return isNaN(v) || v < 0 ? 0 : v;
       });
       while (orderOptionsEl.firstChild) orderOptionsEl.removeChild(orderOptionsEl.firstChild);
-      shown.forEach(function (it, idx) { orderOptionsEl.appendChild(buildOrderItemRow(it, idx)); });
+      if (featureOptionsEl) {
+        while (featureOptionsEl.firstChild) featureOptionsEl.removeChild(featureOptionsEl.firstChild);
+      }
+      combined.forEach(function (it, idx) {
+        var row = buildOrderItemRow(it, idx);
+        row.setAttribute("data-kind", kinds[idx]);
+        if (kinds[idx] === "feature" && featureOptionsEl) featureOptionsEl.appendChild(row);
+        else orderOptionsEl.appendChild(row);
+      });
+      var showFeature = featureEnabled && feats.length > 0 && !!featureItemsBox;
+      if (featureItemsBox) {
+        featureItemsBox.hidden = !showFeature;
+        if (!showFeature) featureOpen = false;
+        applyFeatureOpen();
+      }
       refreshOrderBox();
     }
 
@@ -1303,10 +1354,11 @@
       return out;
     }
 
+    /* 일반 물품(#orderOptions)과 기능 품목(#featureOptions) 모두 폼 안에서 같은 수량 조절을 쓴다 */
     if (orderOptionsEl) {
-      orderOptionsEl.addEventListener("click", function (e) {
+      orderForm.addEventListener("click", function (e) {
         var btn = e.target.closest ? e.target.closest(".qty-btn") : null;
-        if (!btn || !orderOptionsEl.contains(btn)) return;
+        if (!btn || !orderForm.contains(btn)) return;
         var row = btn.closest(".order-item");
         if (!row) return;
         var idx = parseInt(row.getAttribute("data-index"), 10);
@@ -1321,7 +1373,7 @@
         updateOrderTotal();
         if (orderError && !orderError.hidden) orderError.hidden = true;
       });
-      orderOptionsEl.addEventListener("input", function (e) {
+      orderForm.addEventListener("input", function (e) {
         var el = e.target;
         if (!el || el.getAttribute("data-qty") !== "input") return;
         var row = el.closest(".order-item");
@@ -1338,7 +1390,7 @@
         updateOrderTotal();
         if (orderError && !orderError.hidden) orderError.hidden = true;
       });
-      orderOptionsEl.addEventListener("focusout", function (e) {
+      orderForm.addEventListener("focusout", function (e) {
         var el = e.target;
         if (!el || el.getAttribute("data-qty") !== "input") return;
         var row = el.closest(".order-item");
@@ -1348,7 +1400,7 @@
         updateOrderRow(idx);
         updateOrderTotal();
       });
-      orderOptionsEl.addEventListener("keydown", function (e) {
+      orderForm.addEventListener("keydown", function (e) {
         var el = e.target;
         if (el && el.getAttribute("data-qty") === "input" && (e.key === "ArrowUp" || e.key === "ArrowDown")) e.preventDefault();
       });
@@ -1419,17 +1471,35 @@
       openModal("modalOrder");
     });
 
-    /* 어드민 site_settings.order_items_json 반영 */
+    /* 어드민 site_settings 반영: order_items_json · feature_enabled · feature_items_json */
     applyOrderItems = function (map) {
-      if (!map || map.order_items_json == null) return;
-      var parsed;
-      try { parsed = JSON.parse(String(map.order_items_json)); } catch (err) { return; }
-      if (!Array.isArray(parsed)) return;
-      var list = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
-      if (!list.length) return;
-      orderItems = list;
-      orderCart = [];
-      renderOrderOptions();
+      if (!map) return;
+      var changed = false;
+      if (map.order_items_json != null) {
+        var parsed;
+        try { parsed = JSON.parse(String(map.order_items_json)); } catch (err) { parsed = null; }
+        if (Array.isArray(parsed)) {
+          var list = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+          if (list.length) {
+            orderItems = list;
+            orderCart = [];
+            changed = true;
+          }
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(map, "feature_enabled")) {
+        featureEnabled = String(map.feature_enabled == null ? "" : map.feature_enabled).trim().toLowerCase() === "true";
+        changed = true;
+      }
+      if (map.feature_items_json != null && String(map.feature_items_json).trim() !== "") {
+        var fParsed;
+        try { fParsed = JSON.parse(String(map.feature_items_json)); } catch (err2) { fParsed = null; }
+        if (Array.isArray(fParsed)) {
+          featureItems = fParsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+          changed = true;
+        }
+      }
+      if (changed) renderOrderOptions();
     };
 
     renderOrderOptions();
