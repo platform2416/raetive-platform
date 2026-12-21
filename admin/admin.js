@@ -54,6 +54,25 @@
   var footerSaveBtn = $("#footerSaveBtn");
   var footerMsg = $("#footerMsg");
 
+  var noticeForm = $("#noticeForm");
+  var nEnabled = $("#nEnabled");
+  var nTitle = $("#nTitle");
+  var nBody = $("#nBody");
+  var noticeSaveBtn = $("#noticeSaveBtn");
+  var noticeFixBtn = $("#noticeFixBtn");
+  var noticeMsg = $("#noticeMsg");
+
+  var SETTING_DEFAULTS = {
+    hero_badge: "전국 배달대행 플랫폼",
+    solution_badge: "핵심 기능",
+    news_badge: "플랫폼 기준",
+    download_badge: "다운로드",
+    contact_badge: "문의",
+    hero_pos: "left-center",
+    news_align: "center",
+    cards_align: "left"
+  };
+
   var FOOTER_FIELDS = [
     { sel: "#fCompany", key: "footer_company", def: "래티브플랫폼" },
     { sel: "#fBizNo", key: "footer_biz_no", def: "등록 예정" },
@@ -205,8 +224,17 @@
     setMsg(loginMsg, "로그인 모듈을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.", "error");
     return;
   }
+  var sbFetch = function (input, init) {
+    var opts = {};
+    if (init) {
+      for (var k in init) { if (Object.prototype.hasOwnProperty.call(init, k)) opts[k] = init[k]; }
+    }
+    opts.cache = "no-store";
+    return window.fetch(input, opts);
+  };
   var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    global: { fetch: sbFetch }
   });
 
   /* ---------- 로그인 ---------- */
@@ -248,6 +276,7 @@
     setMsg(pwChangeMsg, "", "");
     setMsg(settingsMsg, "", "");
     setMsg(footerMsg, "", "");
+    setMsg(noticeMsg, "", "");
     setMsg(loginMsg, "", "");
   }
 
@@ -339,12 +368,70 @@
       (res.data || []).forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
       $all("[data-setting]").forEach(function (input) {
         var k = input.getAttribute("data-setting");
-        if (Object.prototype.hasOwnProperty.call(map, k) && map[k] != null) input.value = map[k];
+        var has = Object.prototype.hasOwnProperty.call(map, k) && map[k] != null;
+        var val = has ? String(map[k]) : (Object.prototype.hasOwnProperty.call(SETTING_DEFAULTS, k) ? SETTING_DEFAULTS[k] : null);
+        if (val == null) return;
+        if (input.tagName === "SELECT") {
+          var ok = $all("option", input).some(function (o) { return o.value === val; });
+          if (!ok && Object.prototype.hasOwnProperty.call(SETTING_DEFAULTS, k)) val = SETTING_DEFAULTS[k];
+        }
+        input.value = val;
       });
+      fillNotice(map);
       fillFooter(map);
     }, function (err) {
       setMsg(settingsMsg, "설정을 불러오지 못했습니다. " + translateAuthError(err), "error");
     });
+  }
+
+  /* ---------- 메인 공지 팝업(site_settings) ---------- */
+  function fillNotice(map) {
+    if (!noticeForm) return;
+    nEnabled.checked = String((map && map.notice_enabled) || "").toLowerCase() === "true";
+    nTitle.value = map && map.notice_title != null ? String(map.notice_title) : "";
+    nBody.value = map && map.notice_body != null ? String(map.notice_body) : "";
+  }
+
+  if (noticeForm) {
+    noticeForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentSession) { setMsg(noticeMsg, "로그인이 필요합니다.", "error"); return; }
+      var enabled = !!nEnabled.checked;
+      var title = nTitle.value.trim();
+      var body = nBody.value.trim();
+      if (enabled && !title && !body) {
+        setMsg(noticeMsg, "공지 제목 또는 내용을 입력해 주세요.", "error");
+        nTitle.focus();
+        return;
+      }
+      var now = new Date().toISOString();
+      var rows = [
+        { key: "notice_enabled", value: enabled ? "true" : "false", updated_at: now },
+        { key: "notice_title", value: title, updated_at: now },
+        { key: "notice_body", value: body, updated_at: now }
+      ];
+      setBusy(noticeSaveBtn, true);
+      setMsg(noticeMsg, "저장 중…", "");
+      sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
+        setBusy(noticeSaveBtn, false);
+        if (res.error) {
+          setMsg(noticeMsg, "저장 실패: " + translateAuthError(res.error), "error");
+          toast("공지 저장에 실패했습니다.", true);
+          return;
+        }
+        setMsg(noticeMsg, "저장했습니다.", "ok");
+        toast(enabled && (title || body) ? "공지 팝업이 홈페이지에 표시됩니다." : "공지 저장을 완료했습니다. (팝업 꺼짐)");
+      }, function (err) {
+        setBusy(noticeSaveBtn, false);
+        setMsg(noticeMsg, "저장 실패: " + translateAuthError(err), "error");
+        toast("공지 저장에 실패했습니다.", true);
+      });
+    });
+    if (noticeFixBtn) {
+      noticeFixBtn.addEventListener("click", function () {
+        fixSpellingIn(noticeForm, noticeForm);
+      });
+    }
   }
 
   /* ---------- 홈페이지 하단 정보(site_settings) ---------- */
@@ -449,15 +536,15 @@
   function renderCards() {
     while (cardsList.firstChild) cardsList.removeChild(cardsList.firstChild);
     if (cardsEmpty) cardsEmpty.hidden = cards.length > 0;
-    cards.forEach(function (c) { cardsList.appendChild(buildCard(c)); });
+    cards.forEach(function (c, idx) { cardsList.appendChild(buildCard(c, idx)); });
   }
 
-  function buildCard(c) {
+  function buildCard(c, idx) {
     var item = el("article", "card-item");
     item.setAttribute("data-id", String(c.id));
 
     var head = el("div", "card-item-head");
-    head.appendChild(el("span", "card-id", "카드 #" + c.id));
+    head.appendChild(el("span", "card-id", "카드 " + (idx + 1)));
 
     var sw = el("label", "switch");
     var cb = document.createElement("input");
@@ -558,7 +645,7 @@
       }
       Object.keys(payload).forEach(function (k) { c[k] = payload[k]; });
       setMsg(msg, "저장했습니다.", "ok");
-      toast("카드 #" + c.id + "을(를) 저장했습니다.");
+      toast("카드 " + (cards.indexOf(c) + 1) + "을(를) 저장했습니다.");
       var hint = item.querySelector(".field-hint");
       if (hint) hint.textContent = "최근 수정: " + formatDate(c.updated_at);
     }, function () {
@@ -569,7 +656,8 @@
   }
 
   function deleteCard(item, c, btn) {
-    if (!window.confirm("카드 #" + c.id + "을(를) 삭제할까요?\n삭제하면 홈페이지에서도 사라집니다.")) return;
+    var label = "카드 " + (cards.indexOf(c) + 1);
+    if (!window.confirm(label + "을(를) 삭제할까요?\n삭제하면 홈페이지에서도 사라집니다.")) return;
     setBusy(btn, true);
     sb.from("trust_cards").delete().eq("id", c.id).select().then(function (res) {
       if (res.error) {
@@ -579,7 +667,7 @@
       }
       cards = cards.filter(function (x) { return x.id !== c.id; });
       renderCards();
-      toast("카드 #" + c.id + "을(를) 삭제했습니다.");
+      toast(label + "을(를) 삭제했습니다.");
     }, function () {
       setBusy(btn, false);
       toast("카드 삭제에 실패했습니다.", true);
@@ -588,17 +676,12 @@
 
   addCardBtn.addEventListener("click", function () {
     if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
-    var maxSort = 0;
-    cards.forEach(function (c) {
-      var n = parseInt(c.sort_order, 10);
-      if (!isNaN(n) && n > maxSort) maxSort = n;
-    });
     var payload = {
       badge: "새 배지",
       title: "새 카드 제목",
       description: "설명을 입력해 주세요.",
       cta_label: "도입 상담하기",
-      sort_order: maxSort + 1,
+      sort_order: cards.length + 1,
       is_visible: false,
       updated_at: new Date().toISOString()
     };

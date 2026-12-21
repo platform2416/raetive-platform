@@ -14,7 +14,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=12">
+  <link rel="stylesheet" href="assets/css/style.css?v=13">
 </head>
 <body id="top">
 
@@ -37,7 +37,7 @@
   <main>
 
     <!-- ===== 히어로 ===== -->
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" id="hero" data-hero-pos="left-center" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame" id="heroFrame">
           <img class="hero-img" src="assets/img/hero-visual.png" alt="" width="1344" height="756" fetchpriority="high">
@@ -48,10 +48,49 @@
 
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="badge hero-anim" style="--i:0"><span class="badge-dot" aria-hidden="true"></span>전국 배달대행 플랫폼</p>
+          <p class="badge hero-anim" id="heroBadge" style="--i:0"><span class="badge-dot" aria-hidden="true"></span><span id="heroBadgeText">전국 배달대행 플랫폼</span></p>
           <h1 id="hero-title" class="hero-anim" style="--i:1">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
           <p class="hero-lead hero-anim" id="hero-sub" style="--i:2">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
         </div>
+
+        <aside class="hero-order" aria-labelledby="order-title">
+          <form class="order-card" id="orderForm" novalidate>
+            <h2 class="order-title" id="order-title">프로그램 도입 · 결제 신청</h2>
+            <div class="order-options" role="radiogroup" aria-label="상품 선택">
+              <button type="button" class="order-opt is-active" role="radio" aria-checked="true" data-name="지사 운영 프로그램" data-note="도입비 상담 후 월 구독으로 진행됩니다.">
+                <span class="order-opt-name">지사 운영 프로그램</span>
+                <span class="order-opt-sub">도입비 상담 / 월 구독</span>
+              </button>
+              <button type="button" class="order-opt" role="radio" aria-checked="false" data-name="가맹점 POS 연동" data-note="매장 세팅 범위와 POS 연동 방식은 상담 후 안내드립니다.">
+                <span class="order-opt-name">가맹점 POS 연동</span>
+                <span class="order-opt-sub">매장 세팅</span>
+              </button>
+              <button type="button" class="order-opt" role="radio" aria-checked="false" data-name="맞춤형 구축·PG 신청" data-note="요청 범위에 따라 별도 협의로 진행합니다.">
+                <span class="order-opt-name">맞춤형 구축·PG 신청</span>
+                <span class="order-opt-sub">별도 협의</span>
+              </button>
+            </div>
+            <p class="order-note" id="orderNote" aria-live="polite">도입비 상담 후 월 구독으로 진행됩니다.</p>
+
+            <div class="order-field">
+              <label for="orderName">이름 / 상호</label>
+              <input id="orderName" name="orderName" type="text" autocomplete="name" placeholder="홍길동 / OO지사" required>
+            </div>
+            <div class="order-field">
+              <label for="orderPhone">연락처</label>
+              <input id="orderPhone" name="orderPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required>
+            </div>
+
+            <label class="consent order-consent">
+              <input type="checkbox" id="orderConsent" name="orderConsent">
+              <span class="consent-box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l3.8 3.8L16 6.6"/></svg></span>
+              <span class="consent-text"><strong>[필수]</strong> 이용약관 및 환불규정 동의 <button type="button" class="link-btn js-modal" data-modal="modalTerms">이용약관</button> · <button type="button" class="link-btn js-modal" data-modal="modalRefund">환불규정</button></span>
+            </label>
+
+            <p class="form-error order-error" id="orderError" role="alert" hidden></p>
+            <button class="btn btn-gold btn-block order-submit" type="submit">결제 · 도입 신청하기</button>
+          </form>
+        </aside>
       </div>
     </section>
 
@@ -59,7 +98,7 @@
     <section class="section section-solution" id="solution" aria-labelledby="solution-title">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">핵심 기능</span>
+          <span class="eyebrow" id="solutionBadge">핵심 기능</span>
           <h2 id="solution-title">현장에 꼭 필요한 기능만<br class="pc-br"> 담았습니다</h2>
         </div>
 
@@ -139,10 +178,10 @@
     </section>
 
     <!-- ===== 신뢰할 수 있는 플랫폼 기준 ===== -->
-    <section class="section section-news" id="news" aria-labelledby="news-title">
+    <section class="section section-news" id="news" data-news-align="center" data-cards-align="left" aria-labelledby="news-title">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">플랫폼 기준</span>
+          <span class="eyebrow" id="newsBadge">플랫폼 기준</span>
           <h2 id="news-title">신뢰할 수 있는 플랫폼 기준</h2>
           <p class="section-sub" id="news-sub">실제 제도와 정책 흐름을 기반으로, 지사 운영에 필요한 기준을 갖췄습니다.</p>
         </div>
@@ -190,7 +229,7 @@
     <section class="section section-download" id="download" aria-labelledby="download-title">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">다운로드</span>
+          <span class="eyebrow" id="downloadBadge">다운로드</span>
           <h2 id="download-title">프로그램 다운로드</h2>
         </div>
 
@@ -229,7 +268,7 @@
     <section class="section section-contact" id="contact" aria-labelledby="contact-title">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">문의</span>
+          <span class="eyebrow" id="contactBadge">문의</span>
           <h2 id="contact-title">문의·상담 접수</h2>
           <p class="section-sub">남겨 주시면 평일 09:00~18:00 사이에 연락드립니다.</p>
         </div>
@@ -427,7 +466,40 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=12" defer></script>
-  <script src="assets/js/app.js?v=12" defer></script>
+  <!-- ===== 모달: 결제 · 도입 신청 확인 ===== -->
+  <div class="modal" id="modalOrder" role="dialog" aria-modal="true" aria-labelledby="modalOrderTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card order-modal-card">
+      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span class="modal-eyebrow">결제 준비 · 신청 확인</span>
+      <h3 class="modal-title" id="modalOrderTitle">신청 내용을 확인해 주세요</h3>
+      <dl class="order-summary">
+        <div class="order-summary-row"><dt>상품</dt><dd id="orderSummaryProduct">-</dd></div>
+        <div class="order-summary-row"><dt>이름 / 상호</dt><dd id="orderSummaryName">-</dd></div>
+        <div class="order-summary-row"><dt>연락처</dt><dd id="orderSummaryPhone">-</dd></div>
+      </dl>
+      <p class="order-modal-note">실제 카드 결제는 도메인·PG 심사 완료 후 바로 활성화됩니다. 지금 접수된 내용으로 담당자(1688-1825)가 안내드립니다.</p>
+      <div class="order-modal-actions">
+        <a class="btn btn-gold" id="orderSms" href="sms:16881825">문자로 신청하기</a>
+        <a class="btn btn-glass" href="tel:16881825" data-tel-link>전화로 연결</a>
+      </div>
+      <button type="button" class="btn btn-ghost btn-block order-modal-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <!-- ===== 모달: 메인 공지 팝업 ===== -->
+  <div class="modal" id="modalNotice" role="dialog" aria-modal="true" aria-labelledby="modalNoticeTitle" aria-describedby="modalNoticeBody" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card notice-card">
+      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span class="modal-eyebrow">공지사항</span>
+      <h3 class="modal-title" id="modalNoticeTitle"></h3>
+      <p class="notice-body" id="modalNoticeBody"></p>
+      <button type="button" class="btn btn-gold btn-block notice-close" data-close>닫기</button>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js?v=13" defer></script>
+  <script src="assets/js/app.js?v=13" defer></script>
 </body>
 </html>

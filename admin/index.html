@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=12">
+  <link rel="stylesheet" href="admin.css?v=13">
 </head>
 <body>
 
@@ -99,6 +99,32 @@
         </div>
         <form id="settingsForm" class="form-grid" novalidate>
           <div class="form-group">
+            <p class="form-group-title">섹션 배지 (각 섹션 제목 위 작은 문구)</p>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sHeroBadge">메인 상단 배지 문구 <small>(첫 화면 맨 위 노란 배지)</small></label>
+                <input spellcheck="false" id="sHeroBadge" data-setting="hero_badge" type="text" placeholder="전국 배달대행 플랫폼">
+                <p class="field-hint">비워 두면 배지가 숨겨집니다.</p>
+              </div>
+              <div class="field">
+                <label for="sSolutionBadge">핵심 기능 배지 <small>(핵심 기능 섹션 제목 위)</small></label>
+                <input spellcheck="false" id="sSolutionBadge" data-setting="solution_badge" type="text" placeholder="핵심 기능">
+              </div>
+              <div class="field">
+                <label for="sNewsBadge">기준 섹션 배지 <small>(신뢰할 수 있는 플랫폼 기준 위)</small></label>
+                <input spellcheck="false" id="sNewsBadge" data-setting="news_badge" type="text" placeholder="플랫폼 기준">
+              </div>
+              <div class="field">
+                <label for="sDownloadBadge">다운로드 배지 <small>(프로그램 다운로드 위)</small></label>
+                <input spellcheck="false" id="sDownloadBadge" data-setting="download_badge" type="text" placeholder="다운로드">
+              </div>
+              <div class="field">
+                <label for="sContactBadge">문의 배지 <small>(문의·상담 섹션 제목 위)</small></label>
+                <input spellcheck="false" id="sContactBadge" data-setting="contact_badge" type="text" placeholder="문의">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
             <p class="form-group-title">첫 화면 (홈페이지 맨 위)</p>
             <div class="field">
               <label for="set-hero_title">메인 제목 <small>(첫 화면 맨 위 큰 제목)</small></label>
@@ -108,6 +134,15 @@
             <div class="field">
               <label for="set-hero_sub">메인 소개 문구 <small>(첫 화면 큰 제목 바로 아래)</small></label>
               <textarea spellcheck="false" id="set-hero_sub" data-setting="hero_sub" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="sHeroPos">메인 문구 위치 <small>(PC 첫 화면에서 문구가 놓이는 위치)</small></label>
+              <select id="sHeroPos" data-setting="hero_pos">
+                <option value="left-top">왼쪽 위</option>
+                <option value="left-center" selected>왼쪽 가운데 (기본)</option>
+                <option value="left-bottom">왼쪽 아래</option>
+                <option value="center-bottom">가운데 아래</option>
+              </select>
             </div>
           </div>
           <div class="form-group">
@@ -119,6 +154,23 @@
             <div class="field">
               <label for="set-news_sub">기준 섹션 소개 문구 <small>(기준 섹션 제목 바로 아래)</small></label>
               <textarea spellcheck="false" id="set-news_sub" data-setting="news_sub" rows="2"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="sNewsAlign">기준 섹션 문구 정렬 <small>(제목·소개 문구)</small></label>
+                <select id="sNewsAlign" data-setting="news_align">
+                  <option value="center" selected>가운데 (기본)</option>
+                  <option value="left">왼쪽</option>
+                  <option value="right">오른쪽</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sCardsAlign">기준 카드 글자 정렬 <small>(카드 안 배지·제목·설명)</small></label>
+                <select id="sCardsAlign" data-setting="cards_align">
+                  <option value="left" selected>왼쪽 (기본)</option>
+                  <option value="center">가운데</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="form-group">
@@ -132,6 +184,36 @@
             <button type="submit" class="abtn abtn-gold" id="settingsSaveBtn">저장</button>
             <button type="button" class="abtn abtn-outline" id="settingsFixBtn">맞춤법 교정</button>
             <span class="inline-msg" id="settingsMsg" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- 메인 공지 팝업 -->
+      <section class="panel" aria-labelledby="notice-title">
+        <div class="panel-head">
+          <span class="panel-eyebrow">메인 화면 · 공지</span>
+          <h2 id="notice-title">메인 공지 팝업</h2>
+          <p class="panel-desc">켜 두면 홈페이지 첫 화면 가운데에 공지 팝업이 뜹니다. 제목과 내용을 모두 비우거나 스위치를 끄면 팝업이 나오지 않습니다.</p>
+        </div>
+        <form id="noticeForm" class="form-grid" novalidate>
+          <div class="field">
+            <label class="switch notice-switch" for="nEnabled">
+              <input type="checkbox" id="nEnabled">
+              <span>메인 화면에 공지 팝업 띄우기</span>
+            </label>
+          </div>
+          <div class="field">
+            <label for="nTitle">공지 제목</label>
+            <input spellcheck="false" id="nTitle" type="text" placeholder="예: 연휴 기간 상담 안내">
+          </div>
+          <div class="field">
+            <label for="nBody">공지 내용</label>
+            <textarea spellcheck="false" id="nBody" rows="4" placeholder="공지 내용을 입력해 주세요."></textarea>
+          </div>
+          <div class="panel-actions">
+            <button type="button" class="abtn abtn-outline" id="noticeFixBtn">맞춤법 교정</button>
+            <button type="submit" class="abtn abtn-gold" id="noticeSaveBtn">공지 저장</button>
+            <span class="inline-msg" id="noticeMsg" role="status"></span>
           </div>
         </form>
       </section>
@@ -199,8 +281,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=12"></script>
+  <script src="../assets/js/config.js?v=13"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=12"></script>
+  <script src="admin.js?v=13"></script>
 </body>
 </html>

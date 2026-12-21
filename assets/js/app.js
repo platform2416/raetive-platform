@@ -152,6 +152,51 @@
     if (copy) copy.textContent = pick("footer_copyright");
   }
 
+  /* ---------- 어드민 설정 반영: 배지·메인 문구 위치·섹션 정렬·공지 팝업 ---------- */
+  function setBadgeText(id, value, hideTarget) {
+    if (value == null) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var text = String(value).trim();
+    var target = hideTarget || el;
+    if (!text) { target.hidden = true; return; }
+    target.hidden = false;
+    el.textContent = text;
+  }
+
+  function applyHeroPos(value) {
+    var allowed = ["left-top", "left-center", "left-bottom", "center-bottom"];
+    var v = String(value == null ? "" : value).trim();
+    if (allowed.indexOf(v) === -1) v = "left-center";
+    var hero = document.getElementById("hero");
+    if (hero) hero.setAttribute("data-hero-pos", v);
+  }
+
+  function applyAlignments(newsAlign, cardsAlign) {
+    var news = document.getElementById("news");
+    if (!news) return;
+    var na = String(newsAlign == null ? "" : newsAlign).trim();
+    if (["center", "left", "right"].indexOf(na) === -1) na = "center";
+    var ca = String(cardsAlign == null ? "" : cardsAlign).trim();
+    if (["left", "center"].indexOf(ca) === -1) ca = "left";
+    news.setAttribute("data-news-align", na);
+    news.setAttribute("data-cards-align", ca);
+  }
+
+  function applyNotice(map) {
+    var enabled = String((map && map.notice_enabled) || "").trim().toLowerCase() === "true";
+    var title = String((map && map.notice_title) || "").trim();
+    var body = String((map && map.notice_body) || "").trim();
+    if (!enabled || (!title && !body)) return;
+    var modal = document.getElementById("modalNotice");
+    if (!modal) return;
+    var titleEl = document.getElementById("modalNoticeTitle");
+    var bodyEl = document.getElementById("modalNoticeBody");
+    if (titleEl) { titleEl.textContent = title || "공지사항"; titleEl.hidden = false; }
+    if (bodyEl) { bodyEl.textContent = body; bodyEl.hidden = !body; }
+    if (modal.hidden) openModal("modalNotice");
+  }
+
   function loadContent() {
     if (!CFG.supabaseUrl || !CFG.supabaseKey || typeof fetch !== "function") return;
     var base = String(CFG.supabaseUrl).replace(/\/$/, "") + "/rest/v1/";
@@ -165,12 +210,21 @@
         if (!Array.isArray(rows)) return;
         var map = {};
         rows.forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
+        var has = function (k) { return Object.prototype.hasOwnProperty.call(map, k); };
         if (map.hero_title) setHeroTitle(map.hero_title);
         if (map.hero_sub) { var heroSub = $("#hero-sub"); if (heroSub) heroSub.textContent = map.hero_sub; }
+        if (has("hero_badge")) setBadgeText("heroBadgeText", map.hero_badge, document.getElementById("heroBadge"));
+        if (has("solution_badge")) setBadgeText("solutionBadge", map.solution_badge);
+        if (has("news_badge")) setBadgeText("newsBadge", map.news_badge);
+        if (has("download_badge")) setBadgeText("downloadBadge", map.download_badge);
+        if (has("contact_badge")) setBadgeText("contactBadge", map.contact_badge);
         if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
         if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
         if (map.contact_tel) applyTel(map.contact_tel);
+        applyHeroPos(map.hero_pos);
+        applyAlignments(map.news_align, map.cards_align);
         renderFooterBiz(map);
+        applyNotice(map);
       })
       .catch(function () { /* 실패 시 HTML 기본값 유지 */ });
   }
@@ -788,6 +842,71 @@
       } else {
         fallbackCopy(text, done);
       }
+    });
+  }
+
+  /* ---------- 히어로 주문 박스 (프로그램 도입 · 결제 신청) ---------- */
+  var orderForm = $("#orderForm");
+  if (orderForm) {
+    var orderOpts = $all(".order-opt", orderForm);
+    var orderNote = $("#orderNote");
+    var orderName = $("#orderName");
+    var orderPhone = $("#orderPhone");
+    var orderConsent = $("#orderConsent");
+    var orderError = $("#orderError");
+    var orderSms = $("#orderSms");
+    var selectedProduct = orderOpts.filter(function (b) { return b.classList.contains("is-active"); })[0] || orderOpts[0];
+
+    function selectOrderProduct(btn) {
+      if (!btn) return;
+      selectedProduct = btn;
+      orderOpts.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-checked", on ? "true" : "false");
+      });
+      if (orderNote) orderNote.textContent = btn.getAttribute("data-note") || "";
+    }
+    orderOpts.forEach(function (btn) {
+      btn.addEventListener("click", function () { selectOrderProduct(btn); });
+    });
+    selectOrderProduct(selectedProduct);
+
+    function orderShowError(msg, field) {
+      orderError.textContent = msg;
+      orderError.hidden = false;
+      if (field && typeof field.focus === "function") field.focus();
+    }
+    [orderName, orderPhone].forEach(function (el) {
+      el.addEventListener("input", function () {
+        el.classList.remove("invalid");
+        orderError.hidden = true;
+      });
+    });
+    orderConsent.addEventListener("change", function () { orderError.hidden = true; });
+
+    orderForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      orderError.hidden = true;
+      orderName.classList.remove("invalid");
+      orderPhone.classList.remove("invalid");
+      if (!orderName.value.trim()) { orderName.classList.add("invalid"); orderShowError("이름 또는 상호를 입력해 주세요.", orderName); return; }
+      if (!orderPhone.value.trim()) { orderPhone.classList.add("invalid"); orderShowError("연락처를 입력해 주세요.", orderPhone); return; }
+      if (!/^[0-9+\-\s()]{8,20}$/.test(orderPhone.value.trim())) { orderPhone.classList.add("invalid"); orderShowError("연락처를 숫자로 정확히 입력해 주세요.", orderPhone); return; }
+      if (!orderConsent.checked) { orderShowError("이용약관 및 환불규정에 동의해 주세요.", orderConsent); return; }
+
+      var product = selectedProduct ? selectedProduct.getAttribute("data-name") : "";
+      var nm = orderName.value.trim();
+      var ph = orderPhone.value.trim();
+      var sumProduct = $("#orderSummaryProduct");
+      var sumName = $("#orderSummaryName");
+      var sumPhone = $("#orderSummaryPhone");
+      if (sumProduct) sumProduct.textContent = product;
+      if (sumName) sumName.textContent = nm;
+      if (sumPhone) sumPhone.textContent = ph;
+      var orderText = "[래티브플랫폼 도입·결제 신청]\n· 상품: " + product + "\n· 이름/상호: " + nm + "\n· 연락처: " + ph;
+      if (orderSms) orderSms.href = SMS_LINK + "?body=" + encodeURIComponent(orderText);
+      openModal("modalOrder");
     });
   }
 
