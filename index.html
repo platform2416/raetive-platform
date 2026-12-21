@@ -363,35 +363,43 @@
       <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h2 class="modal-title" id="order-title">프로그램 · 물품 구매</h2>
       <form class="purchase-form" id="orderForm" novalidate>
-        <div class="order-options" id="orderOptions" role="radiogroup" aria-label="물품 선택">
-          <button type="button" class="order-opt is-active" role="radio" aria-checked="true" data-index="0" data-name="카드단말기" data-price="37600" data-unit="1대" data-max-qty="99">
-            <span class="order-opt-top">
+        <div class="order-options" id="orderOptions" aria-label="주문 물품">
+          <div class="order-item" data-index="0" data-name="카드단말기" data-price="37600" data-unit="1대" data-max-qty="99">
+            <div class="order-item-info">
               <span class="order-opt-name">카드단말기</span>
               <span class="order-opt-price">37,600원</span>
-            </span>
-            <span class="order-opt-sub">1대 · 최대 99개</span>
-          </button>
-          <button type="button" class="order-opt" role="radio" aria-checked="false" data-index="1" data-name="조끼 유니폼" data-price="35700" data-unit="1벌" data-max-qty="99">
-            <span class="order-opt-top">
+              <span class="order-opt-sub">1대 · 최대 99개</span>
+            </div>
+            <div class="order-item-ctrl">
+              <div class="qty-control" role="group" aria-label="카드단말기 수량">
+                <button type="button" class="qty-btn" data-qty="minus" aria-label="카드단말기 수량 줄이기" disabled>−</button>
+                <input class="qty-input" data-qty="input" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" aria-label="카드단말기 수량">
+                <button type="button" class="qty-btn" data-qty="plus" aria-label="카드단말기 수량 늘리기">+</button>
+              </div>
+            </div>
+            <span class="order-item-subtotal" data-subtotal>0원</span>
+          </div>
+          <div class="order-item" data-index="1" data-name="조끼 유니폼" data-price="35700" data-unit="1벌" data-max-qty="99">
+            <div class="order-item-info">
               <span class="order-opt-name">조끼 유니폼</span>
               <span class="order-opt-price">35,700원</span>
-            </span>
-            <span class="order-opt-sub">1벌 · 최대 99개</span>
-          </button>
-        </div>
-        <p class="order-note" id="orderNote" aria-live="polite">1대 · 수량 1~99개까지 선택할 수 있습니다.</p>
-
-        <div class="order-qty-row">
-          <span class="order-qty-label" id="orderQtyLabel">수량</span>
-          <div class="qty-control" role="group" aria-labelledby="orderQtyLabel">
-            <button type="button" class="qty-btn" id="orderQtyMinus" aria-label="수량 줄이기">−</button>
-            <input class="qty-input" id="orderQty" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="수량">
-            <button type="button" class="qty-btn" id="orderQtyPlus" aria-label="수량 늘리기">+</button>
+              <span class="order-opt-sub">1벌 · 최대 99개</span>
+            </div>
+            <div class="order-item-ctrl">
+              <div class="qty-control" role="group" aria-label="조끼 유니폼 수량">
+                <button type="button" class="qty-btn" data-qty="minus" aria-label="조끼 유니폼 수량 줄이기" disabled>−</button>
+                <input class="qty-input" data-qty="input" type="number" inputmode="numeric" min="0" max="99" step="1" value="0" aria-label="조끼 유니폼 수량">
+                <button type="button" class="qty-btn" data-qty="plus" aria-label="조끼 유니폼 수량 늘리기">+</button>
+              </div>
+            </div>
+            <span class="order-item-subtotal" data-subtotal>0원</span>
           </div>
         </div>
+        <p class="order-note" id="orderNote" aria-live="polite">원하는 물품만 수량을 선택해 주세요.</p>
+
         <div class="order-total" id="orderTotal" aria-live="polite">
-          <span class="order-total-formula" id="orderTotalFormula">37,600원 × 1개</span>
-          <strong class="order-total-amount" id="orderTotalAmount">= 37,600원</strong>
+          <div class="order-total-lines" id="orderTotalLines">선택한 물품이 없습니다.</div>
+          <strong class="order-total-amount" id="orderTotalAmount">= 총 0원</strong>
         </div>
 
         <div class="order-field">
@@ -505,7 +513,7 @@
       <h3 class="modal-title" id="modalOrderTitle">주문 내용을 확인해 주세요</h3>
       <dl class="order-summary">
         <div class="order-summary-row"><dt>선택 물품</dt><dd id="orderSummaryProduct">-</dd></div>
-        <div class="order-summary-row"><dt>수량</dt><dd id="orderSummaryQty">-</dd></div>
+        <div class="order-summary-row"><dt>총 수량</dt><dd id="orderSummaryQty">-</dd></div>
         <div class="order-summary-row"><dt>총 금액</dt><dd id="orderSummaryTotal">-</dd></div>
         <div class="order-summary-row"><dt>이름 / 상호</dt><dd id="orderSummaryName">-</dd></div>
         <div class="order-summary-row"><dt>연락처</dt><dd id="orderSummaryPhone">-</dd></div>
