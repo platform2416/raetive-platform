@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=22">
+  <link rel="stylesheet" href="admin.css?v=23">
 </head>
 <body>
 
@@ -472,6 +472,19 @@
                 <label for="fCopyright">하단 카피라이트 문구</label>
                 <input spellcheck="false" id="fCopyright" type="text" placeholder="© 2026 래티브플랫폼.">
               </div>
+              <div class="footer-depts-wrap" aria-labelledby="footerDeptsTitle">
+                <div class="panel-head panel-head-row sub-block-head">
+                  <div>
+                    <p class="form-group-title" id="footerDeptsTitle">부서·담당자 연락처 (본사·개발실·CS부서 등)</p>
+                    <p class="panel-desc">등록한 부서만 홈페이지 사업자 정보 아래에 표시됩니다. 비어 있는 항목은 표시하지 않습니다.</p>
+                  </div>
+                  <div class="panel-head-actions">
+                    <button type="button" class="abtn abtn-outline" id="addFooterDeptBtn">+ 부서 추가</button>
+                  </div>
+                </div>
+                <div class="cards-list footer-depts-list" id="footerDeptsList" aria-live="polite"></div>
+                <p class="empty-msg" id="footerDeptsEmpty" hidden>등록된 부서가 없습니다. [+ 부서 추가]로 만들어 보세요.</p>
+              </div>
               <div class="panel-actions">
                 <button type="submit" class="abtn abtn-gold" id="footerSaveBtn">하단 정보 저장</button>
                 <button type="button" class="abtn abtn-outline" id="footerFixBtn">맞춤법 교정</button>
@@ -515,8 +528,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=22"></script>
+  <script src="../assets/js/config.js?v=23"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=22"></script>
+  <script src="admin.js?v=23"></script>
 </body>
 </html>

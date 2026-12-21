@@ -80,6 +80,7 @@ html.is-hydrating .section-head,
 html.is-hydrating .sol-body,
 html.is-hydrating .aside-desc,
 html.is-hydrating #footerBizLine,
+html.is-hydrating #footerDeptsLine,
 html.is-hydrating #footerCopy {
   opacity: 0;
 }
@@ -1364,6 +1365,25 @@ section[id] { scroll-margin-top: 60px; }
   overflow-wrap: anywhere;
 }
 .footer-biz a { color: #a7b9cf; font-weight: 600; }
+.footer-biz #footerDeptsLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-top: 2px;
+  color: #7e91a9;
+}
+.footer-biz #footerDeptsLine[hidden] { display: none; }
+.footer-biz .footer-dept { display: inline-block; max-width: 100%; }
+.footer-biz .footer-dept:not(:last-child)::after {
+  content: "|";
+  margin: 0 8px;
+  color: #3d4e64;
+  font-weight: 400;
+}
+.footer-biz .footer-dept-role { color: #a7b9cf; font-weight: 650; }
+.footer-biz .footer-dept-name { color: #93a7bf; }
+.footer-biz #footerDeptsLine a { color: #c8d7ea; }
+.footer-biz #footerDeptsLine a:hover { color: var(--gold-300); text-decoration: underline; }
 .footer-copy { margin-top: 14px; font-size: 12px; color: #47566a; }
 
 /* ---------- 모달 ---------- */
@@ -1607,33 +1627,15 @@ section[id] { scroll-margin-top: 60px; }
       radial-gradient(ellipse 72% 42% at 50% 38%, rgba(245, 158, 11, 0.09), transparent 70%);
   }
 
-  /* 핵심 기능: 모바일은 카드 아래 [‹] • • • [›] 조작줄 (이미지와 겹치지 않음) */
-  .sol-arrow {
-    top: auto;
-    bottom: -44px;
-    width: 36px; height: 36px;
-    transform: none;
-  }
-  .sol-arrow:hover { transform: none; }
-  .sol-arrow svg { width: 16px; height: 16px; }
-  .sol-prev { left: calc(50% - 96px); }
-  .sol-next { right: calc(50% - 96px); }
-  .sol-dots { margin-top: 22px; }
+  /* 핵심 기능·소식: 모바일은 좌우 화살표를 숨기고 점 인디케이터 + 터치 스와이프만 남긴다 */
+  .sol-arrow,
+  .news-arrow { display: none; }
+  .sol-dots { margin-top: 14px; }
 
-  /* 소식: 전 구간 좌우 슬라이드 (모바일은 카드 아래 [<] • • • [>] 조작줄) */
+  /* 소식: 전 구간 좌우 슬라이드 */
   .news-slider { max-width: none; }
   .news-viewport { border-radius: 22px; }
   .news-card { min-height: 190px; }
-  .news-arrow {
-    top: auto;
-    bottom: 2px;
-    width: 36px; height: 36px;
-    transform: none;
-  }
-  .news-arrow:hover { transform: none; }
-  .news-arrow svg { width: 16px; height: 16px; }
-  .news-prev { left: calc(50% - 96px); }
-  .news-next { right: calc(50% - 96px); }
   .news-dots { margin-top: 14px; }
 }
 

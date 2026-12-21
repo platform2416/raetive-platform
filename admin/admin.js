@@ -52,6 +52,10 @@
   var footerSaveBtn = $("#footerSaveBtn");
   var footerMsg = $("#footerMsg");
   var footerFixBtn = $("#footerFixBtn");
+  var footerDeptsList = $("#footerDeptsList");
+  var footerDeptsEmpty = $("#footerDeptsEmpty");
+  var addFooterDeptBtn = $("#addFooterDeptBtn");
+  var footerDepts = [];
 
   var noticeForm = $("#noticeForm");
   var nEnabled = $("#nEnabled");
@@ -752,6 +756,109 @@
   }
 
   /* ---------- 홈페이지 하단 정보(site_settings) ---------- */
+  /* 부서·담당자 연락처 (footer_depts_json · 기본 [] · 등록된 항목만 홈페이지에 노출) */
+  function normalizeFooterDept(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var dept = String(raw.dept == null ? "" : raw.dept).trim();
+    var name = String(raw.name == null ? "" : raw.name).trim();
+    var tel = String(raw.tel == null ? "" : raw.tel).trim();
+    if (!dept && !name && !tel) return null;
+    return { dept: dept, name: name, tel: tel };
+  }
+
+  function parseFooterDepts(raw) {
+    if (raw == null) return [];
+    var parsed = raw;
+    if (typeof raw === "string") {
+      if (raw.trim() === "") return [];
+      try { parsed = JSON.parse(raw); } catch (err) { return []; }
+    }
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map(normalizeFooterDept).filter(function (x) { return !!x; });
+  }
+
+  function readFooterDepts() {
+    if (!footerDeptsList) return [];
+    return $all("[data-footer-dept]", footerDeptsList).map(function (itemEl) {
+      var deptEl = readField(itemEl, "dept");
+      var nameEl = readField(itemEl, "name");
+      var telEl = readField(itemEl, "tel");
+      return {
+        dept: deptEl ? deptEl.value.trim() : "",
+        name: nameEl ? nameEl.value.trim() : "",
+        tel: telEl ? telEl.value.trim() : ""
+      };
+    });
+  }
+
+  function renderFooterDepts() {
+    if (!footerDeptsList) return;
+    while (footerDeptsList.firstChild) footerDeptsList.removeChild(footerDeptsList.firstChild);
+    if (footerDeptsEmpty) footerDeptsEmpty.hidden = footerDepts.length > 0;
+    footerDepts.forEach(function (d, idx) {
+      footerDeptsList.appendChild(buildFooterDept(d, idx));
+    });
+  }
+
+  function buildFooterDept(dept, idx) {
+    var item = el("article", "card-item dept-item");
+    item.setAttribute("data-footer-dept", "1");
+    var row = el("div", "dept-item-row");
+
+    var deptInput = makeInput("input", "dept", dept.dept, "예: 본사 / 개발실 / CS부서");
+    row.appendChild(fieldWrap("부서명", deptInput));
+
+    var nameInput = makeInput("input", "name", dept.name, "예: 김OO");
+    row.appendChild(fieldWrap("이름", nameInput));
+
+    var telInput = makeInput("input", "tel", dept.tel, "예: 1688-1825 / 010-0000-0000");
+    telInput.type = "tel";
+    telInput.setAttribute("inputmode", "tel");
+    row.appendChild(fieldWrap("연락처", telInput));
+
+    var delWrap = el("div", "dept-del-wrap");
+    var delBtn = el("button", "abtn abtn-danger dept-del-btn", "삭제");
+    delBtn.type = "button";
+    delBtn.setAttribute("data-field", "delete");
+    delWrap.appendChild(delBtn);
+    row.appendChild(delWrap);
+
+    item.appendChild(row);
+
+    delBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var label = "부서 " + (idx + 1) + (dept.dept ? " (" + dept.dept + ")" : "");
+      if (!window.confirm(label + "를 삭제할까요?\n[하단 정보 저장]을 눌러야 홈페이지에 반영됩니다.")) return;
+      var cur = readFooterDepts();
+      cur.splice(idx, 1);
+      footerDepts = cur;
+      renderFooterDepts();
+      setMsg(footerMsg, "삭제했습니다. [하단 정보 저장]을 눌러 반영해 주세요.", "");
+    });
+
+    return item;
+  }
+
+  if (addFooterDeptBtn) {
+    addFooterDeptBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var cur = readFooterDepts();
+      cur.push({ dept: "", name: "", tel: "" });
+      footerDepts = cur;
+      renderFooterDepts();
+      var rows = $all("[data-footer-dept]", footerDeptsList);
+      var last = rows[rows.length - 1];
+      if (last) {
+        var deptEl = readField(last, "dept");
+        if (deptEl) {
+          deptEl.focus();
+          if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+      setMsg(footerMsg, "부서를 추가했습니다. 내용을 입력하고 [하단 정보 저장]을 눌러 주세요.", "");
+    });
+  }
+
   function fillFooter(map) {
     FOOTER_FIELDS.forEach(function (f) {
       var input = $(f.sel);
@@ -759,6 +866,8 @@
       var has = map && Object.prototype.hasOwnProperty.call(map, f.key) && map[f.key] != null && String(map[f.key]).trim() !== "";
       input.value = has ? String(map[f.key]) : f.def;
     });
+    footerDepts = parseFooterDepts(map && map.footer_depts_json);
+    renderFooterDepts();
   }
 
   footerForm.addEventListener("submit", function (e) {
@@ -769,6 +878,8 @@
       var input = $(f.sel);
       return { key: f.key, value: input ? input.value.trim() : "", updated_at: now };
     });
+    var depts = readFooterDepts().filter(function (d) { return d.dept || d.name || d.tel; });
+    rows.push({ key: "footer_depts_json", value: JSON.stringify(depts), updated_at: now });
     setBusy(footerSaveBtn, true);
     setMsg(footerMsg, "저장 중…", "");
     sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
@@ -778,6 +889,8 @@
         toast("저장에 실패했습니다.", true);
         return;
       }
+      footerDepts = depts;
+      renderFooterDepts();
       setMsg(footerMsg, "저장했습니다.", "ok");
       toast("저장했습니다.");
     }, function (err) {

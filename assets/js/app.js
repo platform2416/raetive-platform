@@ -211,8 +211,75 @@
     footer_ceo: "윤중현",
     footer_tel: "1688-1825",
     footer_address: "사업장 주소 입력",
-    footer_copyright: "© 2026 래티브플랫폼."
+    footer_copyright: "© 2026 래티브플랫폼.",
+    footer_depts_json: "[]"
   };
+
+  /* ---------- 부서별 담당자 연락처(footer_depts_json) ---------- */
+  function parseFooterDepts(raw) {
+    if (raw == null) return [];
+    var parsed = raw;
+    if (typeof raw === "string") {
+      if (raw.trim() === "") return [];
+      try { parsed = JSON.parse(raw); } catch (err) { return []; }
+    }
+    if (!Array.isArray(parsed)) return [];
+    var out = [];
+    parsed.forEach(function (d) {
+      if (!d || typeof d !== "object") return;
+      var dept = String(d.dept == null ? "" : d.dept).trim();
+      var name = String(d.name == null ? "" : d.name).trim();
+      var tel = String(d.tel == null ? "" : d.tel).trim();
+      if (!dept && !name && !tel) return;
+      out.push({ dept: dept, name: name, tel: tel });
+    });
+    return out;
+  }
+
+  function renderFooterDepts(map) {
+    var box = $("#footerDeptsLine");
+    if (!box) return;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    var list = parseFooterDepts(map && map.footer_depts_json);
+    if (!list.length) {
+      box.hidden = true;
+      return;
+    }
+    list.forEach(function (d) {
+      var item = document.createElement("span");
+      item.className = "footer-dept";
+      if (d.dept) {
+        var role = document.createElement("span");
+        role.className = "footer-dept-role";
+        role.textContent = d.dept;
+        item.appendChild(role);
+      }
+      if (d.dept && d.name) item.appendChild(document.createTextNode(" · "));
+      if (d.name) {
+        var nm = document.createElement("span");
+        nm.className = "footer-dept-name";
+        nm.textContent = d.name;
+        item.appendChild(nm);
+      }
+      if (d.tel) {
+        if (d.dept || d.name) item.appendChild(document.createTextNode(" "));
+        var digits = d.tel.replace(/[^0-9+]/g, "");
+        if (digits) {
+          var a = document.createElement("a");
+          a.href = "tel:" + digits;
+          a.textContent = d.tel;
+          item.appendChild(a);
+        } else {
+          var telText = document.createElement("span");
+          telText.className = "footer-dept-tel";
+          telText.textContent = d.tel;
+          item.appendChild(telText);
+        }
+      }
+      box.appendChild(item);
+    });
+    box.hidden = false;
+  }
 
   function renderFooterBiz(map) {
     function pick(key) {
@@ -237,6 +304,7 @@
     }
     var copy = $("#footerCopy");
     if (copy) copy.textContent = pick("footer_copyright");
+    renderFooterDepts(map);
   }
 
   /* ---------- 어드민 설정 반영: 배지·메인 문구 위치·섹션 정렬·공지 팝업 ---------- */
