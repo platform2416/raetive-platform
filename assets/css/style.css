@@ -1475,6 +1475,13 @@ section { scroll-margin-top: var(--header-h); }
   .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(600px, calc(100vw - 940px)); max-width: 600px; }
 }
 
+@media (min-width: 1100px) and (max-width: 1339px) {
+  .hero-inner { padding: calc(var(--header-h) + 16px) 22px 24px; column-gap: 18px; }
+  .hero-copy { max-width: 320px; }
+  .hero-order { width: 320px; }
+  .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(560px, calc(100vw - 760px)); max-width: 560px; }
+}
+
 @media (max-width: 380px) {
   .container { padding: 0 14px; }
   .brand-mark { width: 24px; height: 24px; }
