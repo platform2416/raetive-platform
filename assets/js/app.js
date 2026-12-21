@@ -96,6 +96,7 @@
     });
     while (grid.firstChild) grid.removeChild(grid.firstChild);
     grid.appendChild(frag);
+    grid.setAttribute("data-count", String(grid.querySelectorAll(".news-slide").length));
     if (newsSlider) newsSlider.refresh();
   }
 
@@ -234,11 +235,43 @@
     }
   }
 
+  /* ---------- 공지 팝업: '오늘 하루 안 열기'(Asia/Seoul 날짜 기준) ---------- */
+  var NOTICE_HIDE_KEY = "raetive_notice_hide_date";
+  var applyOrderItems = function () {};
+
+  function seoulDateKey(date) {
+    var d = date instanceof Date ? date : new Date();
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(d);
+      var y = "", m = "", day = "";
+      parts.forEach(function (p) {
+        if (p.type === "year") y = p.value;
+        else if (p.type === "month") m = p.value;
+        else if (p.type === "day") day = p.value;
+      });
+      if (y && m && day) return y + "-" + m + "-" + day;
+    } catch (err) { /* 아래 UTC+9 계산으로 대체 */ }
+    var k = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    return k.getUTCFullYear() + "-" + pad(k.getUTCMonth() + 1) + "-" + pad(k.getUTCDate());
+  }
+
+  function noticeHiddenToday() {
+    try {
+      return window.localStorage.getItem(NOTICE_HIDE_KEY) === seoulDateKey();
+    } catch (err) {
+      return false;
+    }
+  }
+
   function applyNotice(map) {
     var enabled = String((map && map.notice_enabled) || "").trim().toLowerCase() === "true";
     var title = String((map && map.notice_title) || "").trim();
     var body = String((map && map.notice_body) || "").trim();
     if (!enabled || (!title && !body)) return;
+    if (noticeHiddenToday()) return;
     var modal = document.getElementById("modalNotice");
     if (!modal) return;
     var titleEl = document.getElementById("modalNoticeTitle");
@@ -277,6 +310,7 @@
         applySolution(map);
         renderFooterBiz(map);
         applyNotice(map);
+        applyOrderItems(map);
       })
       .catch(function () { /* 실패 시 HTML 기본값 유지 */ });
   }
@@ -690,6 +724,10 @@
 
     function getSlides() { return $all(".news-slide", track); }
 
+    function syncCount() {
+      track.setAttribute("data-count", String(getSlides().length));
+    }
+
     function rebuildDots() {
       count = getSlides().length;
       if (index >= count) index = 0;
@@ -752,10 +790,11 @@
     }, { passive: true });
 
     rebuildDots();
+    syncCount();
     apply();
 
     return {
-      refresh: function () { rebuildDots(); apply(); }
+      refresh: function () { rebuildDots(); syncCount(); apply(); }
     };
   }
 
@@ -779,6 +818,16 @@
     if (lastFocus && typeof lastFocus.focus === "function") {
       lastFocus.focus({ preventScroll: true });
     }
+  }
+
+  /* 공지 팝업 [오늘 하루 안 열기] */
+  var noticeHideBtn = document.getElementById("noticeHideToday");
+  if (noticeHideBtn) {
+    noticeHideBtn.addEventListener("click", function () {
+      try { window.localStorage.setItem(NOTICE_HIDE_KEY, seoulDateKey()); } catch (err) {}
+      var noticeModal = document.getElementById("modalNotice");
+      if (noticeModal) closeModal(noticeModal);
+    });
   }
 
   document.addEventListener("click", function (e) {
@@ -897,38 +946,188 @@
     });
   }
 
-  /* ---------- 히어로 주문 박스 (프로그램 도입 · 결제 신청) ---------- */
+  /* ---------- 히어로 주문 박스 (프로그램 · 물품 구매) ---------- */
+  var DEFAULT_ORDER_ITEMS = [
+    { name: "지사 운영 프로그램", price: 300000, unit: "월 구독", max_qty: 99, visible: true },
+    { name: "가맹점 POS 연동", price: 100000, unit: "1대당", max_qty: 99, visible: true },
+    { name: "맞춤형 구축·PG 신청", price: 500000, unit: "1회 구축", max_qty: 1, visible: true }
+  ];
+  var orderItems = DEFAULT_ORDER_ITEMS.slice();
+  var visibleOrderItems = [];
+  var selectedOrderIndex = 0;
+  var orderQty = 1;
+
+  function normalizeOrderItem(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name = String(raw.name == null ? "" : raw.name).trim();
+    if (!name) return null;
+    var price = parseInt(raw.price, 10);
+    if (isNaN(price) || price < 0) price = 0;
+    var unit = String(raw.unit == null ? "" : raw.unit).trim();
+    var maxQty = parseInt(raw.max_qty, 10);
+    if (isNaN(maxQty) || maxQty < 1) maxQty = 99;
+    if (maxQty > 999) maxQty = 999;
+    var v = raw.visible;
+    var visible = !(v === false || v === "false" || v === 0 || v === "0" || v === "off" || v === "N");
+    return { name: name, price: price, unit: unit, max_qty: maxQty, visible: visible };
+  }
+
+  function formatWon(n) {
+    return Number(n).toLocaleString("ko-KR") + "원";
+  }
+
   var orderForm = $("#orderForm");
   if (orderForm) {
-    var orderOpts = $all(".order-opt", orderForm);
+    var orderOptionsEl = $("#orderOptions");
     var orderNote = $("#orderNote");
+    var orderQtyInput = $("#orderQty");
+    var orderQtyMinus = $("#orderQtyMinus");
+    var orderQtyPlus = $("#orderQtyPlus");
+    var orderTotalFormula = $("#orderTotalFormula");
+    var orderTotalAmount = $("#orderTotalAmount");
     var orderName = $("#orderName");
     var orderPhone = $("#orderPhone");
     var orderConsent = $("#orderConsent");
     var orderError = $("#orderError");
     var orderSms = $("#orderSms");
-    var selectedProduct = orderOpts.filter(function (b) { return b.classList.contains("is-active"); })[0] || orderOpts[0];
 
-    function selectOrderProduct(btn) {
-      if (!btn) return;
-      selectedProduct = btn;
-      orderOpts.forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-checked", on ? "true" : "false");
+    var currentOrderItem = function () {
+      return visibleOrderItems[selectedOrderIndex] || visibleOrderItems[0] || DEFAULT_ORDER_ITEMS[0];
+    };
+
+    var renderOrderOptions = function () {
+      if (!orderOptionsEl) return;
+      var shown = orderItems.filter(function (it) { return it && it.visible !== false; });
+      if (!shown.length) shown = DEFAULT_ORDER_ITEMS.slice();
+      visibleOrderItems = shown;
+      if (selectedOrderIndex >= shown.length || selectedOrderIndex < 0) selectedOrderIndex = 0;
+      while (orderOptionsEl.firstChild) orderOptionsEl.removeChild(orderOptionsEl.firstChild);
+      shown.forEach(function (it, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "order-opt" + (idx === selectedOrderIndex ? " is-active" : "");
+        btn.setAttribute("role", "radio");
+        btn.setAttribute("aria-checked", idx === selectedOrderIndex ? "true" : "false");
+        btn.setAttribute("data-index", String(idx));
+        btn.setAttribute("data-name", it.name);
+        btn.setAttribute("data-price", String(it.price));
+        btn.setAttribute("data-unit", it.unit);
+        btn.setAttribute("data-max-qty", String(it.max_qty));
+
+        var top = document.createElement("span");
+        top.className = "order-opt-top";
+        var nm = document.createElement("span");
+        nm.className = "order-opt-name";
+        nm.textContent = it.name;
+        var pr = document.createElement("span");
+        pr.className = "order-opt-price" + (it.price > 0 ? "" : " is-consult");
+        pr.textContent = it.price > 0 ? formatWon(it.price) : "별도 협의";
+        top.appendChild(nm);
+        top.appendChild(pr);
+
+        var sub = document.createElement("span");
+        sub.className = "order-opt-sub";
+        var policy = it.max_qty <= 1 ? "수량 고정" : "최대 " + it.max_qty + "개";
+        sub.textContent = (it.unit ? it.unit + " · " : "") + policy;
+
+        btn.appendChild(top);
+        btn.appendChild(sub);
+        orderOptionsEl.appendChild(btn);
       });
-      if (orderNote) orderNote.textContent = btn.getAttribute("data-note") || "";
-    }
-    orderOpts.forEach(function (btn) {
-      btn.addEventListener("click", function () { selectOrderProduct(btn); });
-    });
-    selectOrderProduct(selectedProduct);
+    };
 
-    function orderShowError(msg, field) {
+    var applyOrderQty = function () {
+      var item = currentOrderItem();
+      var max = Math.max(1, item.max_qty || 99);
+      if (orderQty < 1) orderQty = 1;
+      if (orderQty > max) orderQty = max;
+      var fixed = max <= 1;
+      if (orderQtyInput) {
+        orderQtyInput.max = String(max);
+        orderQtyInput.value = String(orderQty);
+        orderQtyInput.readOnly = fixed;
+      }
+      if (orderQtyMinus) orderQtyMinus.disabled = fixed || orderQty <= 1;
+      if (orderQtyPlus) orderQtyPlus.disabled = fixed || orderQty >= max;
+    };
+
+    var updateOrderTotal = function () {
+      var item = currentOrderItem();
+      var consult = !(item.price > 0);
+      if (orderTotalFormula) {
+        orderTotalFormula.textContent = consult ? "별도 협의 (" + orderQty + "개)" : formatWon(item.price) + " × " + orderQty + "개";
+      }
+      if (orderTotalAmount) {
+        orderTotalAmount.textContent = consult ? "별도 협의" : "= " + formatWon(item.price * orderQty);
+      }
+      if (orderNote) {
+        var policy = item.max_qty <= 1
+          ? "수량 1개 고정 물품입니다."
+          : "수량 1~" + item.max_qty + "개까지 선택할 수 있습니다.";
+        orderNote.textContent = (item.unit ? item.unit + " · " : "") + policy;
+      }
+    };
+
+    var refreshOrderBox = function () {
+      applyOrderQty();
+      updateOrderTotal();
+    };
+
+    if (orderOptionsEl) {
+      orderOptionsEl.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest(".order-opt") : null;
+        if (!btn || !orderOptionsEl.contains(btn)) return;
+        var idx = parseInt(btn.getAttribute("data-index"), 10);
+        if (isNaN(idx)) return;
+        selectedOrderIndex = idx;
+        orderQty = 1;
+        $all(".order-opt", orderOptionsEl).forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        refreshOrderBox();
+      });
+    }
+    if (orderQtyMinus) {
+      orderQtyMinus.addEventListener("click", function () {
+        if (orderQty > 1) orderQty -= 1;
+        refreshOrderBox();
+      });
+    }
+    if (orderQtyPlus) {
+      orderQtyPlus.addEventListener("click", function () {
+        var max = Math.max(1, currentOrderItem().max_qty || 99);
+        if (orderQty < max) orderQty += 1;
+        refreshOrderBox();
+      });
+    }
+    if (orderQtyInput) {
+      orderQtyInput.addEventListener("input", function () {
+        var max = Math.max(1, currentOrderItem().max_qty || 99);
+        var v = parseInt(String(orderQtyInput.value).replace(/[^0-9]/g, ""), 10);
+        if (isNaN(v)) return;
+        if (v < 1) v = 1;
+        if (v > max) v = max;
+        orderQty = v;
+        if (String(v) !== orderQtyInput.value) orderQtyInput.value = String(v);
+        updateOrderTotal();
+        if (orderQtyMinus) orderQtyMinus.disabled = orderQty <= 1;
+        if (orderQtyPlus) orderQtyPlus.disabled = orderQty >= max;
+      });
+      orderQtyInput.addEventListener("blur", function () {
+        refreshOrderBox();
+      });
+      orderQtyInput.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") e.preventDefault();
+      });
+    }
+
+    var orderShowError = function (msg, field) {
       orderError.textContent = msg;
       orderError.hidden = false;
       if (field && typeof field.focus === "function") field.focus();
-    }
+    };
     [orderName, orderPhone].forEach(function (el) {
       el.addEventListener("input", function () {
         el.classList.remove("invalid");
@@ -947,19 +1146,53 @@
       if (!/^[0-9+\-\s()]{8,20}$/.test(orderPhone.value.trim())) { orderPhone.classList.add("invalid"); orderShowError("연락처를 숫자로 정확히 입력해 주세요.", orderPhone); return; }
       if (!orderConsent.checked) { orderShowError("이용약관 및 환불규정에 동의해 주세요.", orderConsent); return; }
 
-      var product = selectedProduct ? selectedProduct.getAttribute("data-name") : "";
+      refreshOrderBox();
+      var item = currentOrderItem();
+      var consult = !(item.price > 0);
+      var qty = orderQty;
+      var unitLabel = item.unit ? " (" + item.unit + ")" : "";
+      var priceText = consult ? "별도 협의" : formatWon(item.price);
+      var totalText = consult ? "별도 협의" : formatWon(item.price * qty);
       var nm = orderName.value.trim();
       var ph = orderPhone.value.trim();
       var sumProduct = $("#orderSummaryProduct");
+      var sumQty = $("#orderSummaryQty");
+      var sumTotal = $("#orderSummaryTotal");
       var sumName = $("#orderSummaryName");
       var sumPhone = $("#orderSummaryPhone");
-      if (sumProduct) sumProduct.textContent = product;
+      if (sumProduct) sumProduct.textContent = item.name + unitLabel;
+      if (sumQty) sumQty.textContent = qty + "개";
+      if (sumTotal) sumTotal.textContent = totalText;
       if (sumName) sumName.textContent = nm;
       if (sumPhone) sumPhone.textContent = ph;
-      var orderText = "[래티브플랫폼 도입·결제 신청]\n· 상품: " + product + "\n· 이름/상호: " + nm + "\n· 연락처: " + ph;
+      var orderText = "[래티브플랫폼 주문·결제 신청]\n" +
+        "· 선택 물품: " + item.name + unitLabel + "\n" +
+        "· 수량: " + qty + "개\n" +
+        "· 단가: " + priceText + "\n" +
+        "· 총 금액: " + totalText + "\n" +
+        "· 이름/상호: " + nm + "\n" +
+        "· 연락처: " + ph;
       if (orderSms) orderSms.href = SMS_LINK + "?body=" + encodeURIComponent(orderText);
       openModal("modalOrder");
     });
+
+    /* 어드민 site_settings.order_items_json 반영 */
+    applyOrderItems = function (map) {
+      if (!map || map.order_items_json == null) return;
+      var parsed;
+      try { parsed = JSON.parse(String(map.order_items_json)); } catch (err) { return; }
+      if (!Array.isArray(parsed)) return;
+      var list = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+      if (!list.length) return;
+      orderItems = list;
+      selectedOrderIndex = 0;
+      orderQty = 1;
+      renderOrderOptions();
+      refreshOrderBox();
+    };
+
+    renderOrderOptions();
+    refreshOrderBox();
   }
 
   function fallbackCopy(text, done) {

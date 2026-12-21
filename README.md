@@ -8,15 +8,15 @@ GitHub Pages: https://platform2416.github.io/raetive-platform/
 - `index.html` — 단일 페이지 (히어로·주문 박스 · 핵심 솔루션 · 신뢰할 수 있는 플랫폼 기준 · 프로그램 다운로드 · 문의 · 푸터)
 - `assets/css/style.css` — 다크 네이비/블랙 + 시안·골드 테마, 모바일 반응형
 - `assets/js/config.js` — 상담 연락처·Supabase 공개 키 설정
-- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 문의 폼(문자·전화·복사), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
+- `assets/js/app.js` — 안내 모달(이용약관·개인정보처리방침·환불 규정), 공지 팝업(오늘 하루 안 열기, Asia/Seoul 날짜 기준), 문의 폼(문자·전화·복사), 주문 박스(어드민 물품·수량·금액 실시간 계산), Supabase 콘텐츠 반영(실패 시 HTML 기본값 유지)
 - `admin/` — 관리자 페이지(`index.html`·`admin.css`·`admin.js`, `noindex`)
 - `assets/img/` — 로고, 앱 아이콘
 
 ## 콘텐츠 (Supabase)
 
 - 테이블 `trust_cards` — `#news` 카드(배지·제목·설명·버튼 문구·정렬 순서·노출 여부). 읽기는 공개, 쓰기는 관리자 로그인 세션만.
-- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `solution_badge`, `solution_title`, `sol_1_title`·`sol_1_desc`·`sol_1_tags`, `sol_2_title`·`sol_2_desc`·`sol_2_tags`, `sol_3_title`·`sol_3_desc`·`sol_3_tags`(태그는 쉼표 구분), `news_badge`, `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `download_badge`, `contact_badge`, `contact_tel`, `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
-- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 아이디(`admin`)·비밀번호로 로그인. 섹션 패널은 홈페이지 위→아래 순서(공지 → ① 첫 화면 → ② 핵심 기능 → ③ 플랫폼 기준 → ④ 다운로드·문의 → ⑤ 하단 정보 → ⑥ 비밀번호 변경)의 아코디언이며 처음에는 모두 접혀 있습니다.
+- 테이블 `site_settings` — `hero_title`, `hero_sub`, `hero_badge`, `hero_pos`(left-top·left-center·left-bottom·center-bottom), `solution_badge`, `solution_title`, `sol_1_title`·`sol_1_desc`·`sol_1_tags`, `sol_2_title`·`sol_2_desc`·`sol_2_tags`, `sol_3_title`·`sol_3_desc`·`sol_3_tags`(태그는 쉼표 구분), `order_items_json`(첫 화면 구매 물품 JSON 배열 — `name`, `price`, `unit`, `max_qty`, `visible`), `news_badge`, `news_title`, `news_sub`, `news_align`(center·left·right), `cards_align`(left·center), `download_badge`, `contact_badge`, `contact_tel`, `notice_enabled`(true·false), `notice_title`, `notice_body`, `footer_company`, `footer_biz_no`, `footer_ceo`, `footer_tel`, `footer_address`, `footer_copyright`.
+- 관리자: https://platform2416.github.io/raetive-platform/admin/ — 아이디(`admin`)·비밀번호로 로그인. 섹션 패널은 홈페이지 위→아래 순서(공지 → ① 첫 화면 → ①-2 구매 물품 → ② 핵심 기능 → ③ 플랫폼 기준 → ④ 다운로드·문의 → ⑤ 하단 정보 → ⑥ 비밀번호 변경)의 아코디언이며 처음에는 모두 접혀 있습니다.
 
 ## 문의·다운로드
 

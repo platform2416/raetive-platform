@@ -653,6 +653,10 @@ button { font-family: inherit; cursor: pointer; }
 
 .sub-block-head { margin-bottom: 14px; }
 
+/* ---------- 첫 화면 구매 물품·금액 관리 ---------- */
+.order-items-wrap { padding: 0 26px 24px; }
+.order-items-actions { margin-top: 14px; }
+
 @media (max-width: 640px) {
   .acc-head { padding: 16px 16px; }
   .acc-title { font-size: 18px; }
@@ -660,6 +664,7 @@ button { font-family: inherit; cursor: pointer; }
   .acc-body-inner > .panel-desc { padding: 0 16px 12px; }
   .acc-body-inner > form { padding: 0 16px 18px; }
   .acc-body-inner > .sub-block { margin: 0 16px 18px; }
+  .order-items-wrap { padding: 0 16px 18px; }
   .sub-block-head .panel-head-actions { width: 100%; }
   .sub-block-head .panel-head-actions .abtn { flex: 1 1 auto; }
 }

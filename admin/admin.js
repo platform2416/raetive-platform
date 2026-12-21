@@ -61,6 +61,20 @@
   var noticeFixBtn = $("#noticeFixBtn");
   var noticeMsg = $("#noticeMsg");
 
+  var orderItemsList = $("#orderItemsList");
+  var orderItemsEmpty = $("#orderItemsEmpty");
+  var addOrderItemBtn = $("#addOrderItemBtn");
+  var orderItemsFixBtn = $("#orderItemsFixBtn");
+  var orderItemsSaveBtn = $("#orderItemsSaveBtn");
+  var orderItemsMsg = $("#orderItemsMsg");
+
+  var DEFAULT_ORDER_ITEMS = [
+    { name: "지사 운영 프로그램", price: 300000, unit: "월 구독", max_qty: 99, visible: true },
+    { name: "가맹점 POS 연동", price: 100000, unit: "1대당", max_qty: 99, visible: true },
+    { name: "맞춤형 구축·PG 신청", price: 500000, unit: "1회 구축", max_qty: 1, visible: true }
+  ];
+  var orderItems = [];
+
   var SETTING_DEFAULTS = {
     hero_badge: "전국 배달대행 플랫폼",
     solution_badge: "핵심 기능",
@@ -385,6 +399,7 @@
       });
       fillNotice(map);
       fillFooter(map);
+      fillOrderItems(map);
     }, function (err) {
       toast("설정을 불러오지 못했습니다. " + translateAuthError(err), true);
     });
@@ -438,6 +453,205 @@
         fixSpellingIn(noticeForm, noticeForm);
       });
     }
+  }
+
+  /* ---------- 첫 화면 구매 물품·금액 관리(site_settings.order_items_json) ---------- */
+  function normalizeOrderItem(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name = String(raw.name == null ? "" : raw.name).trim();
+    if (!name) return null;
+    var price = parseInt(raw.price, 10);
+    if (isNaN(price) || price < 0) price = 0;
+    var unit = String(raw.unit == null ? "" : raw.unit).trim();
+    var maxQty = parseInt(raw.max_qty, 10);
+    if (isNaN(maxQty) || maxQty < 1) maxQty = 99;
+    if (maxQty > 999) maxQty = 999;
+    var v = raw.visible;
+    var visible = !(v === false || v === "false" || v === 0 || v === "0" || v === "off" || v === "N");
+    return { name: name, price: price, unit: unit, max_qty: maxQty, visible: visible };
+  }
+
+  function cloneDefaultOrderItems() {
+    return DEFAULT_ORDER_ITEMS.map(function (it) {
+      return { name: it.name, price: it.price, unit: it.unit, max_qty: it.max_qty, visible: it.visible };
+    });
+  }
+
+  function fillOrderItems(map) {
+    if (!orderItemsList) return;
+    var list = null;
+    if (map && map.order_items_json != null && String(map.order_items_json).trim() !== "") {
+      try {
+        var parsed = JSON.parse(String(map.order_items_json));
+        if (Array.isArray(parsed)) {
+          var norm = parsed.map(normalizeOrderItem).filter(function (x) { return !!x; });
+          if (norm.length) list = norm;
+        }
+      } catch (err) { list = null; }
+    }
+    orderItems = list || cloneDefaultOrderItems();
+    renderOrderItems();
+  }
+
+  function renderOrderItems() {
+    if (!orderItemsList) return;
+    while (orderItemsList.firstChild) orderItemsList.removeChild(orderItemsList.firstChild);
+    if (orderItemsEmpty) orderItemsEmpty.hidden = orderItems.length > 0;
+    orderItems.forEach(function (it, idx) { orderItemsList.appendChild(buildOrderItem(it, idx)); });
+  }
+
+  function buildOrderItem(it, idx) {
+    var item = document.createElement("article");
+    item.className = "card-item";
+    item.setAttribute("data-order-item", "1");
+
+    var head = el("div", "card-item-head");
+    head.appendChild(el("span", "card-id", "물품 " + (idx + 1)));
+
+    var sw = el("label", "switch");
+    var cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.setAttribute("data-field", "visible");
+    cb.checked = !!it.visible;
+    sw.appendChild(cb);
+    sw.appendChild(el("span", "", "노출"));
+    head.appendChild(sw);
+    item.appendChild(head);
+
+    var row1 = el("div", "grid-2");
+    var nameInput = makeInput("input", "name", it.name, "예: 지사 운영 프로그램");
+    row1.appendChild(fieldWrap("물품명", nameInput));
+
+    var priceInput = makeInput("input", "price", it.price == null ? 0 : it.price, "예: 300000");
+    priceInput.type = "number";
+    priceInput.setAttribute("inputmode", "numeric");
+    priceInput.setAttribute("min", "0");
+    priceInput.setAttribute("step", "1000");
+    var priceWrap = fieldWrap("단가 (원)", priceInput);
+    priceWrap.appendChild(el("p", "field-hint", "0원이면 홈페이지에 ‘별도 협의’로 표시"));
+    row1.appendChild(priceWrap);
+    item.appendChild(row1);
+
+    var row2 = el("div", "grid-2");
+    var unitInput = makeInput("input", "unit", it.unit, "예: 월 구독 / 1대당");
+    row2.appendChild(fieldWrap("단위 · 짧은 설명", unitInput));
+
+    var maxInput = makeInput("input", "max_qty", it.max_qty == null ? 99 : it.max_qty, "99");
+    maxInput.type = "number";
+    maxInput.setAttribute("inputmode", "numeric");
+    maxInput.setAttribute("min", "1");
+    maxInput.setAttribute("step", "1");
+    var maxWrap = fieldWrap("최대 선택 수량", maxInput);
+    maxWrap.appendChild(el("p", "field-hint", "기본 99 · 1이면 수량 고정"));
+    row2.appendChild(maxWrap);
+    item.appendChild(row2);
+
+    var actions = el("div", "card-actions");
+    var delBtn = el("button", "abtn abtn-danger", "삭제");
+    delBtn.type = "button";
+    delBtn.setAttribute("data-field", "delete");
+    actions.appendChild(delBtn);
+    item.appendChild(actions);
+
+    delBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      if (!window.confirm("물품 " + (idx + 1) + "을(를) 삭제할까요?\n[저장]을 눌러야 홈페이지에 반영됩니다.")) return;
+      var cur = readOrderItems(false).items;
+      cur.splice(idx, 1);
+      orderItems = cur;
+      renderOrderItems();
+      setMsg(orderItemsMsg, "삭제했습니다. [저장]을 눌러 반영해 주세요.", "");
+    });
+
+    return item;
+  }
+
+  function readOrderItems(validate) {
+    var out = [];
+    var err = "";
+    if (!orderItemsList) return { items: out, error: err };
+    $all("[data-order-item]", orderItemsList).forEach(function (itemEl, idx) {
+      var nameEl = readField(itemEl, "name");
+      var priceEl = readField(itemEl, "price");
+      var unitEl = readField(itemEl, "unit");
+      var maxEl = readField(itemEl, "max_qty");
+      var visEl = readField(itemEl, "visible");
+      var name = nameEl ? nameEl.value.trim() : "";
+      if (validate && !name && !err) {
+        err = "물품 " + (idx + 1) + "의 물품명을 입력해 주세요.";
+        if (nameEl) nameEl.focus();
+      }
+      var price = parseInt(priceEl ? priceEl.value : "0", 10);
+      if (isNaN(price) || price < 0) price = 0;
+      var maxQty = parseInt(maxEl ? maxEl.value : "99", 10);
+      if (isNaN(maxQty) || maxQty < 1) maxQty = 99;
+      if (maxQty > 999) maxQty = 999;
+      out.push({
+        name: name,
+        price: price,
+        unit: unitEl ? unitEl.value.trim() : "",
+        max_qty: maxQty,
+        visible: !!(visEl && visEl.checked)
+      });
+    });
+    return { items: out, error: err };
+  }
+
+  if (addOrderItemBtn) {
+    addOrderItemBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var cur = readOrderItems(false).items;
+      cur.push({ name: "새 물품", price: 0, unit: "별도 협의", max_qty: 99, visible: true });
+      orderItems = cur;
+      renderOrderItems();
+      var items = $all("[data-order-item]", orderItemsList);
+      var last = items[items.length - 1];
+      if (last) {
+        var nameEl = readField(last, "name");
+        if (nameEl) { nameEl.focus(); nameEl.select(); }
+        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setMsg(orderItemsMsg, "새 물품을 추가했습니다. 내용을 입력하고 [저장]을 눌러 주세요.", "");
+    });
+  }
+
+  if (orderItemsSaveBtn) {
+    orderItemsSaveBtn.addEventListener("click", function () {
+      if (!currentSession) { setMsg(orderItemsMsg, "로그인이 필요합니다.", "error"); return; }
+      var res = readOrderItems(true);
+      if (res.error) {
+        setMsg(orderItemsMsg, res.error, "error");
+        toast(res.error, true);
+        return;
+      }
+      var items = res.items;
+      var now = new Date().toISOString();
+      var rows = [{ key: "order_items_json", value: JSON.stringify(items), updated_at: now }];
+      setBusy(orderItemsSaveBtn, true);
+      setMsg(orderItemsMsg, "저장 중…", "");
+      sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (r) {
+        setBusy(orderItemsSaveBtn, false);
+        if (r.error) {
+          setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(r.error), "error");
+          toast("구매 물품 저장에 실패했습니다.", true);
+          return;
+        }
+        orderItems = items;
+        renderOrderItems();
+        setMsg(orderItemsMsg, "저장했습니다.", "ok");
+        toast("구매 물품·금액을 저장했습니다.");
+      }, function (err) {
+        setBusy(orderItemsSaveBtn, false);
+        setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(err), "error");
+        toast("구매 물품 저장에 실패했습니다.", true);
+      });
+    });
+  }
+
+  if (orderItemsFixBtn) {
+    orderItemsFixBtn.addEventListener("click", function () {
+      if (orderItemsList) fixSpellingIn(orderItemsList, orderItemsList);
+    });
   }
 
   /* ---------- 홈페이지 하단 정보(site_settings) ---------- */
@@ -702,7 +916,7 @@
       description: "설명을 입력해 주세요.",
       cta_label: "도입 상담하기",
       sort_order: cards.length + 1,
-      is_visible: false,
+      is_visible: true,
       updated_at: new Date().toISOString()
     };
     setBusy(addCardBtn, true);

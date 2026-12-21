@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=14">
+  <link rel="stylesheet" href="admin.css?v=15">
 </head>
 <body>
 
@@ -150,11 +150,45 @@
         </div>
       </section>
 
-      <!-- 3. ② 핵심 기능 섹션 -->
+      <!-- 3. ①-2 첫 화면 구매 물품·금액 관리 -->
+      <section class="panel acc-panel" data-admin-section="order-items" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accOrderItemsBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 3 · 첫 화면 구매 물품</span>
+            <span class="acc-title" role="heading" aria-level="2">①-2 첫 화면 구매 물품·금액 관리</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accOrderItemsBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">홈페이지 첫 화면 주문 박스에 보이는 물품과 단가·최대 수량입니다. 노출을 켠 물품만 표시되며, 저장하면 홈페이지에 바로 반영됩니다.</p>
+            <div class="order-items-wrap" aria-labelledby="orderItemsTitle">
+              <div class="panel-head panel-head-row sub-block-head">
+                <div>
+                  <p class="form-group-title" id="orderItemsTitle">구매 물품 목록</p>
+                  <p class="panel-desc">단가가 0원이면 홈페이지에 ‘별도 협의’로 표시됩니다. 최대 수량이 1이면 수량이 고정됩니다.</p>
+                </div>
+                <div class="panel-head-actions">
+                  <button type="button" class="abtn abtn-outline" id="orderItemsFixBtn">맞춤법 교정</button>
+                  <button type="button" class="abtn abtn-outline" id="addOrderItemBtn">+ 물품 추가</button>
+                </div>
+              </div>
+              <div class="cards-list" id="orderItemsList" aria-live="polite"></div>
+              <p class="empty-msg" id="orderItemsEmpty" hidden>등록된 물품이 없습니다. [+ 물품 추가]로 만들어 보세요.</p>
+              <div class="panel-actions order-items-actions">
+                <button type="button" class="abtn abtn-gold" id="orderItemsSaveBtn">저장</button>
+                <span class="inline-msg" id="orderItemsMsg" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ② 핵심 기능 섹션 -->
       <section class="panel acc-panel" data-admin-section="solution" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accSolutionBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 3 · 핵심 기능</span>
+            <span class="panel-eyebrow">홈페이지 순서 4 · 핵심 기능</span>
             <span class="acc-title" role="heading" aria-level="2">② 핵심 기능 섹션 (01 지사장 · 02 사장님 · 03 라이더)</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
@@ -234,11 +268,11 @@
         </div>
       </section>
 
-      <!-- 4. ③ 신뢰할 수 있는 플랫폼 기준 + 기준 카드 목록 -->
+      <!-- 5. ③ 신뢰할 수 있는 플랫폼 기준 + 기준 카드 목록 -->
       <section class="panel acc-panel" data-admin-section="trust" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accTrustBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 4 · 플랫폼 기준</span>
+            <span class="panel-eyebrow">홈페이지 순서 5 · 플랫폼 기준</span>
             <span class="acc-title" role="heading" aria-level="2">③ 신뢰할 수 있는 플랫폼 기준</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
@@ -301,11 +335,11 @@
         </div>
       </section>
 
-      <!-- 5. ④ 다운로드·문의 섹션 배지 & 연락처 -->
+      <!-- 6. ④ 다운로드·문의 섹션 배지 & 연락처 -->
       <section class="panel acc-panel" data-admin-section="download-contact" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accDlContactBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 5 · 다운로드 · 문의</span>
+            <span class="panel-eyebrow">홈페이지 순서 6 · 다운로드 · 문의</span>
             <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 섹션 배지 &amp; 연락처</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
@@ -338,11 +372,11 @@
         </div>
       </section>
 
-      <!-- 6. ⑤ 홈페이지 하단 정보 -->
+      <!-- 7. ⑤ 홈페이지 하단 정보 -->
       <section class="panel acc-panel" data-admin-section="footer" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accFooterBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 6 · 맨 아래</span>
+            <span class="panel-eyebrow">홈페이지 순서 7 · 맨 아래</span>
             <span class="acc-title" role="heading" aria-level="2">⑤ 홈페이지 하단 정보</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
@@ -389,7 +423,7 @@
         </div>
       </section>
 
-      <!-- 7. ⑥ 관리자 비밀번호 변경 -->
+      <!-- 8. ⑥ 관리자 비밀번호 변경 -->
       <section class="panel acc-panel" data-admin-section="password" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accPwBody">
           <span class="acc-head-text">
@@ -422,8 +456,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=14"></script>
+  <script src="../assets/js/config.js?v=15"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=14"></script>
+  <script src="admin.js?v=15"></script>
 </body>
 </html>
