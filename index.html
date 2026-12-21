@@ -28,7 +28,7 @@
       <nav class="nav" aria-label="주요 메뉴">
         <a href="#solution">기능</a>
         <a href="#news">소식</a>
-        <a href="#orderCard">구매</a>
+        <button type="button" id="navBuyBtn" class="nav-buy js-modal" data-modal="modalPurchase" aria-haspopup="dialog" aria-controls="modalPurchase">구매</button>
         <a href="#download"><span class="nav-long">프로그램 다운로드</span><span class="nav-short">다운로드</span></a>
         <a href="#contact">문의</a>
       </nav>
@@ -53,67 +53,6 @@
           <h1 id="hero-title" class="hero-anim" style="--i:1">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
           <p class="hero-lead hero-anim" id="hero-sub" style="--i:2">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
         </div>
-
-        <aside class="hero-order" id="orderCard" aria-labelledby="order-title">
-          <form class="order-card" id="orderForm" novalidate>
-            <h2 class="order-title" id="order-title">프로그램 · 물품 구매</h2>
-            <div class="order-options" id="orderOptions" role="radiogroup" aria-label="물품 선택">
-              <button type="button" class="order-opt is-active" role="radio" aria-checked="true" data-index="0" data-name="지사 운영 프로그램" data-price="300000" data-unit="월 구독" data-max-qty="99">
-                <span class="order-opt-top">
-                  <span class="order-opt-name">지사 운영 프로그램</span>
-                  <span class="order-opt-price">300,000원</span>
-                </span>
-                <span class="order-opt-sub">월 구독 · 최대 99개</span>
-              </button>
-              <button type="button" class="order-opt" role="radio" aria-checked="false" data-index="1" data-name="가맹점 POS 연동" data-price="100000" data-unit="1대당" data-max-qty="99">
-                <span class="order-opt-top">
-                  <span class="order-opt-name">가맹점 POS 연동</span>
-                  <span class="order-opt-price">100,000원</span>
-                </span>
-                <span class="order-opt-sub">1대당 · 최대 99개</span>
-              </button>
-              <button type="button" class="order-opt" role="radio" aria-checked="false" data-index="2" data-name="맞춤형 구축·PG 신청" data-price="500000" data-unit="1회 구축" data-max-qty="1">
-                <span class="order-opt-top">
-                  <span class="order-opt-name">맞춤형 구축·PG 신청</span>
-                  <span class="order-opt-price">500,000원</span>
-                </span>
-                <span class="order-opt-sub">1회 구축 · 수량 고정</span>
-              </button>
-            </div>
-            <p class="order-note" id="orderNote" aria-live="polite">월 구독 · 수량 1~99개까지 선택할 수 있습니다.</p>
-
-            <div class="order-qty-row">
-              <span class="order-qty-label" id="orderQtyLabel">수량</span>
-              <div class="qty-control" role="group" aria-labelledby="orderQtyLabel">
-                <button type="button" class="qty-btn" id="orderQtyMinus" aria-label="수량 줄이기">−</button>
-                <input class="qty-input" id="orderQty" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="수량">
-                <button type="button" class="qty-btn" id="orderQtyPlus" aria-label="수량 늘리기">+</button>
-              </div>
-            </div>
-            <div class="order-total" id="orderTotal" aria-live="polite">
-              <span class="order-total-formula" id="orderTotalFormula">300,000원 × 1개</span>
-              <strong class="order-total-amount" id="orderTotalAmount">= 300,000원</strong>
-            </div>
-
-            <div class="order-field">
-              <label for="orderName">이름 / 상호</label>
-              <input id="orderName" name="orderName" type="text" autocomplete="name" placeholder="홍길동 / OO지사" required>
-            </div>
-            <div class="order-field">
-              <label for="orderPhone">연락처</label>
-              <input id="orderPhone" name="orderPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required>
-            </div>
-
-            <label class="consent order-consent">
-              <input type="checkbox" id="orderConsent" name="orderConsent">
-              <span class="consent-box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l3.8 3.8L16 6.6"/></svg></span>
-              <span class="consent-text"><strong>[필수]</strong> 이용약관 및 환불규정 동의 <button type="button" class="link-btn js-modal" data-modal="modalTerms">이용약관</button> · <button type="button" class="link-btn js-modal" data-modal="modalRefund">환불규정</button></span>
-            </label>
-
-            <p class="form-error order-error" id="orderError" role="alert" hidden></p>
-            <button class="btn btn-gold btn-block order-submit" type="submit">결제 · 주문하기</button>
-          </form>
-        </aside>
       </div>
     </section>
 
@@ -402,6 +341,65 @@
       <p class="footer-copy" id="footerCopy">© 2026 래티브플랫폼.</p>
     </div>
   </footer>
+
+  <!-- ===== 모달: 프로그램 · 물품 구매 ===== -->
+  <div class="modal" id="modalPurchase" role="dialog" aria-modal="true" aria-labelledby="order-title" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card purchase-modal-card">
+      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 class="modal-title" id="order-title">프로그램 · 물품 구매</h2>
+      <form class="purchase-form" id="orderForm" novalidate>
+        <div class="order-options" id="orderOptions" role="radiogroup" aria-label="물품 선택">
+          <button type="button" class="order-opt is-active" role="radio" aria-checked="true" data-index="0" data-name="카드단말기" data-price="37600" data-unit="1대" data-max-qty="99">
+            <span class="order-opt-top">
+              <span class="order-opt-name">카드단말기</span>
+              <span class="order-opt-price">37,600원</span>
+            </span>
+            <span class="order-opt-sub">1대 · 최대 99개</span>
+          </button>
+          <button type="button" class="order-opt" role="radio" aria-checked="false" data-index="1" data-name="조끼 유니폼" data-price="35700" data-unit="1벌" data-max-qty="99">
+            <span class="order-opt-top">
+              <span class="order-opt-name">조끼 유니폼</span>
+              <span class="order-opt-price">35,700원</span>
+            </span>
+            <span class="order-opt-sub">1벌 · 최대 99개</span>
+          </button>
+        </div>
+        <p class="order-note" id="orderNote" aria-live="polite">1대 · 수량 1~99개까지 선택할 수 있습니다.</p>
+
+        <div class="order-qty-row">
+          <span class="order-qty-label" id="orderQtyLabel">수량</span>
+          <div class="qty-control" role="group" aria-labelledby="orderQtyLabel">
+            <button type="button" class="qty-btn" id="orderQtyMinus" aria-label="수량 줄이기">−</button>
+            <input class="qty-input" id="orderQty" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="수량">
+            <button type="button" class="qty-btn" id="orderQtyPlus" aria-label="수량 늘리기">+</button>
+          </div>
+        </div>
+        <div class="order-total" id="orderTotal" aria-live="polite">
+          <span class="order-total-formula" id="orderTotalFormula">37,600원 × 1개</span>
+          <strong class="order-total-amount" id="orderTotalAmount">= 37,600원</strong>
+        </div>
+
+        <div class="order-field">
+          <label for="orderName">이름 / 상호</label>
+          <input id="orderName" name="orderName" type="text" autocomplete="name" placeholder="홍길동 / OO지사" required>
+        </div>
+        <div class="order-field">
+          <label for="orderPhone">연락처</label>
+          <input id="orderPhone" name="orderPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required>
+        </div>
+
+        <label class="consent order-consent">
+          <input type="checkbox" id="orderConsent" name="orderConsent">
+          <span class="consent-box" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l3.8 3.8L16 6.6"/></svg></span>
+          <span class="consent-text"><strong>[필수]</strong> 이용약관 및 환불규정 동의 <button type="button" class="link-btn js-modal" data-modal="modalTerms">이용약관</button> · <button type="button" class="link-btn js-modal" data-modal="modalRefund">환불규정</button></span>
+        </label>
+
+        <p class="form-error order-error" id="orderError" role="alert" hidden></p>
+        <button class="btn btn-gold btn-block order-submit" type="submit">결제 · 주문하기</button>
+      </form>
+    </div>
+  </div>
 
   <!-- ===== 모달: 이용약관 ===== -->
   <div class="modal" id="modalTerms" role="dialog" aria-modal="true" aria-labelledby="modalTermsTitle" hidden>

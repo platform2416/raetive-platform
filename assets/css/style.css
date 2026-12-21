@@ -258,7 +258,7 @@ section[id] { scroll-margin-top: 60px; }
   gap: 30px;
   white-space: nowrap;
 }
-.nav a {
+.nav a, .nav-buy {
   position: relative;
   padding: 8px 0;
   font-size: 14.5px;
@@ -267,7 +267,14 @@ section[id] { scroll-margin-top: 60px; }
   letter-spacing: -0.02em;
   transition: color 0.2s ease;
 }
-.nav a::after {
+.nav-buy {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+.nav a::after, .nav-buy::after {
   content: "";
   position: absolute;
   left: 0;
@@ -280,12 +287,12 @@ section[id] { scroll-margin-top: 60px; }
   transform-origin: left;
   transition: transform 0.25s ease;
 }
-.nav a:hover { color: #ffffff; }
-.nav a:hover::after, .nav a.active::after { transform: scaleX(1); }
+.nav a:hover, .nav-buy:hover { color: #ffffff; }
+.nav a:hover::after, .nav a.active::after, .nav-buy:hover::after { transform: scaleX(1); }
 .nav a.active { color: #ffffff; }
 
-.site-header.scrolled .nav a { color: rgba(255, 255, 255, 0.82); }
-.site-header.scrolled .nav a:hover, .site-header.scrolled .nav a.active { color: #ffffff; }
+.site-header.scrolled .nav a, .site-header.scrolled .nav-buy { color: rgba(255, 255, 255, 0.82); }
+.site-header.scrolled .nav a:hover, .site-header.scrolled .nav a.active, .site-header.scrolled .nav-buy:hover { color: #ffffff; }
 .nav-short { display: none; }
 
 /* ---------- 히어로 ---------- */
@@ -342,7 +349,7 @@ section[id] { scroll-margin-top: 60px; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  /* 왼쪽 문구 영역만 어둡게, 중앙 라이더는 선명하게, 오른쪽은 주문 박스 */
+  /* 왼쪽 문구 영역만 어둡게, 중앙~오른쪽 라이더는 선명하게 */
   background:
     linear-gradient(90deg, rgba(4, 9, 26, 0.97) 0%, rgba(6, 13, 31, 0.93) 14%, rgba(6, 13, 31, 0.72) 22%, rgba(6, 13, 31, 0.3) 29%, rgba(6, 13, 31, 0.06) 35%, rgba(6, 13, 31, 0) 42%),
     linear-gradient(180deg, rgba(6, 13, 31, 0.55) 0%, transparent 16%, transparent 82%, rgba(6, 13, 31, 0.62) 100%),
@@ -355,35 +362,10 @@ section[id] { scroll-margin-top: 60px; }
 }
 .hero-copy { max-width: 600px; }
 
-/* ---------- 히어로 주문 박스 (프로그램 · 물품 구매) ---------- */
-.hero-order { width: 390px; max-width: 390px; flex: 0 0 auto; }
-#orderCard { scroll-margin-top: calc(var(--header-h) + 14px); }
-.order-card {
-  position: relative;
-  width: 100%;
-  padding: 20px 20px 18px;
-  border-radius: 20px;
-  border: 1px solid rgba(252, 211, 77, 0.34);
-  background: rgba(11, 18, 32, 0.78);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 34px 80px -30px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: #f5f9ff;
-}
-.order-card::before {
-  content: "";
-  position: absolute;
-  left: 22px; right: 22px; top: -1px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(252, 211, 77, 0.9), transparent);
-}
-.order-title {
-  font-size: 18px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.3;
-  color: #ffffff;
-}
+/* ---------- 구매·결제 모달 (프로그램 · 물품 구매) ---------- */
+.modal-card.purchase-modal-card { max-width: 460px; }
+.purchase-form { margin-top: 16px; }
+.purchase-form .order-options { margin-top: 0; }
 .order-options {
   display: grid;
   gap: 6px;
@@ -1373,7 +1355,7 @@ section[id] { scroll-margin-top: 60px; }
 
 /* ---------- 반응형 ---------- */
 @media (max-width: 1099px) {
-  /* 태블릿·모바일: 문구 → 라이더 사진 → 주문 박스 1열 */
+  /* 태블릿·모바일: 문구 → 라이더 사진 1열 */
   .hero {
     display: flex;
     flex-direction: column;
@@ -1381,7 +1363,7 @@ section[id] { scroll-margin-top: 60px; }
     min-height: 0;
     height: auto;
     max-height: none;
-    padding: calc(var(--header-h) + 22px) 0 0;
+    padding: calc(var(--header-h) + 22px) 0 30px;
     background: linear-gradient(180deg, #0a1730 0%, #060d1f 100%);
   }
   .hero-inner { display: contents; }
@@ -1404,13 +1386,6 @@ section[id] { scroll-margin-top: 60px; }
   .hero-img { object-position: 55% 55%; transform-origin: 55% 55%; }
   .hero-shade {
     background: linear-gradient(180deg, rgba(6, 13, 31, 0.92) 0%, rgba(6, 13, 31, 0) 15%, rgba(6, 13, 31, 0) 85%, rgba(6, 13, 31, 0.92) 100%);
-  }
-  .hero-order {
-    order: 3;
-    width: 100%;
-    max-width: 520px;
-    margin: 20px auto 40px;
-    padding: 0 18px;
   }
 }
 
@@ -1462,19 +1437,18 @@ section[id] { scroll-margin-top: 60px; }
   .brand-mark { width: 26px; height: 26px; border-radius: 7px; }
   .brand-name { font-size: 16px; letter-spacing: -0.05em; }
   .nav { gap: 8px; }
-  .nav a { padding: 6px 0; font-size: 10.8px; letter-spacing: -0.045em; }
+  .nav a, .nav-buy { padding: 6px 0; font-size: 10.8px; letter-spacing: -0.045em; }
   .nav-long { display: none; }
   .nav-short { display: inline; }
 
   .hero {
     align-items: stretch;
     min-height: 0;
-    padding: calc(var(--header-h) + 18px) 0 0;
+    padding: calc(var(--header-h) + 18px) 0 26px;
     background: linear-gradient(180deg, #0a1730 0%, #060d1f 100%);
   }
   .hero-copy { max-width: none; padding: 0 18px; }
   .hero-visual { height: 300px; margin-top: 18px; }
-  .hero-order { margin: 18px auto 34px; padding: 0 14px; }
   .section.section-solution { padding-top: 36px; }
   .badge { margin-bottom: 16px; padding: 6px 12px; font-size: 12px; }
   .hero h1 { font-size: clamp(1.78rem, 8.2vw, 2.35rem); line-height: 1.2; }
@@ -1535,7 +1509,7 @@ section[id] { scroll-margin-top: 60px; }
 }
 
 @media (min-width: 1100px) {
-  /* PC: 왼쪽 문구 · 가운데 라이더 · 오른쪽 주문 박스 */
+  /* PC: 왼쪽 문구 · 가운데~전체 라이더 배경 */
   .hero {
     display: block;
     min-height: 680px;
@@ -1545,16 +1519,14 @@ section[id] { scroll-margin-top: 60px; }
   }
   .hero-inner {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    column-gap: 24px;
     width: 100%;
     max-width: none;
     height: 100%;
     padding: calc(var(--header-h) + 16px) 28px 24px;
   }
   .hero-copy { grid-column: 1; max-width: 360px; width: 100%; justify-self: start; }
-  .hero-order { grid-column: 2; width: 350px; max-width: 390px; justify-self: end; }
 
   /* 어드민 hero_pos: 메인 문구 위치 */
   .hero[data-hero-pos="left-center"] .hero-copy { align-self: center; }
@@ -1566,7 +1538,7 @@ section[id] { scroll-margin-top: 60px; }
     left: 0;
     right: 0;
     bottom: 24px;
-    width: min(600px, calc(100vw - 820px));
+    width: min(600px, calc(100vw - 96px));
     max-width: 600px;
     margin: 0 auto;
     text-align: center;
@@ -1577,15 +1549,13 @@ section[id] { scroll-margin-top: 60px; }
 @media (min-width: 1680px) {
   .hero-inner { padding: calc(var(--header-h) + 20px) 48px 28px; }
   .hero-copy { max-width: 440px; }
-  .hero-order { width: 390px; }
-  .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(600px, calc(100vw - 940px)); max-width: 600px; }
+  .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(600px, calc(100vw - 120px)); max-width: 600px; }
 }
 
 @media (min-width: 1100px) and (max-width: 1339px) {
-  .hero-inner { padding: calc(var(--header-h) + 16px) 22px 24px; column-gap: 18px; }
+  .hero-inner { padding: calc(var(--header-h) + 16px) 22px 24px; }
   .hero-copy { max-width: 320px; }
-  .hero-order { width: 320px; }
-  .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(560px, calc(100vw - 760px)); max-width: 560px; }
+  .hero[data-hero-pos="center-bottom"] .hero-copy { width: min(560px, calc(100vw - 64px)); max-width: 560px; }
 }
 
 @media (max-width: 380px) {
@@ -1593,7 +1563,7 @@ section[id] { scroll-margin-top: 60px; }
   .brand-mark { width: 24px; height: 24px; }
   .brand-name { font-size: 14.5px; }
   .nav { gap: 6px; }
-  .nav a { font-size: 10.2px; }
+  .nav a, .nav-buy { font-size: 10.2px; }
   .download-card { padding: 20px 14px; }
   .download-card h3 { margin-bottom: 14px; }
   .download-card .btn { font-size: 11.4px; padding: 10px 4px; }

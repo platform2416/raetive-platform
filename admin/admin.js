@@ -63,15 +63,15 @@
 
   var orderItemsList = $("#orderItemsList");
   var orderItemsEmpty = $("#orderItemsEmpty");
+  var oEnabled = $("#oEnabled");
   var addOrderItemBtn = $("#addOrderItemBtn");
   var orderItemsFixBtn = $("#orderItemsFixBtn");
   var orderItemsSaveBtn = $("#orderItemsSaveBtn");
   var orderItemsMsg = $("#orderItemsMsg");
 
-  var DEFAULT_ORDER_ITEMS = [
-    { name: "지사 운영 프로그램", price: 300000, unit: "월 구독", max_qty: 99, visible: true },
-    { name: "가맹점 POS 연동", price: 100000, unit: "1대당", max_qty: 99, visible: true },
-    { name: "맞춤형 구축·PG 신청", price: 500000, unit: "1회 구축", max_qty: 1, visible: true }
+  var ORDER_DEFAULT_ITEMS = [
+    { name: "카드단말기", price: 37600, unit: "1대", max_qty: 99, visible: true },
+    { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
   ];
   var orderItems = [];
 
@@ -456,7 +456,7 @@
     }
   }
 
-  /* ---------- 첫 화면 구매 물품·금액 관리(site_settings.order_items_json) ---------- */
+  /* ---------- 구매 메뉴·물품·금액 관리(site_settings.order_items_json · order_enabled) ---------- */
   function normalizeOrderItem(raw) {
     if (!raw || typeof raw !== "object") return null;
     var name = String(raw.name == null ? "" : raw.name).trim();
@@ -473,12 +473,16 @@
   }
 
   function cloneDefaultOrderItems() {
-    return DEFAULT_ORDER_ITEMS.map(function (it) {
+    return ORDER_DEFAULT_ITEMS.map(function (it) {
       return { name: it.name, price: it.price, unit: it.unit, max_qty: it.max_qty, visible: it.visible };
     });
   }
 
   function fillOrderItems(map) {
+    if (oEnabled) {
+      var off = map && String(map.order_enabled == null ? "" : map.order_enabled).trim().toLowerCase() === "false";
+      oEnabled.checked = !off;
+    }
     if (!orderItemsList) return;
     var list = null;
     if (map && map.order_items_json != null && String(map.order_items_json).trim() !== "") {
@@ -520,10 +524,10 @@
     item.appendChild(head);
 
     var row1 = el("div", "grid-2");
-    var nameInput = makeInput("input", "name", it.name, "예: 지사 운영 프로그램");
+    var nameInput = makeInput("input", "name", it.name, "예: 카드단말기");
     row1.appendChild(fieldWrap("물품명", nameInput));
 
-    var priceInput = makeInput("input", "price", it.price == null ? 0 : it.price, "예: 300000");
+    var priceInput = makeInput("input", "price", it.price == null ? 0 : it.price, "예: 37600");
     priceInput.type = "number";
     priceInput.setAttribute("inputmode", "numeric");
     priceInput.setAttribute("min", "0");
@@ -534,7 +538,7 @@
     item.appendChild(row1);
 
     var row2 = el("div", "grid-2");
-    var unitInput = makeInput("input", "unit", it.unit, "예: 월 구독 / 1대당");
+    var unitInput = makeInput("input", "unit", it.unit, "예: 1대 / 1벌");
     row2.appendChild(fieldWrap("단위 · 짧은 설명", unitInput));
 
     var maxInput = makeInput("input", "max_qty", it.max_qty == null ? 99 : it.max_qty, "99");
@@ -627,7 +631,10 @@
       }
       var items = res.items;
       var now = new Date().toISOString();
-      var rows = [{ key: "order_items_json", value: JSON.stringify(items), updated_at: now }];
+      var rows = [
+        { key: "order_items_json", value: JSON.stringify(items), updated_at: now },
+        { key: "order_enabled", value: (oEnabled && oEnabled.checked) ? "true" : "false", updated_at: now }
+      ];
       setBusy(orderItemsSaveBtn, true);
       setMsg(orderItemsMsg, "저장 중…", "");
       sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (r) {
@@ -640,7 +647,7 @@
         orderItems = items;
         renderOrderItems();
         setMsg(orderItemsMsg, "저장했습니다.", "ok");
-        toast("구매 물품·금액을 저장했습니다.");
+        toast("구매 메뉴·물품·금액을 저장했습니다.");
       }, function (err) {
         setBusy(orderItemsSaveBtn, false);
         setMsg(orderItemsMsg, "저장 실패: " + translateAuthError(err), "error");

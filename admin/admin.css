@@ -653,8 +653,10 @@ button { font-family: inherit; cursor: pointer; }
 
 .sub-block-head { margin-bottom: 14px; }
 
-/* ---------- 첫 화면 구매 물품·금액 관리 ---------- */
+/* ---------- 구매 메뉴·물품·금액 관리 ---------- */
 .order-items-wrap { padding: 0 26px 24px; }
+.order-items-toggle { margin-bottom: 16px; }
+.order-items-toggle .field-hint { margin-top: 6px; }
 .order-items-actions { margin-top: 14px; }
 
 @media (max-width: 640px) {

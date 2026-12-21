@@ -150,19 +150,26 @@
         </div>
       </section>
 
-      <!-- 3. ①-2 첫 화면 구매 물품·금액 관리 -->
+      <!-- 3. ①-2 구매 메뉴·물품·금액 관리 -->
       <section class="panel acc-panel" data-admin-section="order-items" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accOrderItemsBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 3 · 첫 화면 구매 물품</span>
-            <span class="acc-title" role="heading" aria-level="2">①-2 첫 화면 구매 물품·금액 관리</span>
+            <span class="panel-eyebrow">홈페이지 순서 3 · 구매 메뉴·물품</span>
+            <span class="acc-title" role="heading" aria-level="2">①-2 구매 물품·금액 관리</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
         <div class="acc-body" id="accOrderItemsBody">
           <div class="acc-body-inner">
-            <p class="panel-desc">홈페이지 첫 화면 주문 박스에 보이는 물품과 단가·최대 수량입니다. 노출을 켠 물품만 표시되며, 저장하면 홈페이지에 바로 반영됩니다.</p>
+            <p class="panel-desc">상단 ‘구매’ 메뉴로 여는 구매·결제 모달에 보이는 물품과 단가·최대 수량입니다. 노출을 켠 물품만 표시되며, 저장하면 홈페이지에 바로 반영됩니다.</p>
             <div class="order-items-wrap" aria-labelledby="orderItemsTitle">
+              <div class="field order-items-toggle">
+                <label class="switch" for="oEnabled">
+                  <input type="checkbox" id="oEnabled" checked>
+                  <span>상단 '구매' 메뉴 노출 (ON/OFF)</span>
+                </label>
+                <p class="field-hint">끄고 저장하면 홈페이지 상단 메뉴에서 ‘구매’가 숨겨집니다.</p>
+              </div>
               <div class="panel-head panel-head-row sub-block-head">
                 <div>
                   <p class="form-group-title" id="orderItemsTitle">구매 물품 목록</p>

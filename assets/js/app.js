@@ -327,6 +327,7 @@
         if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
         if (map.contact_tel) applyTel(map.contact_tel);
         if (has("kakao_url")) applyKakao(map.kakao_url);
+        if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
         applyHeroPos(map.hero_pos);
         applyAlignments(map.news_align, map.cards_align);
         applySolution(map);
@@ -820,25 +821,30 @@
     };
   }
 
-  /* ---------- 모달 ---------- */
-  var lastFocus = null;
+  /* ---------- 모달 (겹쳐 열리면 나중에 연 모달이 위) ---------- */
+  var focusStack = [];
+  function topOpenModal() {
+    var open = $all(".modal").filter(function (m) { return !m.hidden; });
+    return open.length ? open[open.length - 1] : null;
+  }
   function openModal(id) {
     var modal = document.getElementById(id);
-    if (!modal) return;
-    lastFocus = document.activeElement;
+    if (!modal || !modal.hidden) return;
+    focusStack.push(document.activeElement);
     modal.hidden = false;
     document.body.classList.add("no-scroll");
     var closeBtn = $(".modal-close", modal);
     if (closeBtn) closeBtn.focus({ preventScroll: true });
   }
   function closeModal(modal) {
-    if (!modal) return;
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
+    var prev = focusStack.pop();
     if (!$all(".modal").some(function (m) { return !m.hidden; })) {
       document.body.classList.remove("no-scroll");
     }
-    if (lastFocus && typeof lastFocus.focus === "function") {
-      lastFocus.focus({ preventScroll: true });
+    if (prev && typeof prev.focus === "function" && document.contains(prev)) {
+      prev.focus({ preventScroll: true });
     }
   }
 
@@ -868,12 +874,12 @@
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") {
-      var open = $all(".modal").filter(function (m) { return !m.hidden; })[0];
+      var open = topOpenModal();
       if (open) closeModal(open);
       return;
     }
     if (e.key === "Tab") {
-      var current = $all(".modal").filter(function (m) { return !m.hidden; })[0];
+      var current = topOpenModal();
       if (!current) return;
       var focusable = $all("a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex='-1'])", current)
         .filter(function (el) { return el.offsetParent !== null; });
@@ -968,13 +974,20 @@
     });
   }
 
-  /* ---------- 히어로 주문 박스 (프로그램 · 물품 구매) ---------- */
-  var DEFAULT_ORDER_ITEMS = [
-    { name: "지사 운영 프로그램", price: 300000, unit: "월 구독", max_qty: 99, visible: true },
-    { name: "가맹점 POS 연동", price: 100000, unit: "1대당", max_qty: 99, visible: true },
-    { name: "맞춤형 구축·PG 신청", price: 500000, unit: "1회 구축", max_qty: 1, visible: true }
+  /* ---------- 상단 '구매' 메뉴 노출(어드민 order_enabled) ---------- */
+  function applyOrderEnabled(raw) {
+    var btn = document.getElementById("navBuyBtn");
+    if (!btn) return;
+    /* 'false'일 때만 숨김, 기본('true'·값 없음)은 노출 */
+    btn.hidden = String(raw == null ? "" : raw).trim().toLowerCase() === "false";
+  }
+
+  /* ---------- 구매·결제 모달 주문 (프로그램 · 물품 구매) ---------- */
+  var ORDER_DEFAULT_ITEMS = [
+    { name: "카드단말기", price: 37600, unit: "1대", max_qty: 99, visible: true },
+    { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
   ];
-  var orderItems = DEFAULT_ORDER_ITEMS.slice();
+  var orderItems = ORDER_DEFAULT_ITEMS.slice();
   var visibleOrderItems = [];
   var selectedOrderIndex = 0;
   var orderQty = 1;
@@ -1014,13 +1027,13 @@
     var orderSms = $("#orderSms");
 
     var currentOrderItem = function () {
-      return visibleOrderItems[selectedOrderIndex] || visibleOrderItems[0] || DEFAULT_ORDER_ITEMS[0];
+      return visibleOrderItems[selectedOrderIndex] || visibleOrderItems[0] || ORDER_DEFAULT_ITEMS[0];
     };
 
     var renderOrderOptions = function () {
       if (!orderOptionsEl) return;
       var shown = orderItems.filter(function (it) { return it && it.visible !== false; });
-      if (!shown.length) shown = DEFAULT_ORDER_ITEMS.slice();
+      if (!shown.length) shown = ORDER_DEFAULT_ITEMS.slice();
       visibleOrderItems = shown;
       if (selectedOrderIndex >= shown.length || selectedOrderIndex < 0) selectedOrderIndex = 0;
       while (orderOptionsEl.firstChild) orderOptionsEl.removeChild(orderOptionsEl.firstChild);
