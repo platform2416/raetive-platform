@@ -83,6 +83,24 @@
   var featureItemsSaveBtnTop = $("#featureItemsSaveBtnTop");
   var featureItemsMsg = $("#featureItemsMsg");
 
+  var networkForm = $("#networkForm");
+  var networkMsg = $("#networkMsg");
+  var networkSaveBtn = $("#networkSaveBtn");
+  var networkFixBtn = $("#networkFixBtn");
+  var networkStatsList = $("#networkStatsList");
+  var networkStatsEmpty = $("#networkStatsEmpty");
+  var addNetworkStatBtn = $("#addNetworkStatBtn");
+  var networkRegionsList = $("#networkRegionsList");
+  var networkRegionsEmpty = $("#networkRegionsEmpty");
+  var addNetworkRegionBtn = $("#addNetworkRegionBtn");
+  var networkCitiesList = $("#networkCitiesList");
+  var networkCitiesEmpty = $("#networkCitiesEmpty");
+  var addNetworkCityBtn = $("#addNetworkCityBtn");
+  var sPartners = $("#sPartners");
+  var networkStats = [];
+  var networkRegions = [];
+  var networkCities = [];
+
   var ORDER_DEFAULT_ITEMS = [
     { name: "카드단말기", price: 37600, unit: "1대", max_qty: 99, visible: true },
     { name: "조끼 유니폼", price: 35700, unit: "1벌", max_qty: 99, visible: true }
@@ -104,6 +122,9 @@
     sol_3_desc: "한눈에 들어오는 콜 수락, 최적 동선 안내, 투명한 완료콜 실시간 수익 정산으로 땀의 가치를 지킵니다.",
     sol_3_tags: "간편 콜 수락, 최적 동선 안내, 실시간 수익 정산",
     news_badge: "플랫폼 기준",
+    network_badge: "전국 네트워크",
+    network_title: "전국을 촘촘히 잇는 배송 네트워크",
+    network_sub: "수도권부터 제주까지 — 래티브 지사·가맹점이 전국 어디서나 함께합니다.",
     download_badge: "다운로드",
     download_title: "프로그램 다운로드",
     contact_badge: "문의",
@@ -427,6 +448,7 @@
       fillFooter(map);
       fillOrderItems(map);
       fillCardDates(map);
+      fillNetwork(map);
     }, function (err) {
       toast("설정을 불러오지 못했습니다. " + translateAuthError(err), true);
     });
@@ -905,6 +927,287 @@
       toast("저장에 실패했습니다.", true);
     });
   });
+
+  /* ---------- 전국 네트워크 · 파트너 띠 (network_* · partners_json) ---------- */
+  function parseJsonArraySetting(raw) {
+    if (raw == null) return [];
+    var parsed = raw;
+    if (typeof raw === "string") {
+      if (raw.trim() === "") return [];
+      try { parsed = JSON.parse(raw); } catch (err) { return []; }
+    }
+    return Array.isArray(parsed) ? parsed : [];
+  }
+
+  function normalizeNetworkStat(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var value = String(raw.value == null ? "" : raw.value).trim();
+    var label = String(raw.label == null ? "" : raw.label).trim();
+    if (!value && !label) return null;
+    return { value: value, label: label };
+  }
+
+  function normalizeNetworkRegion(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name = String(raw.name == null ? "" : raw.name).trim();
+    var count = String(raw.count == null ? "" : raw.count).trim();
+    if (!name && !count) return null;
+    return { name: name, count: count };
+  }
+
+  function normalizeNetworkCity(raw) {
+    if (raw && typeof raw === "object") raw = raw.name;
+    return String(raw == null ? "" : raw).trim();
+  }
+
+  function fillNetwork(map) {
+    networkStats = parseJsonArraySetting(map && map.network_stats_json)
+      .map(normalizeNetworkStat).filter(function (x) { return !!x; });
+    networkRegions = parseJsonArraySetting(map && map.network_regions_json)
+      .map(normalizeNetworkRegion).filter(function (x) { return !!x; });
+    networkCities = parseJsonArraySetting(map && map.network_cities_json)
+      .map(normalizeNetworkCity).filter(Boolean);
+    if (sPartners) {
+      sPartners.value = parseJsonArraySetting(map && map.partners_json)
+        .map(normalizeNetworkCity).filter(Boolean).join("\n");
+    }
+    renderNetworkStats();
+    renderNetworkRegions();
+    renderNetworkCities();
+  }
+
+  function renderNetworkStats() {
+    if (!networkStatsList) return;
+    while (networkStatsList.firstChild) networkStatsList.removeChild(networkStatsList.firstChild);
+    if (networkStatsEmpty) networkStatsEmpty.hidden = networkStats.length > 0;
+    networkStats.forEach(function (s, idx) { networkStatsList.appendChild(buildNetworkStat(s, idx)); });
+  }
+
+  function buildNetworkStat(stat, idx) {
+    var item = el("article", "card-item network-item");
+    item.setAttribute("data-network-stat", "1");
+    var head = el("div", "card-item-head");
+    head.appendChild(el("span", "card-id", "숫자 배지 " + (idx + 1)));
+    item.appendChild(head);
+
+    var row = el("div", "network-row");
+    row.appendChild(fieldWrap("값", makeInput("input", "value", stat.value, "예: 400+")));
+    row.appendChild(fieldWrap("설명", makeInput("input", "label", stat.label, "예: 배송 대리점")));
+    var delWrap = el("div", "network-del-wrap");
+    var delBtn = el("button", "abtn abtn-danger network-del-btn", "삭제");
+    delBtn.type = "button";
+    delBtn.setAttribute("data-field", "delete");
+    delWrap.appendChild(delBtn);
+    row.appendChild(delWrap);
+    item.appendChild(row);
+
+    delBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      if (!window.confirm("숫자 배지 " + (idx + 1) + "을(를) 삭제할까요?\n[저장]을 눌러야 홈페이지에 반영됩니다.")) return;
+      var cur = readNetworkStats();
+      cur.splice(idx, 1);
+      networkStats = cur;
+      renderNetworkStats();
+      setMsg(networkMsg, "삭제했습니다. [저장]을 눌러 반영해 주세요.", "");
+    });
+    return item;
+  }
+
+  function readNetworkStats() {
+    if (!networkStatsList) return [];
+    return $all("[data-network-stat]", networkStatsList).map(function (itemEl) {
+      var v = readField(itemEl, "value");
+      var l = readField(itemEl, "label");
+      return { value: v ? v.value.trim() : "", label: l ? l.value.trim() : "" };
+    });
+  }
+
+  function renderNetworkRegions() {
+    if (!networkRegionsList) return;
+    while (networkRegionsList.firstChild) networkRegionsList.removeChild(networkRegionsList.firstChild);
+    if (networkRegionsEmpty) networkRegionsEmpty.hidden = networkRegions.length > 0;
+    networkRegions.forEach(function (r, idx) { networkRegionsList.appendChild(buildNetworkRegion(r, idx)); });
+  }
+
+  function buildNetworkRegion(region, idx) {
+    var item = el("article", "card-item network-item");
+    item.setAttribute("data-network-region", "1");
+    var head = el("div", "card-item-head");
+    head.appendChild(el("span", "card-id", "지역 " + (idx + 1)));
+    item.appendChild(head);
+
+    var row = el("div", "network-row");
+    row.appendChild(fieldWrap("지역명", makeInput("input", "name", region.name, "예: 경기")));
+    row.appendChild(fieldWrap("수치", makeInput("input", "count", region.count, "예: 1,900+")));
+    var delWrap = el("div", "network-del-wrap");
+    var delBtn = el("button", "abtn abtn-danger network-del-btn", "삭제");
+    delBtn.type = "button";
+    delBtn.setAttribute("data-field", "delete");
+    delWrap.appendChild(delBtn);
+    row.appendChild(delWrap);
+    item.appendChild(row);
+
+    delBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      if (!window.confirm("지역 " + (idx + 1) + "을(를) 삭제할까요?\n[저장]을 눌러야 홈페이지에 반영됩니다.")) return;
+      var cur = readNetworkRegions();
+      cur.splice(idx, 1);
+      networkRegions = cur;
+      renderNetworkRegions();
+      setMsg(networkMsg, "삭제했습니다. [저장]을 눌러 반영해 주세요.", "");
+    });
+    return item;
+  }
+
+  function readNetworkRegions() {
+    if (!networkRegionsList) return [];
+    return $all("[data-network-region]", networkRegionsList).map(function (itemEl) {
+      var n = readField(itemEl, "name");
+      var c = readField(itemEl, "count");
+      return { name: n ? n.value.trim() : "", count: c ? c.value.trim() : "" };
+    });
+  }
+
+  function renderNetworkCities() {
+    if (!networkCitiesList) return;
+    while (networkCitiesList.firstChild) networkCitiesList.removeChild(networkCitiesList.firstChild);
+    if (networkCitiesEmpty) networkCitiesEmpty.hidden = networkCities.length > 0;
+    networkCities.forEach(function (c, idx) {
+      var chip = el("div", "city-chip");
+      chip.setAttribute("data-network-city", "1");
+      var input = document.createElement("input");
+      input.type = "text";
+      input.setAttribute("data-field", "name");
+      input.setAttribute("spellcheck", "false");
+      input.setAttribute("autocapitalize", "off");
+      input.setAttribute("autocorrect", "off");
+      input.setAttribute("aria-label", "도시 " + (idx + 1) + " 이름");
+      input.placeholder = "예: 서울";
+      input.value = c;
+      var delBtn = el("button", "city-chip-del", "×");
+      delBtn.type = "button";
+      delBtn.setAttribute("aria-label", "도시 " + (idx + 1) + " 삭제");
+      delBtn.addEventListener("click", function () {
+        if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+        var cur = readNetworkCities();
+        cur.splice(idx, 1);
+        networkCities = cur;
+        renderNetworkCities();
+        setMsg(networkMsg, "삭제했습니다. [저장]을 눌러 반영해 주세요.", "");
+      });
+      chip.appendChild(input);
+      chip.appendChild(delBtn);
+      networkCitiesList.appendChild(chip);
+    });
+  }
+
+  function readNetworkCities() {
+    if (!networkCitiesList) return [];
+    return $all("[data-network-city]", networkCitiesList).map(function (chip) {
+      var input = readField(chip, "name");
+      return input ? input.value.trim() : "";
+    });
+  }
+
+  if (addNetworkStatBtn) {
+    addNetworkStatBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var cur = readNetworkStats();
+      cur.push({ value: "", label: "" });
+      networkStats = cur;
+      renderNetworkStats();
+      var rows = $all("[data-network-stat]", networkStatsList);
+      var last = rows[rows.length - 1];
+      if (last) {
+        var v = readField(last, "value");
+        if (v) v.focus();
+        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setMsg(networkMsg, "숫자 배지를 추가했습니다. 내용을 입력하고 [저장]을 눌러 주세요.", "");
+    });
+  }
+
+  if (addNetworkRegionBtn) {
+    addNetworkRegionBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var cur = readNetworkRegions();
+      cur.push({ name: "", count: "" });
+      networkRegions = cur;
+      renderNetworkRegions();
+      var rows = $all("[data-network-region]", networkRegionsList);
+      var last = rows[rows.length - 1];
+      if (last) {
+        var n = readField(last, "name");
+        if (n) n.focus();
+        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      setMsg(networkMsg, "지역을 추가했습니다. 내용을 입력하고 [저장]을 눌러 주세요.", "");
+    });
+  }
+
+  if (addNetworkCityBtn) {
+    addNetworkCityBtn.addEventListener("click", function () {
+      if (!currentSession) { toast("로그인이 필요합니다.", true); return; }
+      var cur = readNetworkCities();
+      cur.push("");
+      networkCities = cur;
+      renderNetworkCities();
+      var inputs = $all("[data-network-city] input[data-field='name']", networkCitiesList);
+      var last = inputs[inputs.length - 1];
+      if (last) {
+        last.focus();
+        if (last.scrollIntoView) last.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      }
+      setMsg(networkMsg, "도시를 추가했습니다. 이름을 입력하고 [저장]을 눌러 주세요.", "");
+    });
+  }
+
+  if (networkForm) {
+    networkForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentSession) { setMsg(networkMsg, "로그인이 필요합니다.", "error"); return; }
+      var now = new Date().toISOString();
+      var rows = $all("[data-setting]", networkForm).map(function (input) {
+        return { key: input.getAttribute("data-setting"), value: input.value.trim(), updated_at: now };
+      });
+      var stats = readNetworkStats().filter(function (s) { return s.value || s.label; });
+      var regions = readNetworkRegions().filter(function (r) { return r.name || r.count; });
+      var cities = readNetworkCities().filter(Boolean);
+      var partners = (sPartners ? sPartners.value : "").split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      rows.push({ key: "network_stats_json", value: JSON.stringify(stats), updated_at: now });
+      rows.push({ key: "network_regions_json", value: JSON.stringify(regions), updated_at: now });
+      rows.push({ key: "network_cities_json", value: JSON.stringify(cities), updated_at: now });
+      rows.push({ key: "partners_json", value: JSON.stringify(partners), updated_at: now });
+      setBusy(networkSaveBtn, true);
+      setMsg(networkMsg, "저장 중…", "");
+      sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
+        setBusy(networkSaveBtn, false);
+        if (res.error) {
+          setMsg(networkMsg, "저장 실패: " + translateAuthError(res.error), "error");
+          toast("전국 네트워크 저장에 실패했습니다.", true);
+          return;
+        }
+        networkStats = stats;
+        networkRegions = regions;
+        networkCities = cities;
+        renderNetworkStats();
+        renderNetworkRegions();
+        renderNetworkCities();
+        if (sPartners) sPartners.value = partners.join("\n");
+        setMsg(networkMsg, "저장했습니다.", "ok");
+        toast("전국 네트워크·파트너 설정을 저장했습니다.");
+      }, function (err) {
+        setBusy(networkSaveBtn, false);
+        setMsg(networkMsg, "저장 실패: " + translateAuthError(err), "error");
+        toast("전국 네트워크 저장에 실패했습니다.", true);
+      });
+    });
+    if (networkFixBtn) {
+      networkFixBtn.addEventListener("click", function () {
+        fixSpellingIn(networkForm, networkForm);
+      });
+    }
+  }
 
   /* ---------- 각 설정 섹션 폼 저장(자기 섹션의 [data-setting]만 upsert) ---------- */
   settingsForms.forEach(function (form) {

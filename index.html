@@ -24,7 +24,7 @@
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=24">
+  <link rel="stylesheet" href="assets/css/style.css?v=25">
 </head>
 <body id="top">
 
@@ -51,8 +51,8 @@
     <section class="hero" id="hero" data-hero-pos="left-center" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame" id="heroFrame">
-          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=24" tabindex="-1">
-            <source src="assets/video/hero-story.mp4?v=24" type="video/mp4">
+          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=25" tabindex="-1">
+            <source src="assets/video/hero-story.mp4?v=25" type="video/mp4">
           </video>
         </div>
         <span class="hero-shade"></span>
@@ -64,6 +64,16 @@
           <p class="badge hero-anim" id="heroBadge" style="--i:0"><span class="badge-dot" aria-hidden="true"></span><span id="heroBadgeText">전국 배달대행 플랫폼</span></p>
           <h1 id="hero-title" class="hero-anim" style="--i:1">어디서나 빠르고 확실한 배달,<br><span class="grad-text">래티브플랫폼</span></h1>
           <p class="hero-lead hero-anim" id="hero-sub" style="--i:2">실시간 배차와 투명한 정산부터 POS·주문앱 연동까지. 지사장·사장님·라이더 모두에게 가장 편한 배달대행 플랫폼입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 파트너·고객사 띠 (한 줄 마퀴 · 목록이 있을 때만 표시) ===== -->
+    <section class="partners" id="partners" aria-label="함께하는 파트너" hidden>
+      <div class="container partners-inner">
+        <span class="partners-label" id="partnersTitle" data-setting="partners_title">함께하는 파트너</span>
+        <div class="partners-viewport">
+          <div class="partners-track" id="partnersTrack"></div>
         </div>
       </div>
     </section>
@@ -206,6 +216,37 @@
           </button>
 
           <div class="news-dots" id="newsDots" role="tablist" aria-label="기준 카드 슬라이드 위치"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 전국 네트워크 ===== -->
+    <section class="section section-network" id="network" aria-labelledby="network-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" id="networkBadge" data-setting="network_badge">전국 네트워크</span>
+          <h2 id="network-title" data-setting="network_title">전국을 촘촘히 잇는 배송 네트워크</h2>
+          <p class="section-sub" id="network-sub" data-setting="network_sub">수도권부터 제주까지 — 래티브 지사·가맹점이 전국 어디서나 함께합니다.</p>
+        </div>
+
+        <div class="network-body reveal" id="networkBody" hidden>
+          <ul class="network-stats" id="networkStats" aria-label="주요 현황" hidden></ul>
+
+          <div class="network-panels" id="networkPanels">
+            <article class="network-card network-regions-card" id="networkRegionsCard" hidden>
+              <h3 class="network-card-title">지역별 라이더 분포</h3>
+              <ul class="network-bars" id="networkRegions"></ul>
+            </article>
+
+            <article class="network-card network-cities-card" id="networkCitiesCard" hidden>
+              <h3 class="network-card-title">운영 거점</h3>
+              <ul class="network-chips" id="networkCities"></ul>
+            </article>
+          </div>
+
+          <div class="network-cta">
+            <a class="btn btn-outline network-cta-btn" href="#contact">지사·가맹점 문의</a>
+          </div>
         </div>
       </div>
     </section>
@@ -568,7 +609,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=24" defer></script>
-  <script src="assets/js/app.js?v=24" defer></script>
+  <script src="assets/js/config.js?v=25" defer></script>
+  <script src="assets/js/app.js?v=25" defer></script>
 </body>
 </html>

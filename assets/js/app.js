@@ -432,6 +432,168 @@
     }
   }
 
+  /* ---------- 어드민 설정 반영: 파트너·고객사 띠(마퀴) ---------- */
+  function parseJsonList(raw) {
+    if (raw == null) return [];
+    if (Array.isArray(raw)) return raw;
+    var s = String(raw).trim();
+    if (!s) return [];
+    try {
+      var parsed = JSON.parse(s);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) { return []; }
+  }
+
+  function applyPartners(map) {
+    var section = document.getElementById("partners");
+    var track = document.getElementById("partnersTrack");
+    if (!section || !track) return;
+    var names = parseJsonList(map && map.partners_json).map(function (n) {
+      if (n && typeof n === "object") n = n.name;
+      return String(n == null ? "" : n).trim();
+    }).filter(Boolean);
+    while (track.firstChild) track.removeChild(track.firstChild);
+    if (!names.length) {
+      section.hidden = true;
+      track.style.animationDuration = "";
+      return;
+    }
+    function buildCopy(dup) {
+      var ul = document.createElement("ul");
+      ul.className = "partners-list";
+      if (dup) ul.setAttribute("aria-hidden", "true");
+      names.forEach(function (name) {
+        var li = document.createElement("li");
+        li.className = "partner-name";
+        li.textContent = name;
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    /* 같은 목록 2벌을 이어 붙여 -50% 이동이 끊김 없이 반복되게 한다 */
+    track.appendChild(buildCopy(false));
+    track.appendChild(buildCopy(true));
+    track.style.animationDuration = Math.max(16, names.length * 3.2).toFixed(1) + "s";
+    section.hidden = false;
+  }
+
+  /* ---------- 어드민 설정 반영: 전국 네트워크 ---------- */
+  function networkCountNumber(count) {
+    var s = String(count == null ? "" : count).replace(/,/g, "");
+    var m = s.match(/\d+(?:\.\d+)?/);
+    if (!m) return 0;
+    var n = parseFloat(m[0]);
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function applyNetwork(map) {
+    var body = document.getElementById("networkBody");
+    if (!body) return;
+    var statsEl = document.getElementById("networkStats");
+    var regionsCard = document.getElementById("networkRegionsCard");
+    var regionsEl = document.getElementById("networkRegions");
+    var citiesCard = document.getElementById("networkCitiesCard");
+    var citiesEl = document.getElementById("networkCities");
+    var panels = document.getElementById("networkPanels");
+
+    function clear(el) { while (el && el.firstChild) el.removeChild(el.firstChild); }
+
+    var stats = parseJsonList(map && map.network_stats_json).map(function (it) {
+      if (!it || typeof it !== "object") return null;
+      var value = String(it.value == null ? "" : it.value).trim();
+      var label = String(it.label == null ? "" : it.label).trim();
+      if (!value && !label) return null;
+      return { value: value, label: label };
+    }).filter(Boolean);
+
+    var regions = parseJsonList(map && map.network_regions_json).map(function (it) {
+      if (!it || typeof it !== "object") return null;
+      var name = String(it.name == null ? "" : it.name).trim();
+      var count = String(it.count == null ? "" : it.count).trim();
+      if (!name && !count) return null;
+      return { name: name, count: count };
+    }).filter(Boolean);
+
+    var cities = parseJsonList(map && map.network_cities_json).map(function (c) {
+      if (c && typeof c === "object") c = c.name;
+      return String(c == null ? "" : c).trim();
+    }).filter(Boolean);
+
+    /* 숫자 배지 */
+    if (statsEl) {
+      clear(statsEl);
+      statsEl.hidden = !stats.length;
+      stats.forEach(function (s) {
+        var li = document.createElement("li");
+        li.className = "network-stat";
+        if (s.value) {
+          var v = document.createElement("strong");
+          v.className = "network-stat-value";
+          v.textContent = s.value;
+          li.appendChild(v);
+        }
+        if (s.label) {
+          var l = document.createElement("span");
+          l.className = "network-stat-label";
+          l.textContent = s.label;
+          li.appendChild(l);
+        }
+        statsEl.appendChild(li);
+      });
+    }
+
+    /* 지역별 분포 가로 바: 숫자 부분을 읽어 최대값 대비 비율로 길이 계산 */
+    var maxNum = 0;
+    regions.forEach(function (r) { var n = networkCountNumber(r.count); if (n > maxNum) maxNum = n; });
+    if (regionsCard && regionsEl) {
+      clear(regionsEl);
+      regionsCard.hidden = !regions.length;
+      regions.forEach(function (r) {
+        var li = document.createElement("li");
+        li.className = "network-bar-row";
+        var nm = document.createElement("span");
+        nm.className = "network-bar-name";
+        nm.textContent = r.name || "-";
+        var track = document.createElement("span");
+        track.className = "network-bar-track";
+        var fill = document.createElement("span");
+        fill.className = "network-bar-fill";
+        var n = networkCountNumber(r.count);
+        var pct = (n > 0 && maxNum > 0) ? Math.max(6, Math.round((n / maxNum) * 1000) / 10) : 6;
+        if (pct > 100) pct = 100;
+        fill.style.width = pct + "%";
+        track.appendChild(fill);
+        var val = document.createElement("span");
+        val.className = "network-bar-count";
+        val.textContent = r.count;
+        li.appendChild(nm);
+        li.appendChild(track);
+        li.appendChild(val);
+        regionsEl.appendChild(li);
+      });
+    }
+
+    /* 운영 거점 도시 칩 */
+    if (citiesCard && citiesEl) {
+      clear(citiesEl);
+      citiesCard.hidden = !cities.length;
+      cities.forEach(function (c) {
+        var li = document.createElement("li");
+        li.className = "network-chip";
+        li.textContent = c;
+        citiesEl.appendChild(li);
+      });
+    }
+
+    var visibleCards = (regions.length ? 1 : 0) + (cities.length ? 1 : 0);
+    if (panels) panels.classList.toggle("is-single", visibleCards === 1);
+
+    /* 목록이 전부 비어 있으면 본문 전체를 숨겨 빈 박스가 남지 않게 한다 */
+    var any = stats.length > 0 || regions.length > 0 || cities.length > 0;
+    body.hidden = !any;
+    if (any) body.classList.add("in");
+  }
+
   /* ---------- 공지 팝업: '오늘 하루 안 열기'(Asia/Seoul 날짜 기준) ---------- */
   var NOTICE_HIDE_KEY = "raetive_notice_hide_date";
   var applyOrderItems = function () {};
@@ -542,7 +704,13 @@
     if (has("order_enabled")) applyOrderEnabled(map.order_enabled);
     applyHeroPos(map.hero_pos);
     applyAlignments(map.news_align, map.cards_align);
+    if (has("network_badge")) setBadgeText("networkBadge", map.network_badge);
+    if (has("network_title")) setSettingMultiline("network_title", map.network_title);
+    if (has("network_sub")) setSettingMultiline("network_sub", map.network_sub);
+    if (has("partners_title")) setSettingMultiline("partners_title", map.partners_title);
     applySolution(map);
+    applyNetwork(map);
+    applyPartners(map);
     renderFooterBiz(map);
     if (!(opts && opts.skipNotice)) applyNotice(map);
     applyOrderItems(map);

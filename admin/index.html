@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=24">
+  <link rel="stylesheet" href="admin.css?v=25">
 </head>
 <body>
 
@@ -374,12 +374,97 @@
         </div>
       </section>
 
-      <!-- 6. ④ 다운로드·문의 섹션 배지 & 연락처 -->
+      <!-- 6. ④ 전국 네트워크 섹션 (숫자 배지 · 지역별 분포 · 운영 거점 · 파트너 띠) -->
+      <section class="panel acc-panel" data-admin-section="network" data-acc>
+        <button type="button" class="acc-head" aria-expanded="false" aria-controls="accNetworkBody">
+          <span class="acc-head-text">
+            <span class="panel-eyebrow">홈페이지 순서 6 · 전국 네트워크</span>
+            <span class="acc-title" role="heading" aria-level="2">④ 전국 네트워크</span>
+          </span>
+          <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
+        </button>
+        <div class="acc-body" id="accNetworkBody">
+          <div class="acc-body-inner">
+            <p class="panel-desc">홈페이지 '플랫폼 기준' 아래 전국 네트워크 섹션과 첫 화면 아래 파트너 띠입니다. 실제 수치와 실제 거래·제휴가 확인된 이름만 입력해 주세요. 목록을 비우고 저장하면 해당 영역이 홈페이지에서 숨겨집니다.</p>
+            <form id="networkForm" class="form-grid" novalidate>
+              <div class="field">
+                <label for="sNetworkBadge">섹션 배지 <small>(제목 위 작은 배지)</small></label>
+                <input spellcheck="false" id="sNetworkBadge" data-setting="network_badge" type="text" placeholder="전국 네트워크">
+                <p class="field-hint">비워 두면 배지가 숨겨집니다.</p>
+              </div>
+              <div class="field">
+                <label for="set-network_title">섹션 제목</label>
+                <textarea spellcheck="false" id="set-network_title" data-setting="network_title" rows="2" placeholder="전국을 촘촘히 잇는 배송 네트워크"></textarea>
+              </div>
+              <div class="field">
+                <label for="set-network_sub">소개 문구</label>
+                <textarea spellcheck="false" id="set-network_sub" data-setting="network_sub" rows="2" placeholder="수도권부터 제주까지 — 래티브 지사·가맹점이 전국 어디서나 함께합니다."></textarea>
+              </div>
+
+              <div class="network-admin-block" aria-labelledby="networkStatsTitle">
+                <div class="panel-head panel-head-row sub-block-head">
+                  <div>
+                    <p class="form-group-title" id="networkStatsTitle">숫자 배지</p>
+                    <p class="panel-desc">값과 설명을 한 쌍으로 입력합니다. 모두 비우면 숫자 배지 영역이 숨겨집니다.</p>
+                  </div>
+                  <div class="panel-head-actions">
+                    <button type="button" class="abtn abtn-outline" id="addNetworkStatBtn">+ 숫자 배지 추가</button>
+                  </div>
+                </div>
+                <div class="cards-list" id="networkStatsList" aria-live="polite"></div>
+                <p class="empty-msg" id="networkStatsEmpty" hidden>등록된 숫자 배지가 없습니다. [+ 숫자 배지 추가]로 만들어 보세요.</p>
+              </div>
+
+              <div class="network-admin-block" aria-labelledby="networkRegionsTitle">
+                <div class="panel-head panel-head-row sub-block-head">
+                  <div>
+                    <p class="form-group-title" id="networkRegionsTitle">지역별 라이더 분포</p>
+                    <p class="panel-desc">지역명과 수치(예: 1,900+)를 입력하면 숫자 크기에 비례해 가로 막대가 그려집니다. 모두 비우면 분포 영역이 숨겨집니다.</p>
+                  </div>
+                  <div class="panel-head-actions">
+                    <button type="button" class="abtn abtn-outline" id="addNetworkRegionBtn">+ 지역 추가</button>
+                  </div>
+                </div>
+                <div class="cards-list" id="networkRegionsList" aria-live="polite"></div>
+                <p class="empty-msg" id="networkRegionsEmpty" hidden>등록된 지역이 없습니다. [+ 지역 추가]로 만들어 보세요.</p>
+              </div>
+
+              <div class="network-admin-block" aria-labelledby="networkCitiesTitle">
+                <div class="panel-head panel-head-row sub-block-head">
+                  <div>
+                    <p class="form-group-title" id="networkCitiesTitle">운영 거점 도시</p>
+                    <p class="panel-desc">도시·지역 이름을 칩으로 나열합니다. 모두 비우면 거점 영역이 숨겨집니다.</p>
+                  </div>
+                  <div class="panel-head-actions">
+                    <button type="button" class="abtn abtn-outline" id="addNetworkCityBtn">+ 도시 추가</button>
+                  </div>
+                </div>
+                <div class="city-chips" id="networkCitiesList" aria-live="polite"></div>
+                <p class="empty-msg" id="networkCitiesEmpty" hidden>등록된 도시가 없습니다. [+ 도시 추가]로 만들어 보세요.</p>
+              </div>
+
+              <div class="field network-partners-field">
+                <label for="sPartners">파트너·고객사 이름 <small>(한 줄에 하나씩 · 비우면 첫 화면 아래 띠가 숨겨집니다)</small></label>
+                <textarea spellcheck="false" id="sPartners" rows="5" placeholder="한 줄에 이름 하나씩 입력"></textarea>
+                <p class="field-hint">실제 거래·제휴가 확인된 곳만 입력해 주세요. 입력한 이름은 첫 화면 아래 띠에 천천히 흘러갑니다.</p>
+              </div>
+
+              <div class="panel-actions">
+                <button type="submit" class="abtn abtn-gold" id="networkSaveBtn">저장</button>
+                <button type="button" class="abtn abtn-outline" id="networkFixBtn">맞춤법 교정</button>
+                <span class="inline-msg" id="networkMsg" role="status"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ⑤ 다운로드·문의 섹션 배지 & 연락처 -->
       <section class="panel acc-panel" data-admin-section="download-contact" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accDlContactBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 6 · 다운로드 · 문의</span>
-            <span class="acc-title" role="heading" aria-level="2">④ 다운로드·문의 배지·문구 · 다운로드 링크 &amp; 연락처</span>
+            <span class="panel-eyebrow">홈페이지 순서 7 · 다운로드 · 문의</span>
+            <span class="acc-title" role="heading" aria-level="2">⑤ 다운로드·문의 배지·문구 · 다운로드 링크 &amp; 연락처</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
@@ -461,12 +546,12 @@
         </div>
       </section>
 
-      <!-- 7. ⑤ 홈페이지 하단 정보 -->
+      <!-- 8. ⑥ 홈페이지 하단 정보 -->
       <section class="panel acc-panel" data-admin-section="footer" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accFooterBody">
           <span class="acc-head-text">
-            <span class="panel-eyebrow">홈페이지 순서 7 · 맨 아래</span>
-            <span class="acc-title" role="heading" aria-level="2">⑤ 홈페이지 하단 정보</span>
+            <span class="panel-eyebrow">홈페이지 순서 8 · 맨 아래</span>
+            <span class="acc-title" role="heading" aria-level="2">⑥ 홈페이지 하단 정보</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
@@ -525,12 +610,12 @@
         </div>
       </section>
 
-      <!-- 8. ⑥ 관리자 비밀번호 변경 -->
+      <!-- 9. ⑦ 관리자 비밀번호 변경 -->
       <section class="panel acc-panel" data-admin-section="password" data-acc>
         <button type="button" class="acc-head" aria-expanded="false" aria-controls="accPwBody">
           <span class="acc-head-text">
             <span class="panel-eyebrow">계정 보안</span>
-            <span class="acc-title" role="heading" aria-level="2">⑥ 관리자 비밀번호 변경</span>
+            <span class="acc-title" role="heading" aria-level="2">⑦ 관리자 비밀번호 변경</span>
           </span>
           <span class="acc-toggle" aria-hidden="true">▾ 펼치기</span>
         </button>
@@ -558,8 +643,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=24"></script>
+  <script src="../assets/js/config.js?v=25"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=24"></script>
+  <script src="admin.js?v=25"></script>
 </body>
 </html>
