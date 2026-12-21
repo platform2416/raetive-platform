@@ -38,6 +38,27 @@
     $all("[data-sms-link]").forEach(function (el) { el.setAttribute("href", "sms:" + digits); });
   }
 
+  /* ---------- 카카오톡 상담 링크 반영 ---------- */
+  var KAKAO_DEFAULT_URL = "https://open.kakao.com/o/sqZhHn2i";
+  function applyKakao(raw) {
+    var btns = $all("[data-kakao-link]");
+    if (!btns.length) return;
+    var val = String(raw == null ? "" : raw).trim();
+    /* 빈 문자열로 저장되면 카톡 버튼 숨김 */
+    if (!val) {
+      btns.forEach(function (el) { el.hidden = true; });
+      return;
+    }
+    /* http(s) 주소만 허용, 주소에 스킴이 없으면 https://를 붙임 */
+    if (!/^https?:\/\//i.test(val)) {
+      val = /^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(val) ? "https://" + val : KAKAO_DEFAULT_URL;
+    }
+    btns.forEach(function (el) {
+      el.hidden = false;
+      el.setAttribute("href", val);
+    });
+  }
+
   /* ---------- Supabase 콘텐츠 동기화 ---------- */
   function fetchJson(url) {
     var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -305,6 +326,7 @@
         if (map.news_title) { var newsTitle = $("#news-title"); if (newsTitle) newsTitle.textContent = map.news_title; }
         if (map.news_sub) { var newsSub = $("#news-sub"); if (newsSub) newsSub.textContent = map.news_sub; }
         if (map.contact_tel) applyTel(map.contact_tel);
+        if (has("kakao_url")) applyKakao(map.kakao_url);
         applyHeroPos(map.hero_pos);
         applyAlignments(map.news_align, map.cards_align);
         applySolution(map);

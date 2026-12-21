@@ -158,6 +158,27 @@ section[id] { scroll-margin-top: 60px; }
 }
 .btn-ghost:hover { color: var(--navy-800); background: var(--slate-100); }
 
+/* 카카오톡 상담 버튼(카카오 노랑·어두운 갈색 글자) */
+.btn-kakao {
+  color: #191919;
+  background: #FEE500;
+  box-shadow: 0 12px 28px -16px rgba(180, 150, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.btn-kakao:hover {
+  transform: translateY(-2px);
+  color: #191919;
+  background: #f6dc00;
+  box-shadow: 0 16px 32px -16px rgba(180, 150, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btn-kakao .kakao-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: currentColor;
+}
+.aside-actions .btn-kakao,
+.order-modal-actions .btn-kakao { grid-column: 1 / -1; }
+
 .btn-block { width: 100%; }
 .btn-lg { min-height: 56px; font-size: 16.5px; }
 

@@ -91,6 +91,7 @@
     news_badge: "플랫폼 기준",
     download_badge: "다운로드",
     contact_badge: "문의",
+    kakao_url: "https://open.kakao.com/o/sqZhHn2i",
     hero_pos: "left-center",
     news_align: "center",
     cards_align: "left"

@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=15">
+  <link rel="stylesheet" href="admin.css?v=16">
 </head>
 <body>
 
@@ -362,6 +362,10 @@
                 <label for="set-contact_tel">대표 상담 번호 <small>(하단 문의·상담 전화번호)</small></label>
                 <input spellcheck="false" id="set-contact_tel" data-setting="contact_tel" type="tel" inputmode="tel" placeholder="1688-1825">
               </div>
+              <div class="field">
+                <label for="sKakaoUrl">카카오톡 상담 링크 <small>(비우고 저장하면 카톡 버튼이 숨겨집니다)</small></label>
+                <input spellcheck="false" id="sKakaoUrl" data-setting="kakao_url" type="url" inputmode="url" value="https://open.kakao.com/o/sqZhHn2i" placeholder="https://open.kakao.com/o/sqZhHn2i">
+              </div>
               <div class="panel-actions">
                 <button type="submit" class="abtn abtn-gold">저장</button>
                 <button type="button" class="abtn abtn-outline" data-fix-btn>맞춤법 교정</button>
@@ -456,8 +460,8 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=15"></script>
+  <script src="../assets/js/config.js?v=16"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=15"></script>
+  <script src="admin.js?v=16"></script>
 </body>
 </html>
