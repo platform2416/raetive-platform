@@ -7,13 +7,18 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="theme-color" content="#050912">
+  <meta name="theme-color" content="#0A1120">
   <title>래티브플랫폼 | 관리자</title>
   <link rel="icon" type="image/png" sizes="256x256" href="../assets/img/logo-mark.png">
-  <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="래티브 어드민">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=32">
+  <link rel="stylesheet" href="admin.css?v=33">
 </head>
 <body>
 
@@ -54,6 +59,10 @@
       </form>
 
       <p class="form-msg" id="loginMsg" role="alert" hidden></p>
+
+      <div class="install-admin-row">
+        <button type="button" class="abtn abtn-outline abtn-block install-admin-btn" id="installAdminLoginBtn">📲 어드민 바로가기 설치</button>
+      </div>
     </section>
 
     <!-- ===== 관리 화면 ===== -->
@@ -68,6 +77,7 @@
           <a class="abtn abtn-outline abtn-sm" href="../" target="_blank" rel="noopener">홈페이지 바로 보기</a>
           <button type="button" class="abtn abtn-gold abtn-sm" id="inquiriesTopBtn">문의 접수 내역<span class="acc-count" id="inquiriesTopCount" hidden></span></button>
           <button type="button" class="abtn abtn-ghost abtn-sm" id="logoutBtn2">로그아웃</button>
+          <button type="button" class="abtn abtn-outline abtn-sm install-admin-btn" id="installAdminBtn">📲 어드민 바로가기 설치</button>
         </div>
       </div>
 
@@ -674,8 +684,25 @@
     </section>
   </main>
 
-  <script src="../assets/js/config.js?v=32"></script>
+  <!-- ===== 모달: 어드민 바로가기 설치 안내 ===== -->
+  <div class="install-admin-modal" id="modalAdminInstallGuide" role="dialog" aria-modal="true" aria-labelledby="admin-install-guide-title" hidden>
+    <div class="install-admin-modal-backdrop" data-install-close></div>
+    <div class="install-admin-modal-card">
+      <button type="button" class="install-admin-modal-close" data-install-close aria-label="닫기">✕</button>
+      <h2 class="install-admin-modal-title" id="admin-install-guide-title">📲 어드민 바로가기 설치</h2>
+      <p class="install-admin-modal-note" id="adminInstallStandalone" hidden>이미 바로가기(앱 모드)로 열고 있습니다.</p>
+      <p class="install-admin-modal-desc">휴대폰 홈 화면이나 PC 바탕화면에 추가하면 앱처럼 바로 열립니다.</p>
+      <ul class="install-admin-guide-list">
+        <li><strong>안드로이드 Chrome</strong><span>오른쪽 위 ⋮ → <b>홈 화면에 추가</b></span></li>
+        <li><strong>아이폰 Safari</strong><span>아래 공유 <span class="install-admin-share" aria-hidden="true">□↑</span> → <b>홈 화면에 추가</b></span></li>
+        <li><strong>PC Chrome</strong><span>주소창 오른쪽 <b>설치 아이콘</b> 클릭</span></li>
+      </ul>
+      <button type="button" class="abtn abtn-gold abtn-block" data-install-close>확인</button>
+    </div>
+  </div>
+
+  <script src="../assets/js/config.js?v=33"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=32"></script>
+  <script src="admin.js?v=33"></script>
 </body>
 </html>

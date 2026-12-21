@@ -1787,3 +1787,79 @@
       if (!isControl(e.target)) prevent(e);
     }, { passive: false });
   })();
+
+/* ---------- 어드민 바로가기 설치(PWA) ---------- */
+(function () {
+  var buttons = [
+    document.getElementById("installAdminBtn"),
+    document.getElementById("installAdminLoginBtn")
+  ].filter(Boolean);
+  var modal = document.getElementById("modalAdminInstallGuide");
+  var standaloneNote = document.getElementById("adminInstallStandalone");
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function openGuide() {
+    if (!modal) return;
+    if (standaloneNote) standaloneNote.hidden = !isStandalone();
+    modal.hidden = false;
+    document.body.classList.add("install-admin-modal-open");
+    var closeBtn = modal.querySelector("[data-install-close]");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeGuide() {
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove("install-admin-modal-open");
+  }
+
+  function markInstalled() {
+    deferredPrompt = null;
+    buttons.forEach(function (btn) { btn.textContent = "✅ 어드민 바로가기 설치됨"; });
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  window.addEventListener("appinstalled", markInstalled);
+
+  buttons.forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      if (deferredPrompt) {
+        // 크롬 계열: 브라우저 설치 팝업을 바로 띄운다
+        e.preventDefault();
+        var promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        try { promptEvent.prompt(); } catch (err) {}
+        if (promptEvent.userChoice && promptEvent.userChoice.then) {
+          promptEvent.userChoice.then(function () {}, function () {});
+        }
+        return;
+      }
+      // beforeinstallprompt가 없는 경우(iOS Safari 등)·이미 설치된 경우: 안내 모달을 띄운다
+      openGuide();
+    });
+  });
+
+  if (modal) {
+    modal.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest("[data-install-close]")) closeGuide();
+    });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeGuide();
+  });
+
+  // 서비스워커 등록 (/admin/ 스코프, network-first 패스스루)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();

@@ -2126,3 +2126,83 @@ section[id] { scroll-margin-top: 60px; }
   .partners-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
   .partners-list[aria-hidden="true"] { display: none; }
 }
+
+/* ---------- 홈페이지 바로가기 설치(PWA) ---------- */
+.install-app-block {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+.install-app-btn {
+  width: 100%;
+  max-width: 420px;
+  min-height: 56px;
+}
+.install-app-btn .install-emoji { font-size: 19px; line-height: 1; }
+
+.install-guide-card { max-width: 440px; }
+.install-guide-desc {
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: #a9bcd4;
+  word-break: keep-all;
+}
+.install-guide-note {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(252, 211, 77, 0.32);
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #f7d58b;
+  font-size: 13px;
+  font-weight: 650;
+  word-break: keep-all;
+}
+.install-guide-list {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.install-guide-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.install-guide-list strong {
+  font-size: 13px;
+  font-weight: 750;
+  color: #f5d797;
+  letter-spacing: -0.01em;
+}
+.install-guide-list li > span {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #d5e2f2;
+  word-break: keep-all;
+}
+.install-guide-list b { color: #ffffff; font-weight: 700; }
+.install-share-ico {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.install-guide-ok { min-height: 50px; }
+
+@media (max-width: 760px) {
+  .install-app-block { margin-top: 20px; }
+  .install-app-btn { max-width: none; }
+  .install-guide-card { padding: 24px 20px 20px; }
+  .install-guide-card .modal-title { font-size: 20px; }
+}

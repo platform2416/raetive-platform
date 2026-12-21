@@ -1903,3 +1903,57 @@
     if (!isControl(e.target)) prevent(e);
   }, { passive: false });
 })();
+
+/* ---------- 홈페이지 바로가기 설치(PWA) ---------- */
+(function () {
+  var installBtn = document.getElementById("installAppBtn");
+  var standaloneNote = document.getElementById("installGuideStandalone");
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function syncStandaloneNote() {
+    if (standaloneNote) standaloneNote.hidden = !isStandalone();
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    if (installBtn) {
+      installBtn.innerHTML = '<span class="install-emoji" aria-hidden="true">✅</span> 홈페이지 바로가기 설치됨';
+    }
+  });
+
+  if (installBtn) {
+    installBtn.addEventListener("click", function (e) {
+      if (deferredPrompt) {
+        // 크롬 계열: 브라우저 설치 팝업을 바로 띄운다 (안내 모달은 열지 않음)
+        e.preventDefault();
+        e.stopPropagation();
+        var promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        try { promptEvent.prompt(); } catch (err) {}
+        if (promptEvent.userChoice && promptEvent.userChoice.then) {
+          promptEvent.userChoice.then(function () {}, function () {});
+        }
+        return;
+      }
+      // beforeinstallprompt가 없는 경우(iOS Safari 등)·이미 설치된 경우: 안내 모달이 열린다
+      syncStandaloneNote();
+    });
+  }
+
+  // 서비스워커 등록 (network-first 패스스루)
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
