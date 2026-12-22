@@ -2246,3 +2246,136 @@ section[id] { scroll-margin-top: 60px; }
   .install-guide-card { padding: 24px 20px 20px; }
   .install-guide-card .modal-title { font-size: 20px; }
 }
+
+/* ---------- 모달: 프로그램 설치 안내 (큰 글씨 · 어르신 친화) ---------- */
+.app-guide-card {
+  max-width: 560px;
+  max-height: 92vh;
+  padding: 26px 22px 22px;
+}
+.app-guide-card .modal-title {
+  padding-right: 54px;
+  font-size: 24px;
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.app-guide-card .modal-close {
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+}
+.app-guide-card .modal-close svg { width: 20px; height: 20px; }
+.app-guide-lead {
+  margin-top: 8px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #c9d8ec;
+  word-break: keep-all;
+}
+.app-guide-steps {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app-guide-steps[hidden] { display: none; }
+.app-guide-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.app-guide-num {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--amber), var(--gold));
+  box-shadow: 0 8px 20px -10px rgba(245, 158, 11, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #1a1203;
+  font-size: 22px;
+  font-weight: 850;
+  line-height: 1;
+}
+.app-guide-step { min-width: 0; }
+.app-guide-step-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  word-break: keep-all;
+}
+.app-guide-step-desc {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.55;
+  color: #e3edfb;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.app-guide-step-desc b { color: var(--gold-300); font-weight: 800; white-space: nowrap; }
+.app-guide-more { color: #a9bcd4; font-size: 14.5px; }
+.app-guide-more b { color: #fde68a; }
+.app-guide-status {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(252, 211, 77, 0.5);
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #ffe9b8;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+.app-guide-status[hidden] { display: none; }
+.app-guide-download {
+  margin-top: 16px;
+  min-height: 60px;
+  padding: 14px 14px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: normal;
+}
+.app-guide-help {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #b9c9dd;
+  word-break: keep-all;
+}
+.app-guide-tel {
+  display: inline-block;
+  padding: 2px 4px;
+  color: var(--gold-300);
+  font-size: 18px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .app-guide-card { padding: 24px 16px 18px; }
+  .app-guide-card .modal-title { font-size: 21px; }
+  .app-guide-lead { font-size: 16px; }
+  .app-guide-steps li { gap: 12px; padding: 11px 12px; }
+  .app-guide-num { width: 36px; height: 36px; font-size: 20px; }
+  .app-guide-step-title { font-size: 19px; }
+  .app-guide-step-desc { font-size: 15.5px; }
+  .app-guide-more { font-size: 14px; }
+  .app-guide-download { min-height: 58px; font-size: 18px; }
+}

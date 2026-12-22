@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=37">
+  <link rel="stylesheet" href="assets/css/style.css?v=38">
 </head>
 <body id="top">
 
@@ -61,8 +61,8 @@
     <section class="hero" id="hero" data-hero-pos="left-center" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame" id="heroFrame">
-          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=37" tabindex="-1">
-            <source src="assets/video/hero-story.mp4?v=37" type="video/mp4">
+          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=38" tabindex="-1">
+            <source src="assets/video/hero-story.mp4?v=38" type="video/mp4">
           </video>
         </div>
         <span class="hero-shade"></span>
@@ -435,6 +435,77 @@
     </div>
   </div>
 
+  <!-- ===== 모달: 프로그램 설치 안내 (큰 글씨 · 모바일 APK 4단계 / PC MSI 3단계) ===== -->
+  <div class="modal" id="modalAppGuide" role="dialog" aria-modal="true" aria-labelledby="appGuideTitle" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card app-guide-card">
+      <button type="button" class="modal-close" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h3 class="modal-title" id="appGuideTitle">📲 앱 설치 안내</h3>
+      <p class="app-guide-lead">아래 순서대로만 따라 하시면 됩니다.</p>
+
+      <!-- 모바일 APK 4단계 -->
+      <ol class="app-guide-steps" id="appGuideStepsApk" aria-label="모바일 앱 설치 순서">
+        <li>
+          <span class="app-guide-num" aria-hidden="true">1</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">무시하고 다운로드</strong>
+            <p class="app-guide-step-desc">"위험할 수 있음" 창이 뜨면 왼쪽/아래 <b>[무시하고 다운로드]</b>를 눌러 주세요. <span class="app-guide-more">(안내 문구이며 안전한 공식 파일입니다.)</span></p>
+          </div>
+        </li>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">2</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">받은 파일 누르기</strong>
+            <p class="app-guide-step-desc">화면 위 알림창에 <b>"다운로드 완료"</b>가 뜨면 그대로 눌러 주세요. <span class="app-guide-more">(못 보셨으면 폰의 <b>[내 파일 → 다운로드]</b> 폴더에 있습니다.)</span></p>
+          </div>
+        </li>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">3</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">출처 허용 켜기</strong>
+            <p class="app-guide-step-desc">"알 수 없는 앱" 창이 뜨면 <b>[설정]</b> → <b>[이 출처 허용]</b> 스위치를 켜고 뒤로 가세요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">4</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">설치 버튼 누르기</strong>
+            <p class="app-guide-step-desc"><b>[설치]</b>를 누르고 완료되면 <b>[열기]</b>를 눌러 시작하세요.</p>
+          </div>
+        </li>
+      </ol>
+
+      <!-- PC MSI 3단계 -->
+      <ol class="app-guide-steps" id="appGuideStepsPc" aria-label="PC 설치 순서" hidden>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">1</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">받은 파일 더블클릭</strong>
+            <p class="app-guide-step-desc">화면 오른쪽 위 다운로드 목록에서 방금 받은 파일을 눌러 주세요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">2</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">경고 창이 뜨면</strong>
+            <p class="app-guide-step-desc">"Windows의 PC 보호"가 뜨면 <b>[추가 정보]</b> → <b>[실행]</b>을 눌러 주세요.</p>
+          </div>
+        </li>
+        <li>
+          <span class="app-guide-num" aria-hidden="true">3</span>
+          <div class="app-guide-step">
+            <strong class="app-guide-step-title">다음 → 완료</strong>
+            <p class="app-guide-step-desc">설치 창이 열리면 <b>[다음]</b>을 눌러 끝까지 진행하면 바탕화면에 아이콘이 생깁니다.</p>
+          </div>
+        </li>
+      </ol>
+
+      <p class="app-guide-status" id="appGuideStatus" role="status" aria-live="polite" hidden></p>
+      <a class="btn btn-gold btn-block btn-lg app-guide-download" id="appGuideDownload" href="#" download>파일 다운로드 시작</a>
+      <p class="app-guide-help">설치가 어려우시면 전화 주세요 <a class="app-guide-tel" href="tel:16881825" data-tel-link><span data-tel-text>1688-1825</span></a></p>
+    </div>
+  </div>
+
   <!-- ===== 모달: 프로그램 · 물품 구매 ===== -->
   <div class="modal" id="modalPurchase" role="dialog" aria-modal="true" aria-labelledby="order-title" hidden>
     <div class="modal-backdrop" data-close></div>
@@ -637,7 +708,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=37" defer></script>
-  <script src="assets/js/app.js?v=37" defer></script>
+  <script src="assets/js/config.js?v=38" defer></script>
+  <script src="assets/js/app.js?v=38" defer></script>
 </body>
 </html>

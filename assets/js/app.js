@@ -1294,6 +1294,78 @@
     }
   });
 
+  /* ---------- 프로그램 설치 안내 모달 (큰 글씨 · .apk 4단계 / .msi 3단계) ----------
+     버튼 href가 .apk / .msi로 끝날 때만 클릭을 가로채 안내 모달을 연다.
+     나중에 어드민에서 플레이스토어 등 다른 주소로 바꾸면 모달 없이 원래 링크로 바로 이동한다. */
+  var APP_GUIDE_MAP = {
+    dlAdminMobile: { kind: "apk", title: "📲 래티브 관리자 앱 설치 안내", button: "파일 다운로드 시작" },
+    dlStoreMobile: { kind: "apk", title: "📲 래티브 가맹점 앱 설치 안내", button: "파일 다운로드 시작" },
+    dlAdminPc: { kind: "pc", title: "💻 래티브 관리자 PC 설치 안내", button: "PC 설치 파일 다운로드" },
+    dlStorePc: { kind: "pc", title: "💻 래티브 가맹점 PC 설치 안내", button: "PC 설치 파일 다운로드" }
+  };
+  var APP_GUIDE_DONE_TEXT = "받기 시작했습니다. 화면 위 알림을 확인해 주세요.";
+
+  function linkPathLower(a) {
+    var href = a && a.getAttribute("href");
+    if (!href) return "";
+    try {
+      return String(new URL(href, window.location.href).pathname || "").toLowerCase();
+    } catch (err) {
+      return String(href).split(/[?#]/)[0].toLowerCase();
+    }
+  }
+
+  function appGuideInfoFor(a) {
+    if (!a || !a.id || !Object.prototype.hasOwnProperty.call(APP_GUIDE_MAP, a.id)) return null;
+    var info = APP_GUIDE_MAP[a.id];
+    var path = linkPathLower(a);
+    if (info.kind === "apk" && !/\.apk$/.test(path)) return null;
+    if (info.kind === "pc" && !/\.msi$/.test(path)) return null;
+    return info;
+  }
+
+  function openAppGuide(a) {
+    var info = appGuideInfoFor(a);
+    var modal = document.getElementById("modalAppGuide");
+    if (!info || !modal) return false;
+    var href = a.getAttribute("href") || "";
+    var titleEl = document.getElementById("appGuideTitle");
+    var apkEl = document.getElementById("appGuideStepsApk");
+    var pcEl = document.getElementById("appGuideStepsPc");
+    var dlEl = document.getElementById("appGuideDownload");
+    var statusEl = document.getElementById("appGuideStatus");
+    if (titleEl) titleEl.textContent = info.title;
+    if (apkEl) apkEl.hidden = info.kind !== "apk";
+    if (pcEl) pcEl.hidden = info.kind !== "pc";
+    if (dlEl) {
+      dlEl.setAttribute("href", href);
+      dlEl.setAttribute("download", "");
+      dlEl.textContent = info.button;
+    }
+    if (statusEl) { statusEl.hidden = true; statusEl.textContent = ""; }
+    openModal("modalAppGuide");
+    return true;
+  }
+
+  document.addEventListener("click", function (e) {
+    var link = e.target && e.target.closest ? e.target.closest("#dlAdminMobile, #dlStoreMobile, #dlAdminPc, #dlStorePc") : null;
+    if (!link) return;
+    /* .apk / .msi가 아니면(플레이스토어 등) 가로채지 않고 원래 링크대로 이동 */
+    if (openAppGuide(link)) e.preventDefault();
+  });
+
+  var appGuideDownload = document.getElementById("appGuideDownload");
+  if (appGuideDownload) {
+    appGuideDownload.addEventListener("click", function () {
+      /* 실제 다운로드는 그대로 진행하고, 창은 닫지 않은 채 안내 문구만 보여 준다 */
+      var statusEl = document.getElementById("appGuideStatus");
+      if (statusEl) {
+        statusEl.textContent = APP_GUIDE_DONE_TEXT;
+        statusEl.hidden = false;
+      }
+    });
+  }
+
   /* ---------- 문의 폼 (제출 즉시 접수 → Supabase 저장) ---------- */
   var form = $("#contactForm");
   if (form) {
