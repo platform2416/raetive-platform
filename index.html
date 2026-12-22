@@ -34,7 +34,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=38">
+  <link rel="stylesheet" href="assets/css/style.css?v=39">
 </head>
 <body id="top">
 
@@ -61,8 +61,8 @@
     <section class="hero" id="hero" data-hero-pos="left-center" aria-labelledby="hero-title">
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-frame" id="heroFrame">
-          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=38" tabindex="-1">
-            <source src="assets/video/hero-story.mp4?v=38" type="video/mp4">
+          <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-ak550-poster.png?v=39" tabindex="-1">
+            <source src="assets/video/hero-story.mp4?v=39" type="video/mp4">
           </video>
         </div>
         <span class="hero-shade"></span>
@@ -298,6 +298,23 @@
           </article>
         </div>
 
+        <div class="dotnet-notice reveal">
+          <div class="dotnet-notice-copy">
+            <h3 class="dotnet-notice-title">PC 프로그램 설치 전 확인</h3>
+            <p class="dotnet-notice-desc">PC 프로그램을 실행하려면 닷넷 프레임워크가 필요합니다. 사용 중인 Windows에 맞는 버전을 먼저 설치해 주세요.</p>
+          </div>
+          <div class="dotnet-notice-links">
+            <a class="btn btn-outline dotnet-link" id="dlDotnet45" href="https://www.microsoft.com/ko-kr/download/confirmation.aspx?id=30653" target="_blank" rel="noopener">
+              <span class="dotnet-link-name">닷넷 4.5 받기</span>
+              <span class="dotnet-link-os">Windows 7 이상</span>
+            </a>
+            <a class="btn btn-outline dotnet-link" id="dlDotnet40" href="https://www.microsoft.com/ko-kr/download/confirmation.aspx?id=17718" target="_blank" rel="noopener">
+              <span class="dotnet-link-name">닷넷 4.0 받기</span>
+              <span class="dotnet-link-os">Windows XP</span>
+            </a>
+          </div>
+        </div>
+
         <div class="install-app-block reveal">
           <button type="button" id="installAppBtn" class="btn btn-gold btn-lg js-modal install-app-btn" data-modal="modalInstallGuide">
             <span class="install-emoji" aria-hidden="true">📲</span> 홈페이지 바로가기 설치
@@ -500,6 +517,7 @@
         </li>
       </ol>
 
+      <p class="app-guide-dotnet" id="appGuidePcDotnet" hidden>실행이 안 되면 <a href="https://www.microsoft.com/ko-kr/download/confirmation.aspx?id=30653" target="_blank" rel="noopener">닷넷 4.5(Windows 7 이상) 먼저 설치</a></p>
       <p class="app-guide-status" id="appGuideStatus" role="status" aria-live="polite" hidden></p>
       <a class="btn btn-gold btn-block btn-lg app-guide-download" id="appGuideDownload" href="#" download>파일 다운로드 시작</a>
       <p class="app-guide-help">설치가 어려우시면 전화 주세요 <a class="app-guide-tel" href="tel:16881825" data-tel-link><span data-tel-text>1688-1825</span></a></p>
@@ -708,7 +726,7 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=38" defer></script>
-  <script src="assets/js/app.js?v=38" defer></script>
+  <script src="assets/js/config.js?v=39" defer></script>
+  <script src="assets/js/app.js?v=39" defer></script>
 </body>
 </html>

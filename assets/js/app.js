@@ -1332,11 +1332,13 @@
     var titleEl = document.getElementById("appGuideTitle");
     var apkEl = document.getElementById("appGuideStepsApk");
     var pcEl = document.getElementById("appGuideStepsPc");
+    var dotnetEl = document.getElementById("appGuidePcDotnet");
     var dlEl = document.getElementById("appGuideDownload");
     var statusEl = document.getElementById("appGuideStatus");
     if (titleEl) titleEl.textContent = info.title;
     if (apkEl) apkEl.hidden = info.kind !== "apk";
     if (pcEl) pcEl.hidden = info.kind !== "pc";
+    if (dotnetEl) dotnetEl.hidden = info.kind !== "pc";
     if (dlEl) {
       dlEl.setAttribute("href", href);
       dlEl.setAttribute("download", "");

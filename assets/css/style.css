@@ -1168,6 +1168,61 @@ section[id] { scroll-margin-top: 60px; }
 }
 .dl-btn-row .btn { width: 100%; }
 
+/* ---------- PC 설치 전 닷넷(.NET Framework) 안내 ---------- */
+.dotnet-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 22px;
+  padding: 24px 28px;
+  background: var(--slate-50);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.dotnet-notice-copy { min-width: 0; }
+.dotnet-notice-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--navy-800);
+  word-break: keep-all;
+}
+.dotnet-notice-desc {
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+.dotnet-notice-links {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.dotnet-link {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 172px;
+  min-height: 56px;
+  padding: 12px 18px;
+  white-space: normal;
+}
+.dotnet-link-name {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.dotnet-link-os {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.dotnet-link:hover .dotnet-link-os { color: var(--gold); }
+
 /* ---------- 문의 ---------- */
 .contact-grid {
   display: grid;
@@ -2027,6 +2082,14 @@ section[id] { scroll-margin-top: 60px; }
   .download-card .btn { min-height: 44px; padding: 10px 6px; font-size: 12.2px; letter-spacing: -0.03em; }
   .dl-btn-row { gap: 6px; }
 
+  .dotnet-notice { flex-direction: column; align-items: stretch; gap: 16px; margin-top: 16px; padding: 20px 18px; }
+  .dotnet-notice-title { font-size: 18.5px; }
+  .dotnet-notice-desc { font-size: 15px; }
+  .dotnet-notice-links { flex-direction: column; gap: 8px; }
+  .dotnet-link { flex-direction: row; justify-content: space-between; min-width: 0; width: 100%; min-height: 52px; padding: 12px 16px; }
+  .dotnet-link-name { font-size: 16.5px; }
+  .dotnet-link-os { font-size: 13.5px; }
+
   .contact-form { padding: 24px 18px; }
   .form-row.two { grid-template-columns: 1fr; gap: 0; }
   .aside-card { padding: 24px 20px; border-radius: 20px; }
@@ -2327,6 +2390,25 @@ section[id] { scroll-margin-top: 60px; }
 .app-guide-step-desc b { color: var(--gold-300); font-weight: 800; white-space: nowrap; }
 .app-guide-more { color: #a9bcd4; font-size: 14.5px; }
 .app-guide-more b { color: #fde68a; }
+.app-guide-dotnet {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(252, 211, 77, 0.42);
+  border-radius: 12px;
+  background: rgba(252, 211, 77, 0.08);
+  color: #e3edfb;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+.app-guide-dotnet a {
+  color: var(--gold-300);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .app-guide-status {
   margin-top: 14px;
   padding: 12px 14px;
@@ -2378,4 +2460,5 @@ section[id] { scroll-margin-top: 60px; }
   .app-guide-step-desc { font-size: 15.5px; }
   .app-guide-more { font-size: 14px; }
   .app-guide-download { min-height: 58px; font-size: 18px; }
+  .app-guide-dotnet { font-size: 15px; }
 }
