@@ -354,7 +354,22 @@
       });
     }
     var copy = $("#footerCopy");
-    if (copy) copy.textContent = pick("footer_copyright");
+    if (copy) {
+      var copyText = pick("footer_copyright");
+      copy.textContent = "";
+      /* 맨 아래 '©' 글자는 어드민으로 가는 숨은 바로가기 */
+      if (copyText.charAt(0) === "©") {
+        var secret = document.createElement("a");
+        secret.className = "footer-secret-link";
+        secret.href = "admin/";
+        secret.setAttribute("aria-label", "관리자 페이지");
+        secret.textContent = "©";
+        copy.appendChild(secret);
+        copy.appendChild(document.createTextNode(copyText.slice(1)));
+      } else {
+        copy.textContent = copyText;
+      }
+    }
     renderFooterDepts(map);
   }
 
