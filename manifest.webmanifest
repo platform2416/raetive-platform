@@ -1,9 +1,9 @@
 {
   "name": "래티브플랫폼",
   "short_name": "래티브",
-  "id": "/raetive-platform/",
-  "start_url": "/raetive-platform/",
-  "scope": "/raetive-platform/",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0A1120",
   "theme_color": "#0A1120",

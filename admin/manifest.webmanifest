@@ -1,9 +1,9 @@
 {
   "name": "래티브플랫폼 어드민",
   "short_name": "래티브 어드민",
-  "id": "/raetive-platform/admin/",
-  "start_url": "/raetive-platform/admin/",
-  "scope": "/raetive-platform/admin/",
+  "id": "/admin/",
+  "start_url": "/admin/",
+  "scope": "/admin/",
   "display": "standalone",
   "background_color": "#0A1120",
   "theme_color": "#0A1120",

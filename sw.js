@@ -28,7 +28,7 @@ self.addEventListener("fetch", function (event) {
 
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;                 // 외부(CDN·Supabase 등)는 그대로 통과
-  if (url.pathname.indexOf("/raetive-platform/admin/") === 0) return; // 어드민은 어드민 서비스워커가 담당
+  if (url.pathname.indexOf("/admin/") === 0 || url.pathname.indexOf("/raetive-platform/admin/") === 0) return; // 어드민은 어드민 서비스워커가 담당
 
   event.respondWith(
     fetch(req).then(function (res) {
