@@ -1507,8 +1507,19 @@ section[id] { scroll-margin-top: 60px; }
 .footer-biz .footer-dept-name { color: #93a7bf; }
 .footer-biz #footerDeptsLine a { color: #c8d7ea; }
 .footer-biz #footerDeptsLine a:hover { color: var(--gold-300); text-decoration: underline; }
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 14px;
+}
 .footer-copy { margin-top: 14px; font-size: 12px; color: #47566a; }
+.footer-bottom .footer-copy { margin-top: 0; }
 .footer-copy .footer-secret-link { color: inherit; text-decoration: none; cursor: default; -webkit-tap-highlight-color: transparent; }
+.footer-copy-sep { font-size: 12px; color: #3d4e64; }
+.footer-refund-link { font-size: 12px; font-weight: 550; color: #8ea3bd; text-decoration: none; }
+.footer-refund-link:hover { color: var(--gold-300); text-decoration: underline; }
 
 /* ---------- 모달 ---------- */
 .modal {
