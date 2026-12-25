@@ -12,6 +12,20 @@
   var CFG = window.RAETIVE_CONFIG || {};
   var DEFAULT_ID = "admin";
   var DEFAULT_EMAIL = CFG.adminEmail || "platform2416@gmail.com";
+  var HINT_SALT = "|raetive-admin-hint-v1";
+  var HINT_KEYS = ["admin_hint_question", "admin_hint_answer_hash"];
+
+  /* 비밀번호 재설정 메일 링크로 들어왔는지 (URL 해시·쿼리의 type=recovery).
+     supabase-js가 URL 토큰을 처리하며 해시를 지우기 전에 미리 읽어 둔다. */
+  function detectRecoveryInUrl() {
+    try {
+      var hp = new URLSearchParams(String(window.location.hash || "").replace(/^#/, ""));
+      var sp = new URLSearchParams(String(window.location.search || "").replace(/^\?/, ""));
+      return hp.get("type") === "recovery" || sp.get("type") === "recovery";
+    } catch (err) { return false; }
+  }
+  var recoveryPending = detectRecoveryInUrl();
+  var inReset = false;
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -41,6 +55,35 @@
   var newPassword2 = $("#newPassword2");
   var pwSaveBtn = $("#pwSaveBtn");
   var pwChangeMsg = $("#pwChangeMsg");
+
+  var findToggleBtn = $("#findToggleBtn");
+  var findView = $("#findView");
+  var findForm = $("#findForm");
+  var findQuestion = $("#findQuestion");
+  var findAnswer = $("#findAnswer");
+  var findCheckBtn = $("#findCheckBtn");
+  var findMsg = $("#findMsg");
+  var findResult = $("#findResult");
+  var findIdText = $("#findIdText");
+  var findEmailText = $("#findEmailText");
+  var sendResetBtn = $("#sendResetBtn");
+  var resetMailMsg = $("#resetMailMsg");
+  var findCloseBtn = $("#findCloseBtn");
+
+  var resetView = $("#resetView");
+  var resetPwForm = $("#resetPwForm");
+  var resetPw1 = $("#resetPw1");
+  var resetPw2 = $("#resetPw2");
+  var resetPwSaveBtn = $("#resetPwSaveBtn");
+  var resetPwMsg = $("#resetPwMsg");
+  var resetBackBtn = $("#resetBackBtn");
+
+  var hintForm = $("#hintForm");
+  var hintQuestion = $("#hintQuestion");
+  var hintAnswer = $("#hintAnswer");
+  var hintStatus = $("#hintStatus");
+  var hintSaveBtn = $("#hintSaveBtn");
+  var hintMsg = $("#hintMsg");
 
   var settingsForms = $all("form.js-settings-form");
 
@@ -358,12 +401,21 @@
     newPassword2.value = "";
     $all(".inline-msg").forEach(function (node) { setMsg(node, "", ""); });
     setMsg(loginMsg, "", "");
+    if (findView) closeFindView();
   }
 
   function applySession(session) {
     var loggedIn = !!(session && session.user);
     var wasLoggedIn = !adminView.hidden;
     currentSession = loggedIn ? session : null;
+
+    /* 비밀번호 재설정 링크로 들어온 경우: 관리자 화면 대신 새 비밀번호 정하기만 띄운다 */
+    if (inReset || recoveryPending) {
+      loginView.hidden = true;
+      adminView.hidden = true;
+      logoutBtn.hidden = true;
+      return;
+    }
 
     loginView.hidden = loggedIn;
     adminView.hidden = !loggedIn;
@@ -401,12 +453,18 @@
   logoutBtn2.addEventListener("click", logout);
 
   sb.auth.onAuthStateChange(function (event, session) {
-    setTimeout(function () { applySession(session); }, 0);
+    if (event === "PASSWORD_RECOVERY") recoveryPending = true;
+    setTimeout(function () {
+      applySession(session);
+      maybeShowReset();
+    }, 0);
   });
   sb.auth.getSession().then(function (res) {
     applySession(res && res.data && res.data.session);
+    maybeShowReset();
   }, function () {
     applySession(null);
+    maybeShowReset();
   });
 
   /* ---------- 비밀번호 설정·변경 ---------- */
@@ -442,6 +500,288 @@
     });
   });
 
+  /* ---------- 아이디·비번 찾기 힌트: 답 정규화 · SHA-256 해시 ---------- */
+  /* 정규화: trim → 소문자 → 모든 공백 제거 */
+  function normalizeHintAnswer(value) {
+    return String(value == null ? "" : value).trim().toLowerCase().replace(/\s+/g, "");
+  }
+  function sha256Hex(text) {
+    if (!window.crypto || !window.crypto.subtle || typeof window.crypto.subtle.digest !== "function" || typeof window.TextEncoder !== "function") {
+      return Promise.reject(new Error("SHA256_UNAVAILABLE"));
+    }
+    var bytes = new TextEncoder().encode(String(text));
+    return window.crypto.subtle.digest("SHA-256", bytes).then(function (buf) {
+      var arr = new Uint8Array(buf);
+      var out = "";
+      for (var i = 0; i < arr.length; i++) out += ("0" + arr[i].toString(16)).slice(-2);
+      return out;
+    });
+  }
+  function hintAnswerHash(answer) {
+    return sha256Hex(normalizeHintAnswer(answer) + HINT_SALT);
+  }
+  /* 테스트·검증에서도 호출할 수 있게 공개 */
+  window.raetiveHintNormalize = normalizeHintAnswer;
+  window.raetiveHintHash = hintAnswerHash;
+
+  /* ---------- 아이디·비밀번호 찾기 (로그인 화면 · 힌트) ---------- */
+  var findHintHash = "";
+  var findBusy = false;
+
+  function resetFindView() {
+    findHintHash = "";
+    if (findAnswer) { findAnswer.value = ""; findAnswer.disabled = false; }
+    if (findQuestion) findQuestion.textContent = "";
+    if (findForm) findForm.hidden = true;
+    if (findResult) findResult.hidden = true;
+    setMsg(findMsg, "", "");
+    setMsg(resetMailMsg, "", "");
+    setBusy(findCheckBtn, false);
+    findBusy = false;
+  }
+
+  function closeFindView() {
+    if (findView) findView.hidden = true;
+    if (findToggleBtn) findToggleBtn.setAttribute("aria-expanded", "false");
+    resetFindView();
+  }
+
+  function loadFindHint() {
+    resetFindView();
+    setMsg(findMsg, "힌트를 불러오는 중…", "");
+    sb.from("site_settings").select("key,value").in("key", HINT_KEYS).then(function (res) {
+      if (!findView || findView.hidden) return;
+      if (res && res.error) {
+        setMsg(findMsg, "힌트를 불러오지 못했어요. " + translateAuthError(res.error), "error");
+        return;
+      }
+      var map = {};
+      ((res && res.data) || []).forEach(function (r) { if (r && r.key) map[r.key] = r.value; });
+      var q = map.admin_hint_question != null ? String(map.admin_hint_question).trim() : "";
+      var h = map.admin_hint_answer_hash != null ? String(map.admin_hint_answer_hash).trim().toLowerCase() : "";
+      if (!q || !h) {
+        /* 힌트가 아직 없을 때: 안내하고 입력 막기 */
+        findAnswer.disabled = true;
+        setMsg(findMsg, "관리자 힌트가 아직 설정되지 않았습니다.", "");
+        return;
+      }
+      findHintHash = h;
+      findQuestion.textContent = q;
+      findAnswer.disabled = false;
+      findForm.hidden = false;
+      setMsg(findMsg, "", "");
+      if (findAnswer.focus) findAnswer.focus();
+    }, function (err) {
+      if (!findView || findView.hidden) return;
+      setMsg(findMsg, "힌트를 불러오지 못했어요. " + translateAuthError(err), "error");
+    });
+  }
+
+  if (findToggleBtn) {
+    findToggleBtn.addEventListener("click", function () {
+      var open = findView.hidden;
+      findView.hidden = !open;
+      findToggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) loadFindHint();
+      else resetFindView();
+    });
+  }
+  if (findCloseBtn) {
+    findCloseBtn.addEventListener("click", function () { closeFindView(); });
+  }
+  if (findForm) {
+    findForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (findBusy) return;
+      if (!findHintHash) { setMsg(findMsg, "관리자 힌트가 아직 설정되지 않았습니다.", ""); return; }
+      var raw = findAnswer.value;
+      if (!normalizeHintAnswer(raw)) {
+        setMsg(findMsg, "힌트 답을 입력해 주세요.", "error");
+        findAnswer.focus();
+        return;
+      }
+      findBusy = true;
+      setBusy(findCheckBtn, true);
+      setMsg(findMsg, "확인 중…", "");
+      hintAnswerHash(raw).then(function (hash) {
+        findBusy = false;
+        setBusy(findCheckBtn, false);
+        if (!findView || findView.hidden) return;
+        if (hash !== findHintHash) {
+          setMsg(findMsg, "힌트 답이 맞지 않습니다.", "error");
+          if (findAnswer.select) findAnswer.select();
+          else findAnswer.focus();
+          return;
+        }
+        /* 성공: 답·해시는 남기지 않는다 */
+        findAnswer.value = "";
+        findHintHash = "";
+        findForm.hidden = true;
+        setMsg(findMsg, "", "");
+        if (findIdText) findIdText.textContent = DEFAULT_ID;
+        if (findEmailText) findEmailText.textContent = DEFAULT_EMAIL;
+        setMsg(resetMailMsg, "", "");
+        findResult.hidden = false;
+        toast("힌트 답이 맞습니다.");
+      }, function () {
+        findBusy = false;
+        setBusy(findCheckBtn, false);
+        setMsg(findMsg, "이 브라우저에서는 힌트를 확인할 수 없어요. 최신 브라우저에서 다시 열어 주세요.", "error");
+      });
+    });
+  }
+  if (sendResetBtn) {
+    sendResetBtn.addEventListener("click", function () {
+      setBusy(sendResetBtn, true);
+      setMsg(resetMailMsg, "메일을 보내는 중…", "");
+      sb.auth.resetPasswordForEmail(DEFAULT_EMAIL, { redirectTo: window.location.origin + window.location.pathname })
+        .then(function (res) {
+          setBusy(sendResetBtn, false);
+          if (res && res.error) {
+            setMsg(resetMailMsg, "메일을 보내지 못했어요. " + translateAuthError(res.error), "error");
+            return;
+          }
+          setMsg(resetMailMsg, DEFAULT_EMAIL + " 메일함으로 재설정 링크를 보냈습니다. 메일에서 링크를 누르면 새 비밀번호를 정할 수 있어요.", "");
+          toast("재설정 메일을 보냈습니다.");
+        }, function (err) {
+          setBusy(sendResetBtn, false);
+          setMsg(resetMailMsg, "메일을 보내지 못했어요. " + translateAuthError(err), "error");
+        });
+    });
+  }
+
+  /* ---------- 새 비밀번호 정하기 (재설정 메일 링크 · PASSWORD_RECOVERY) ---------- */
+  function showResetView() {
+    inReset = true;
+    resetPw1.value = "";
+    resetPw2.value = "";
+    setMsg(resetPwMsg, "", "");
+    if (!currentSession) {
+      setMsg(resetPwMsg, "재설정 링크가 만료됐어요. 로그인 화면의 [아이디·비밀번호가 기억나지 않아요]에서 메일을 다시 받아 주세요.", "error");
+    }
+    resetView.hidden = false;
+    loginView.hidden = true;
+    adminView.hidden = true;
+    logoutBtn.hidden = true;
+    if (resetPw1.focus) resetPw1.focus();
+  }
+
+  function maybeShowReset() {
+    if (!recoveryPending) return;
+    recoveryPending = false;
+    showResetView();
+  }
+
+  function exitReset() {
+    inReset = false;
+    recoveryPending = false;
+    resetView.hidden = true;
+    resetPw1.value = "";
+    resetPw2.value = "";
+    setMsg(resetPwMsg, "", "");
+    try {
+      if (window.history && window.history.replaceState) {
+        var sp = new URLSearchParams(window.location.search || "");
+        sp.delete("type");
+        var qs = sp.toString();
+        window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : ""));
+      }
+    } catch (e) {}
+    applySession(currentSession);
+  }
+
+  if (resetPwForm) {
+    resetPwForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var p1 = resetPw1.value;
+      var p2 = resetPw2.value;
+      if (p1.length < 6) {
+        setMsg(resetPwMsg, "비밀번호는 6자 이상으로 입력해 주세요.", "error");
+        resetPw1.focus();
+        return;
+      }
+      if (p1 !== p2) {
+        setMsg(resetPwMsg, "두 비밀번호가 서로 다릅니다.", "error");
+        resetPw2.focus();
+        return;
+      }
+      if (!currentSession) {
+        setMsg(resetPwMsg, "재설정 링크가 만료됐어요. 로그인 화면의 [아이디·비밀번호가 기억나지 않아요]에서 메일을 다시 받아 주세요.", "error");
+        return;
+      }
+      setBusy(resetPwSaveBtn, true);
+      setMsg(resetPwMsg, "저장 중…", "");
+      sb.auth.updateUser({ password: p1 }).then(function (res) {
+        setBusy(resetPwSaveBtn, false);
+        if (res && res.error) {
+          setMsg(resetPwMsg, translateAuthError(res.error), "error");
+          return;
+        }
+        exitReset();
+        toast("비밀번호를 바꿨어요.");
+      }, function (err) {
+        setBusy(resetPwSaveBtn, false);
+        setMsg(resetPwMsg, translateAuthError(err), "error");
+      });
+    });
+  }
+  if (resetBackBtn) {
+    resetBackBtn.addEventListener("click", exitReset);
+  }
+
+  /* ---------- ⑦ 아이디·비번 찾기 힌트 설정 ---------- */
+  function fillHint(map) {
+    if (!hintQuestion || !hintStatus) return;
+    var q = map && map.admin_hint_question != null ? String(map.admin_hint_question).trim() : "";
+    var h = map && map.admin_hint_answer_hash != null ? String(map.admin_hint_answer_hash).trim() : "";
+    hintQuestion.value = q;
+    if (hintAnswer) hintAnswer.value = "";
+    hintStatus.textContent = (q && h) ? ("설정됨: " + q) : "아직 설정되지 않았습니다";
+    hintStatus.hidden = false;
+    hintStatus.classList.toggle("is-set", !!(q && h));
+  }
+
+  if (hintForm) {
+    hintForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!currentSession) { setMsg(hintMsg, "로그인이 필요합니다.", "error"); return; }
+      var q = hintQuestion.value.trim();
+      var a = normalizeHintAnswer(hintAnswer.value);
+      if (!q) { setMsg(hintMsg, "힌트 질문을 입력해 주세요.", "error"); hintQuestion.focus(); return; }
+      if (!a) { setMsg(hintMsg, "힌트 답을 입력해 주세요.", "error"); hintAnswer.focus(); return; }
+      if (a.length < 2) { setMsg(hintMsg, "힌트 답은 2자 이상으로 입력해 주세요.", "error"); hintAnswer.focus(); return; }
+      setBusy(hintSaveBtn, true);
+      setMsg(hintMsg, "저장 중…", "");
+      hintAnswerHash(hintAnswer.value).then(function (hash) {
+        var now = new Date().toISOString();
+        var rows = [
+          { key: "admin_hint_question", value: q, updated_at: now },
+          { key: "admin_hint_answer_hash", value: hash, updated_at: now }
+        ];
+        sb.from("site_settings").upsert(rows, { onConflict: "key" }).then(function (res) {
+          setBusy(hintSaveBtn, false);
+          if (res && res.error) {
+            setMsg(hintMsg, "저장 실패: " + translateAuthError(res.error), "error");
+            toast("힌트 저장에 실패했습니다.", true);
+            return;
+          }
+          hintAnswer.value = "";
+          hintStatus.textContent = "설정됨: " + q;
+          hintStatus.classList.toggle("is-set", true);
+          setMsg(hintMsg, "힌트를 저장했습니다.", "ok");
+          toast("힌트를 저장했습니다.");
+        }, function (err) {
+          setBusy(hintSaveBtn, false);
+          setMsg(hintMsg, "저장 실패: " + translateAuthError(err), "error");
+          toast("힌트 저장에 실패했습니다.", true);
+        });
+      }, function () {
+        setBusy(hintSaveBtn, false);
+        setMsg(hintMsg, "이 브라우저에서는 힌트를 저장할 수 없어요. 최신 브라우저에서 다시 열어 주세요.", "error");
+      });
+    });
+  }
+
   /* ---------- site_settings ---------- */
   function loadSettings() {
     sb.from("site_settings").select("key,value").then(function (res) {
@@ -467,6 +807,7 @@
       fillOrderItems(map);
       fillCardDates(map);
       fillNetwork(map);
+      fillHint(map);
     }, function (err) {
       toast("설정을 불러오지 못했습니다. " + translateAuthError(err), true);
     });

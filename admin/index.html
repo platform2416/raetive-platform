@@ -18,7 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=38">
+  <link rel="stylesheet" href="admin.css?v=42">
 </head>
 <body>
 
@@ -60,8 +60,69 @@
 
       <p class="form-msg" id="loginMsg" role="alert" hidden></p>
 
+      <div class="find-toggle-row">
+        <button type="button" class="abtn abtn-ghost abtn-block" id="findToggleBtn" aria-expanded="false" aria-controls="findView">아이디·비밀번호가 기억나지 않아요</button>
+      </div>
+
+      <!-- 아이디·비밀번호 찾기 (힌트) -->
+      <div class="find-panel" id="findView" hidden aria-label="아이디·비밀번호 찾기">
+        <h2 class="find-panel-title">🔑 아이디·비밀번호 찾기</h2>
+        <p class="panel-desc">관리자 힌트 질문에 답을 맞히면 아이디를 확인하고, 이메일로 새 비밀번호를 정할 수 있어요.</p>
+
+        <p class="form-msg" id="findMsg" role="alert" hidden></p>
+
+        <form id="findForm" class="login-form find-form" novalidate hidden>
+          <div class="field">
+            <span class="find-label" id="findQuestionLabel">힌트 질문</span>
+            <p class="find-question" id="findQuestion" aria-labelledby="findQuestionLabel"></p>
+          </div>
+          <div class="field">
+            <label for="findAnswer">힌트 답</label>
+            <input spellcheck="false" id="findAnswer" type="text" autocomplete="off" maxlength="80" placeholder="힌트 답 입력" required>
+          </div>
+          <button type="submit" class="abtn abtn-gold abtn-block" id="findCheckBtn">확인</button>
+        </form>
+
+        <div class="find-result" id="findResult" hidden>
+          <p class="find-result-title">힌트 답이 맞습니다.</p>
+          <dl class="find-result-list">
+            <div class="find-result-row"><dt>아이디</dt><dd id="findIdText">admin</dd></div>
+            <div class="find-result-row"><dt>등록 이메일</dt><dd id="findEmailText">platform2416@gmail.com</dd></div>
+          </dl>
+          <button type="button" class="abtn abtn-gold abtn-block" id="sendResetBtn">비밀번호 재설정 메일 보내기</button>
+          <p class="form-msg" id="resetMailMsg" role="status" hidden></p>
+        </div>
+
+        <div class="find-actions">
+          <button type="button" class="abtn abtn-ghost abtn-sm" id="findCloseBtn">닫기</button>
+        </div>
+      </div>
+
       <div class="install-admin-row">
         <button type="button" class="abtn abtn-outline abtn-block install-admin-btn" id="installAdminLoginBtn">📲 어드민 바로가기 설치</button>
+      </div>
+    </section>
+
+    <!-- ===== 새 비밀번호 정하기 (비밀번호 재설정 메일 링크로 들어왔을 때) ===== -->
+    <section class="panel login-panel" id="resetView" hidden aria-labelledby="reset-title">
+      <div class="panel-head">
+        <h1 id="reset-title">🔐 새 비밀번호 정하기</h1>
+        <p class="panel-desc">메일 링크로 확인됐어요. 새 비밀번호를 정해 주세요.</p>
+      </div>
+      <form class="login-form" id="resetPwForm" novalidate>
+        <div class="field">
+          <label for="resetPw1">새 비밀번호 (6자 이상)</label>
+          <input spellcheck="false" id="resetPw1" type="password" autocomplete="new-password" minlength="6" placeholder="새 비밀번호" required>
+        </div>
+        <div class="field">
+          <label for="resetPw2">새 비밀번호 확인</label>
+          <input spellcheck="false" id="resetPw2" type="password" autocomplete="new-password" minlength="6" placeholder="한 번 더 입력" required>
+        </div>
+        <button type="submit" class="abtn abtn-gold abtn-block" id="resetPwSaveBtn">저장</button>
+      </form>
+      <p class="form-msg" id="resetPwMsg" role="alert" hidden></p>
+      <div class="find-actions">
+        <button type="button" class="abtn abtn-ghost abtn-sm" id="resetBackBtn">로그인 화면으로</button>
       </div>
     </section>
 
@@ -677,6 +738,27 @@
                 <span class="inline-msg" id="pwChangeMsg" role="status"></span>
               </div>
             </form>
+
+            <div class="hint-settings sub-block" aria-labelledby="hintTitle">
+              <p class="form-group-title" id="hintTitle">아이디·비번 찾기 힌트</p>
+              <p class="panel-desc hint-desc">질문과 답을 정해 두면, 잊었을 때 힌트 답을 맞히고 이메일로 새 비밀번호를 정할 수 있어요. 답은 해시로만 저장됩니다.</p>
+              <p class="inline-msg hint-status" id="hintStatus" role="status">아직 설정되지 않았습니다</p>
+              <form id="hintForm" class="form-grid" novalidate>
+                <div class="field">
+                  <label for="hintQuestion">힌트 질문</label>
+                  <input spellcheck="false" id="hintQuestion" type="text" maxlength="80" placeholder="예: 내가 처음 산 차는?">
+                </div>
+                <div class="field">
+                  <label for="hintAnswer">힌트 답</label>
+                  <input spellcheck="false" id="hintAnswer" type="text" autocomplete="off" maxlength="80" placeholder="답 (바꿀 때만 새로 입력)">
+                  <p class="field-hint">대소문자와 공백은 구분하지 않아요. 저장한 답은 다시 보여 주지 않습니다.</p>
+                </div>
+                <div class="panel-actions">
+                  <button type="submit" class="abtn abtn-gold" id="hintSaveBtn">힌트 저장</button>
+                  <span class="inline-msg" id="hintMsg" role="status"></span>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       </section>
@@ -706,8 +788,8 @@
     </div>
   </div>
 
-  <script src="../assets/js/config.js?v=38"></script>
+  <script src="../assets/js/config.js?v=42"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=38"></script>
+  <script src="admin.js?v=42"></script>
 </body>
 </html>

@@ -1018,3 +1018,87 @@ body.install-admin-modal-open { overflow: hidden; }
   .admin-status .header-actions { width: 100%; justify-content: flex-start; }
   .admin-status .install-admin-btn { flex: 1 1 100%; }
 }
+
+/* ---------- 아이디·비밀번호 찾기 (힌트) ---------- */
+.find-toggle-row { margin-top: 12px; }
+.find-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.find-panel-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #f2f8ff;
+}
+.find-panel .panel-desc { margin-top: 4px; }
+.find-panel .form-msg { margin-top: 12px; }
+.find-form { margin-top: 14px; }
+.find-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-2);
+  letter-spacing: -0.01em;
+}
+.find-question {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(5, 9, 18, 0.45);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.find-result { margin-top: 14px; }
+.find-result-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ok);
+}
+.find-result-list {
+  margin: 10px 0 14px;
+  display: grid;
+  gap: 8px;
+}
+.find-result-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(5, 9, 18, 0.45);
+}
+.find-result-row dt {
+  flex-shrink: 0;
+  font-size: 12.8px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.find-result-row dd {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.find-result .form-msg { margin-top: 12px; }
+.find-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- ⑦ 아이디·비번 찾기 힌트 설정 ---------- */
+.hint-desc { margin-top: 4px; }
+.hint-status { margin: 10px 0 14px; }
+.hint-status.is-set { color: var(--ok); }

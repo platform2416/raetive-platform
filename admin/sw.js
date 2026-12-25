@@ -4,7 +4,7 @@
      ?v= 버전 갱신을 캐시가 막지 않습니다.
    · 네트워크가 끊겼을 때만 저장해 둔 사본(오프라인 폴백)을 보여줍니다.
    ========================================================= */
-var CACHE_NAME = "raetive-admin-sw-v1";
+var CACHE_NAME = "raetive-admin-sw-v2";
 
 self.addEventListener("install", function () {
   self.skipWaiting();
