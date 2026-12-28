@@ -1521,6 +1521,19 @@ section[id] { scroll-margin-top: 60px; }
 .footer-refund-link { font-size: 12px; font-weight: 550; color: #8ea3bd; text-decoration: none; }
 .footer-refund-link:hover { color: var(--gold-300); text-decoration: underline; }
 
+/* 푸터 주제별 안내 링크 (키워드 페이지) */
+.footer-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+.footer-keywords-label { color: #48586d; font-weight: 600; }
+.footer-keywords a { color: #a9bcd4; text-decoration: none; font-weight: 550; }
+.footer-keywords a:hover { color: var(--gold-300); text-decoration: underline; }
+
 /* ---------- 모달 ---------- */
 .modal {
   position: fixed;
@@ -2620,4 +2633,5 @@ section[id] { scroll-margin-top: 60px; }
   .pay-form-sub { margin-bottom: 14px; }
   /* 푸터 링크가 두 줄로 꺾일 때 줄 끝에 남는 구분선 제거 */
   .footer-legal button[data-modal="modalRefund"] + span { display: none; }
+  .footer-keywords { font-size: 12.5px; gap: 6px 12px; }
 }
