@@ -2618,8 +2618,8 @@ section[id] { scroll-margin-top: 60px; }
 .pay-refund-note a { color: var(--gold); font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
 .pay-refund-note a[href^="tel:"] { white-space: nowrap; }
 
-/* 푸터 사업자 정보 — 과세 유형(간이과세자) 표기 */
-.footer-vat-type { color: #e5c98a; font-weight: 650; }
+/* 사업자 정보 — 과세 유형(간이과세자) 표기 (본문보다 작고 흐린 회색) */
+.biz-tax-type { font-size: 0.85em; opacity: 0.65; font-weight: 400; }
 
 @media (max-width: 900px) {
   .pay-card { grid-template-columns: 1fr; max-width: 560px; }

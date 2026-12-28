@@ -355,7 +355,7 @@
         if (it[0] === "사업자등록번호") {
           line.appendChild(document.createTextNode(" "));
           var vatType = document.createElement("span");
-          vatType.className = "footer-vat-type";
+          vatType.className = "biz-tax-type";
           vatType.textContent = "(간이과세자)";
           line.appendChild(vatType);
         }
