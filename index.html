@@ -87,8 +87,9 @@
   <meta name="apple-mobile-web-app-title" content="래티브플랫폼">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://cdn.portone.io" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="stylesheet" href="assets/css/style.css?v=43">
 </head>
 <body id="top">
 
@@ -377,6 +378,58 @@
       </div>
     </section>
 
+    <!-- ===== 결제 안내 (테스트) · 포트원 V2 KG이니시스 테스트 결제창 ===== -->
+    <section class="section section-payment" id="payment" aria-labelledby="payment-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow" id="paymentBadge">결제 안내 (테스트)</span>
+          <h2 id="payment-title">KG이니시스 테스트 결제</h2>
+          <p class="section-sub">KG이니시스·카드사 입점 심사용 테스트 결제창입니다.<br class="pc-br"> 테스트 결제는 실제로 청구·출금되지 않습니다.</p>
+        </div>
+
+        <div class="pay-card reveal">
+          <div class="pay-summary">
+            <span class="pay-test-badge"><span class="pay-test-dot" aria-hidden="true"></span>테스트 결제 · 실제 출금 없음</span>
+            <p class="pay-label">결제 상품</p>
+            <h3 class="pay-name">래티브플랫폼 기본형(테스트)</h3>
+            <p class="pay-desc">KG이니시스 테스트 채널(INIpayTest)로 연결되는 심사·테스트 전용 상품입니다. 결제가 완료되어도 실제 금액은 출금되지 않습니다.</p>
+            <div class="pay-price-row">
+              <span class="pay-price-label">결제 금액</span>
+              <strong class="pay-price">1,000<span>원</span></strong>
+            </div>
+            <ul class="pay-points">
+              <li>KG이니시스 카드 결제 테스트 채널(실제 청구 없음)</li>
+              <li>테스트 결제 완료 후에도 실제 출금·매출 반영 없음</li>
+              <li>결제 취소·환불은 <a href="refund/">환불·취소 규정</a>에 따릅니다</li>
+            </ul>
+          </div>
+
+          <form class="pay-form" id="payForm" novalidate>
+            <h3 class="pay-form-title">구매자 정보</h3>
+            <p class="pay-form-sub">결제창에 전달할 구매자 정보입니다. 테스트 값이 미리 입력되어 있습니다.</p>
+            <div class="field">
+              <label for="payName">이름 <span class="req">*</span></label>
+              <input id="payName" name="payName" type="text" autocomplete="name" value="테스트구매자" placeholder="홍길동" maxlength="30" required>
+            </div>
+            <div class="form-row two">
+              <div class="field">
+                <label for="payPhone">휴대폰 <span class="req">*</span></label>
+                <input id="payPhone" name="payPhone" type="tel" inputmode="tel" autocomplete="tel" value="010-0000-1234" placeholder="010-0000-0000" required>
+              </div>
+              <div class="field">
+                <label for="payEmail">이메일 <span class="req">*</span></label>
+                <input id="payEmail" name="payEmail" type="email" inputmode="email" autocomplete="email" value="test@raetive.kr" placeholder="name@example.com" required>
+              </div>
+            </div>
+            <p class="form-error" id="payError" role="alert" hidden></p>
+            <button type="submit" class="btn btn-gold btn-block btn-lg pay-submit" id="paySubmitBtn"><span aria-hidden="true">💳</span> 테스트 결제하기</button>
+            <div class="pay-status" id="payStatus" role="status" aria-live="polite" hidden></div>
+            <p class="pay-refund-note">결제 전 <a href="refund/">환불·취소 규정</a>을 꼭 확인해 주세요. · 문의 <a href="tel:16881825" data-tel-link><span data-tel-text>1688-1825</span></a></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== 문의 ===== -->
     <section class="section section-contact" id="contact" aria-labelledby="contact-title">
       <div class="container">
@@ -477,10 +530,12 @@
         <button type="button" class="link-btn js-modal" data-modal="modalPrivacy">개인정보처리방침</button>
         <span aria-hidden="true">|</span>
         <button type="button" class="link-btn js-modal" data-modal="modalRefund">환불 및 취소 규정</button>
+        <span aria-hidden="true">|</span>
+        <a class="link-btn footer-pay-link" href="#payment">결제 안내 (테스트)</a>
       </div>
 
       <div class="footer-biz">
-        <p id="footerBizLine">상호: 래티브플랫폼 | 사업자등록번호: 등록 예정 | 대표자: 윤중현 | 연락처: 1688-1825 | 주소: 사업장 주소 입력</p>
+        <p id="footerBizLine">상호: 래티브플랫폼 | 사업자등록번호: 등록 예정 <span class="footer-vat-type">(간이과세자)</span> | 대표자: 윤중현 | 연락처: 1688-1825 | 주소: 사업장 주소 입력</p>
         <p id="footerDeptsLine" hidden></p>
       </div>
       <div class="footer-bottom">
@@ -784,7 +839,8 @@
     </div>
   </div>
 
-  <script src="assets/js/config.js?v=40" defer></script>
-  <script src="assets/js/app.js?v=40" defer></script>
+  <script src="https://cdn.portone.io/v2/browser-sdk.js" defer></script>
+  <script src="assets/js/config.js?v=43" defer></script>
+  <script src="assets/js/app.js?v=43" defer></script>
 </body>
 </html>

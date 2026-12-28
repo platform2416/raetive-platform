@@ -351,6 +351,14 @@
       items.forEach(function (it, i) {
         if (i > 0) line.appendChild(document.createTextNode(" | "));
         line.appendChild(document.createTextNode(it[0] + ": " + it[1]));
+        /* 사업자등록번호 뒤에 과세 유형(간이과세자)을 항상 표시 — PG·카드사 입점 심사 표기 */
+        if (it[0] === "사업자등록번호") {
+          line.appendChild(document.createTextNode(" "));
+          var vatType = document.createElement("span");
+          vatType.className = "footer-vat-type";
+          vatType.textContent = "(간이과세자)";
+          line.appendChild(vatType);
+        }
       });
     }
     var copy = $("#footerCopy");
@@ -2112,4 +2120,201 @@
       navigator.serviceWorker.register("sw.js").catch(function () {});
     });
   }
+})();
+
+/* ---------- 결제 안내 (테스트) · 포트원 V2 KG이니시스 테스트 결제창 ---------- */
+(function () {
+  "use strict";
+
+  var form = document.getElementById("payForm");
+  if (!form) return;
+
+  var CFG = window.RAETIVE_CONFIG || {};
+  var PORTONE_CFG = CFG.portone || {};
+  var STORE_ID = PORTONE_CFG.storeId || "";
+  var CHANNEL_KEY = PORTONE_CFG.channelKey || "";
+  var ORDER_NAME = PORTONE_CFG.orderName || "래티브플랫폼 기본형(테스트)";
+  var TOTAL_AMOUNT = 1000;
+  var PAYMENT_ID_PREFIX = "raetive-test-";
+
+  var nameEl = document.getElementById("payName");
+  var phoneEl = document.getElementById("payPhone");
+  var emailEl = document.getElementById("payEmail");
+  var errorEl = document.getElementById("payError");
+  var statusEl = document.getElementById("payStatus");
+  var submitBtn = document.getElementById("paySubmitBtn");
+  var btnDefaultHtml = submitBtn ? submitBtn.innerHTML : "테스트 결제하기";
+  var sending = false;
+
+  function clearError() {
+    if (errorEl) { errorEl.hidden = true; errorEl.textContent = ""; }
+    [nameEl, phoneEl, emailEl].forEach(function (el) { if (el) el.classList.remove("invalid"); });
+  }
+
+  function showError(msg, field) {
+    if (statusEl) statusEl.hidden = true;
+    if (errorEl) { errorEl.textContent = msg; errorEl.hidden = false; }
+    if (field && typeof field.focus === "function") field.focus();
+  }
+
+  function showStatus(type, title, lines) {
+    if (!statusEl) return;
+    clearError();
+    statusEl.className = "pay-status is-" + type;
+    while (statusEl.firstChild) statusEl.removeChild(statusEl.firstChild);
+    var strong = document.createElement("strong");
+    strong.className = "pay-status-title";
+    strong.textContent = title;
+    statusEl.appendChild(strong);
+    (lines || []).forEach(function (line) {
+      var span = document.createElement("span");
+      span.className = "pay-status-line";
+      span.textContent = line;
+      statusEl.appendChild(span);
+    });
+    statusEl.hidden = false;
+  }
+
+  function utf8Bytes(str) {
+    try {
+      if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str).length;
+    } catch (err) {}
+    var s = encodeURIComponent(str);
+    var m = s.match(/%[0-9A-F]{2}/g);
+    return m ? s.length - 2 * m.length : s.length;
+  }
+
+  function isCancel(code, message) {
+    return /CANCEL|CANCELED|CANCELLED|취소/i.test(String(code || "") + " " + String(message || ""));
+  }
+
+  function newPaymentId() {
+    var rnd = Math.random().toString(36).slice(2, 8);
+    /* KG이니시스 paymentId 40자 이하 ASCII — 33자 */
+    return PAYMENT_ID_PREFIX + Date.now() + "-" + rnd;
+  }
+
+  function showResult(res) {
+    if (!res) {
+      showStatus("error", "결제 결과를 받지 못했습니다.", ["잠시 후 다시 시도해 주세요."]);
+      return;
+    }
+    if (res.code !== undefined && res.code !== null && res.code !== "") {
+      var msg = res.pgMessage || res.message || "결제가 완료되지 않았습니다.";
+      if (isCancel(res.code, msg)) {
+        showStatus("cancel", "테스트 결제를 취소했습니다.", ["결제창을 닫아 결제가 진행되지 않았습니다. 다시 시도해 주세요."]);
+      } else {
+        var errLines = [msg];
+        if (res.code) errLines.push("오류 코드: " + res.code);
+        showStatus("error", "결제창을 열지 못했습니다.", errLines);
+      }
+      return;
+    }
+    var lines = [];
+    if (res.paymentId) lines.push("결제 아이디: " + res.paymentId);
+    if (res.txId) lines.push("거래 아이디: " + res.txId);
+    lines.push("테스트 결제이므로 실제 금액은 청구·출금되지 않았습니다.");
+    showStatus("success", "테스트 결제가 완료되었습니다.", lines);
+  }
+
+  function setSending(on) {
+    sending = on;
+    if (!submitBtn) return;
+    submitBtn.disabled = on;
+    submitBtn.innerHTML = on ? "결제창 여는 중..." : btnDefaultHtml;
+  }
+
+  function validateCustomer() {
+    var fullName = nameEl ? nameEl.value.trim() : "";
+    var phoneNumber = phoneEl ? phoneEl.value.trim() : "";
+    var email = emailEl ? emailEl.value.trim() : "";
+    clearError();
+    if (!fullName) { if (nameEl) nameEl.classList.add("invalid"); showError("이름을 입력해 주세요.", nameEl); return null; }
+    if (utf8Bytes(fullName) > 30) { if (nameEl) nameEl.classList.add("invalid"); showError("이름은 한글 기준 10자 이내로 입력해 주세요.", nameEl); return null; }
+    if (!phoneNumber) { if (phoneEl) phoneEl.classList.add("invalid"); showError("휴대폰 번호를 입력해 주세요.", phoneEl); return null; }
+    if (!/^[0-9+\-\s()]{8,20}$/.test(phoneNumber)) { if (phoneEl) phoneEl.classList.add("invalid"); showError("휴대폰 번호를 숫자로 정확히 입력해 주세요.", phoneEl); return null; }
+    if (!email) { if (emailEl) emailEl.classList.add("invalid"); showError("이메일을 입력해 주세요.", emailEl); return null; }
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) { if (emailEl) emailEl.classList.add("invalid"); showError("이메일 형식을 확인해 주세요.", emailEl); return null; }
+    return { fullName: fullName, phoneNumber: phoneNumber, email: email };
+  }
+
+  [nameEl, phoneEl, emailEl].forEach(function (el) {
+    if (!el) return;
+    el.addEventListener("input", function () { clearError(); });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (sending) return;
+    var customer = validateCustomer();
+    if (!customer) return;
+
+    if (!window.PortOne || typeof window.PortOne.requestPayment !== "function") {
+      showError("결제 모듈을 불러오지 못했습니다. 잠시 후 새로고침하여 다시 시도해 주세요.");
+      return;
+    }
+    if (!STORE_ID || !CHANNEL_KEY) {
+      showError("결제 설정을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");
+      return;
+    }
+
+    var request = {
+      storeId: STORE_ID,
+      channelKey: CHANNEL_KEY,
+      paymentId: newPaymentId(),
+      orderName: ORDER_NAME,
+      totalAmount: TOTAL_AMOUNT,
+      currency: "CURRENCY_KRW",
+      payMethod: "CARD",
+      customer: customer,
+      /* PC는 반환값, 모바일은 이 주소로 리다이렉트되어 결과를 받는다 */
+      redirectUrl: window.location.origin + window.location.pathname
+    };
+
+    if (statusEl) statusEl.hidden = true;
+    setSending(true);
+    Promise.resolve()
+      .then(function () { return window.PortOne.requestPayment(request); })
+      .then(function (res) {
+        setSending(false);
+        showResult(res);
+      }, function (err) {
+        setSending(false);
+        var code = (err && (err.code || err.name)) || "";
+        var msg = (err && (err.pgMessage || err.message)) || "결제 처리 중 오류가 발생했습니다.";
+        if (isCancel(code, msg)) {
+          showStatus("cancel", "테스트 결제를 취소했습니다.", ["결제창을 닫아 결제가 진행되지 않았습니다. 다시 시도해 주세요."]);
+        } else {
+          var lines = [msg];
+          if (code) lines.push("오류 코드: " + code);
+          showStatus("error", "결제창을 열지 못했습니다.", lines);
+        }
+      });
+  });
+
+  /* 모바일 리다이렉트 결제 후 돌아왔을 때 결과 표시 (?paymentId=raetive-test-… 또는 code·message) */
+  (function handleRedirectReturn() {
+    var q;
+    try { q = new URLSearchParams(window.location.search); } catch (err) { return; }
+    var pid = q.get("paymentId") || "";
+    if (pid.indexOf(PAYMENT_ID_PREFIX) !== 0) return;
+    var code = q.get("code");
+    var res = {
+      paymentId: pid,
+      txId: q.get("txId") || "",
+      code: code === null ? undefined : code,
+      message: q.get("message") || "",
+      pgMessage: q.get("pgMessage") || ""
+    };
+    showResult(res);
+    try {
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch (err2) {}
+    var sec = document.getElementById("payment");
+    if (sec && typeof sec.scrollIntoView === "function") {
+      window.setTimeout(function () {
+        try { sec.scrollIntoView({ behavior: "auto", block: "start" }); } catch (err3) {}
+      }, 80);
+    }
+  })();
 })();
