@@ -1317,12 +1317,10 @@
     }
   });
 
-  /* ---------- 프로그램 설치 안내 모달 (큰 글씨 · .apk 4단계 / .msi 3단계) ----------
-     버튼 href가 .apk / .msi로 끝날 때만 클릭을 가로채 안내 모달을 연다.
-     나중에 어드민에서 플레이스토어 등 다른 주소로 바꾸면 모달 없이 원래 링크로 바로 이동한다. */
+  /* ---------- PC 프로그램 설치 안내 모달 (큰 글씨 · .msi 3단계) ----------
+     버튼 href가 .msi로 끝날 때만 클릭을 가로채 안내 모달을 연다.
+     나중에 어드민에서 다른 주소로 바꾸면 모달 없이 원래 링크로 바로 이동한다. */
   var APP_GUIDE_MAP = {
-    dlAdminMobile: { kind: "apk", title: "📲 래티브 관리자 앱 설치 안내", button: "파일 다운로드 시작" },
-    dlStoreMobile: { kind: "apk", title: "📲 래티브 가맹점 앱 설치 안내", button: "파일 다운로드 시작" },
     dlAdminPc: { kind: "pc", title: "💻 래티브 관리자 PC 설치 안내", button: "PC 설치 파일 다운로드" },
     dlStorePc: { kind: "pc", title: "💻 래티브 가맹점 PC 설치 안내", button: "PC 설치 파일 다운로드" }
   };
@@ -1342,7 +1340,6 @@
     if (!a || !a.id || !Object.prototype.hasOwnProperty.call(APP_GUIDE_MAP, a.id)) return null;
     var info = APP_GUIDE_MAP[a.id];
     var path = linkPathLower(a);
-    if (info.kind === "apk" && !/\.apk$/.test(path)) return null;
     if (info.kind === "pc" && !/\.msi$/.test(path)) return null;
     return info;
   }
@@ -1353,15 +1350,13 @@
     if (!info || !modal) return false;
     var href = a.getAttribute("href") || "";
     var titleEl = document.getElementById("appGuideTitle");
-    var apkEl = document.getElementById("appGuideStepsApk");
     var pcEl = document.getElementById("appGuideStepsPc");
     var dotnetEl = document.getElementById("appGuidePcDotnet");
     var dlEl = document.getElementById("appGuideDownload");
     var statusEl = document.getElementById("appGuideStatus");
     if (titleEl) titleEl.textContent = info.title;
-    if (apkEl) apkEl.hidden = info.kind !== "apk";
-    if (pcEl) pcEl.hidden = info.kind !== "pc";
-    if (dotnetEl) dotnetEl.hidden = info.kind !== "pc";
+    if (pcEl) pcEl.hidden = false;
+    if (dotnetEl) dotnetEl.hidden = false;
     if (dlEl) {
       dlEl.setAttribute("href", href);
       dlEl.setAttribute("download", "");
@@ -1373,9 +1368,9 @@
   }
 
   document.addEventListener("click", function (e) {
-    var link = e.target && e.target.closest ? e.target.closest("#dlAdminMobile, #dlStoreMobile, #dlAdminPc, #dlStorePc") : null;
+    var link = e.target && e.target.closest ? e.target.closest("#dlAdminPc, #dlStorePc") : null;
     if (!link) return;
-    /* .apk / .msi가 아니면(플레이스토어 등) 가로채지 않고 원래 링크대로 이동 */
+    /* .msi가 아니면(플레이스토어 등) 가로채지 않고 원래 링크대로 이동 */
     if (openAppGuide(link)) e.preventDefault();
   });
 

@@ -2413,8 +2413,6 @@ section[id] { scroll-margin-top: 60px; }
   overflow-wrap: anywhere;
 }
 .app-guide-step-desc b { color: var(--gold-300); font-weight: 800; white-space: nowrap; }
-.app-guide-more { color: #a9bcd4; font-size: 14.5px; }
-.app-guide-more b { color: #fde68a; }
 .app-guide-dotnet {
   margin: 14px 0 0;
   padding: 12px 14px;
@@ -2483,7 +2481,6 @@ section[id] { scroll-margin-top: 60px; }
   .app-guide-num { width: 36px; height: 36px; font-size: 20px; }
   .app-guide-step-title { font-size: 19px; }
   .app-guide-step-desc { font-size: 15.5px; }
-  .app-guide-more { font-size: 14px; }
   .app-guide-download { min-height: 58px; font-size: 18px; }
   .app-guide-dotnet { font-size: 15px; }
 }
