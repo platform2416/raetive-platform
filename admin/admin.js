@@ -104,9 +104,19 @@
   var nEnabled = $("#nEnabled");
   var nTitle = $("#nTitle");
   var nBody = $("#nBody");
+  var nImageFile = $("#nImageFile");
+  var noticeImagePreview = $("#noticeImagePreview");
+  var noticeImageThumb = $("#noticeImageThumb");
+  var noticeImageMeta = $("#noticeImageMeta");
+  var noticeImageRemoveBtn = $("#noticeImageRemoveBtn");
+  var noticeImageHint = $("#noticeImageHint");
+  var nStartDate = $("#nStartDate");
+  var nEndDate = $("#nEndDate");
+  var noticePeriodClearBtn = $("#noticePeriodClearBtn");
   var noticeSaveBtn = $("#noticeSaveBtn");
   var noticeFixBtn = $("#noticeFixBtn");
   var noticeMsg = $("#noticeMsg");
+  var noticeImageData = "";
 
   var orderItemsList = $("#orderItemsList");
   var orderItemsEmpty = $("#orderItemsEmpty");
@@ -814,30 +824,166 @@
   }
 
   /* ---------- 메인 공지 팝업(site_settings) ---------- */
+  function normalizeNoticeDate(v) {
+    var s = String(v == null ? "" : v).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+  }
+
+  function noticeImageBytes(dataUrl) {
+    var s = String(dataUrl || "");
+    var idx = s.indexOf(",");
+    var b64 = idx >= 0 ? s.slice(idx + 1) : "";
+    return Math.round(b64.length * 3 / 4);
+  }
+
+  function formatBytes(n) {
+    if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(1) + "MB";
+    return Math.max(1, Math.round(n / 1024)) + "KB";
+  }
+
+  function renderNoticeImageState(label) {
+    var has = !!(noticeImageData && noticeImageData.length);
+    if (noticeImagePreview) noticeImagePreview.hidden = !has;
+    if (noticeImageRemoveBtn) noticeImageRemoveBtn.hidden = !has;
+    if (noticeImageThumb) {
+      if (has) noticeImageThumb.src = noticeImageData;
+      else noticeImageThumb.removeAttribute("src");
+    }
+    if (noticeImageMeta) {
+      noticeImageMeta.textContent = has ? ((label || "등록된 이미지") + " · " + formatBytes(noticeImageBytes(noticeImageData))) : "";
+    }
+    if (noticeImageHint) noticeImageHint.hidden = has;
+  }
+
+  /* 선택한 이미지를 가로 최대 1000px·JPEG로 줄여 data URL로 만든다(별도 Storage 없이 site_settings에 저장) */
+  function compressNoticeImage(img) {
+    var srcW = img.naturalWidth || img.width || 0;
+    var srcH = img.naturalHeight || img.height || 0;
+    if (!srcW || !srcH) throw new Error("empty image");
+    var maxW = 1000;
+    var maxH = 1600;
+    var scale = Math.min(1, maxW / srcW, maxH / srcH);
+    var w = Math.max(1, Math.round(srcW * scale));
+    var h = Math.max(1, Math.round(srcH * scale));
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("no canvas");
+    var qualities = [0.85, 0.72, 0.6, 0.5];
+    var dataUrl = "";
+    for (var attempt = 0; attempt < 2; attempt++) {
+      canvas.width = w;
+      canvas.height = h;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      for (var i = 0; i < qualities.length; i++) {
+        dataUrl = canvas.toDataURL("image/jpeg", qualities[i]);
+        if (dataUrl.length <= 550000) return dataUrl;
+      }
+      w = Math.max(1, Math.round(w * 0.78));
+      h = Math.max(1, Math.round(h * 0.78));
+    }
+    return dataUrl;
+  }
+
+  function processNoticeImage(file) {
+    if (!file) return;
+    if (!/^image\//.test(String(file.type || ""))) {
+      setMsg(noticeMsg, "이미지 파일만 선택할 수 있습니다.", "error");
+      if (nImageFile) nImageFile.value = "";
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setMsg(noticeMsg, "15MB 이하 이미지를 선택해 주세요.", "error");
+      if (nImageFile) nImageFile.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function () {
+      setMsg(noticeMsg, "이미지를 읽지 못했습니다.", "error");
+      if (nImageFile) nImageFile.value = "";
+    };
+    reader.onload = function () {
+      var img = new Image();
+      img.onerror = function () {
+        setMsg(noticeMsg, "이미지를 불러오지 못했습니다. 다른 이미지를 선택해 주세요.", "error");
+        if (nImageFile) nImageFile.value = "";
+      };
+      img.onload = function () {
+        try {
+          noticeImageData = compressNoticeImage(img);
+          renderNoticeImageState("새 이미지");
+          setMsg(noticeMsg, "이미지를 선택했습니다. '공지 저장'을 누르면 반영됩니다.", "ok");
+        } catch (err) {
+          setMsg(noticeMsg, "이미지를 처리하지 못했습니다. 다른 이미지를 선택해 주세요.", "error");
+        }
+        if (nImageFile) nImageFile.value = "";
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  }
+
   function fillNotice(map) {
     if (!noticeForm) return;
     nEnabled.checked = String((map && map.notice_enabled) || "").toLowerCase() === "true";
     nTitle.value = map && map.notice_title != null ? String(map.notice_title) : "";
     nBody.value = map && map.notice_body != null ? String(map.notice_body) : "";
+    noticeImageData = map && map.notice_image_url != null ? String(map.notice_image_url).trim() : "";
+    if (nStartDate) nStartDate.value = normalizeNoticeDate(map && map.notice_start_date);
+    if (nEndDate) nEndDate.value = normalizeNoticeDate(map && map.notice_end_date);
+    renderNoticeImageState("등록된 이미지");
   }
 
   if (noticeForm) {
+    if (nImageFile) {
+      nImageFile.addEventListener("change", function () {
+        var file = nImageFile.files && nImageFile.files[0];
+        if (file) processNoticeImage(file);
+      });
+    }
+    if (noticeImageRemoveBtn) {
+      noticeImageRemoveBtn.addEventListener("click", function () {
+        noticeImageData = "";
+        if (nImageFile) nImageFile.value = "";
+        renderNoticeImageState();
+        setMsg(noticeMsg, "이미지를 삭제했습니다. '공지 저장'을 누르면 반영됩니다.", "ok");
+      });
+    }
+    if (noticePeriodClearBtn) {
+      noticePeriodClearBtn.addEventListener("click", function () {
+        if (nStartDate) nStartDate.value = "";
+        if (nEndDate) nEndDate.value = "";
+        setMsg(noticeMsg, "공지 기간을 비웠습니다. '공지 저장'을 누르면 기간 제한이 해제됩니다.", "ok");
+      });
+    }
     noticeForm.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!currentSession) { setMsg(noticeMsg, "로그인이 필요합니다.", "error"); return; }
       var enabled = !!nEnabled.checked;
       var title = nTitle.value.trim();
       var body = nBody.value.trim();
-      if (enabled && !title && !body) {
-        setMsg(noticeMsg, "공지 제목 또는 내용을 입력해 주세요.", "error");
+      var image = noticeImageData || "";
+      var startDate = normalizeNoticeDate(nStartDate && nStartDate.value);
+      var endDate = normalizeNoticeDate(nEndDate && nEndDate.value);
+      if (enabled && !title && !body && !image) {
+        setMsg(noticeMsg, "공지 제목·내용·이미지 중 하나 이상을 입력해 주세요.", "error");
         nTitle.focus();
+        return;
+      }
+      if (startDate && endDate && startDate > endDate) {
+        setMsg(noticeMsg, "공지 시작일이 종료일보다 뒤입니다. 기간을 다시 확인해 주세요.", "error");
+        if (nEndDate) nEndDate.focus();
         return;
       }
       var now = new Date().toISOString();
       var rows = [
         { key: "notice_enabled", value: enabled ? "true" : "false", updated_at: now },
         { key: "notice_title", value: title, updated_at: now },
-        { key: "notice_body", value: body, updated_at: now }
+        { key: "notice_body", value: body, updated_at: now },
+        { key: "notice_image_url", value: image, updated_at: now },
+        { key: "notice_start_date", value: startDate, updated_at: now },
+        { key: "notice_end_date", value: endDate, updated_at: now }
       ];
       setBusy(noticeSaveBtn, true);
       setMsg(noticeMsg, "저장 중…", "");
@@ -848,8 +994,9 @@
           toast("공지 저장에 실패했습니다.", true);
           return;
         }
+        renderNoticeImageState("등록된 이미지");
         setMsg(noticeMsg, "저장했습니다.", "ok");
-        toast(enabled && (title || body) ? "공지 팝업이 홈페이지에 표시됩니다." : "공지 저장을 완료했습니다. (팝업 꺼짐)");
+        toast(enabled && (title || body || image) ? "공지 팝업이 홈페이지에 표시됩니다." : "공지 저장을 완료했습니다. (팝업 꺼짐)");
       }, function (err) {
         setBusy(noticeSaveBtn, false);
         setMsg(noticeMsg, "저장 실패: " + translateAuthError(err), "error");

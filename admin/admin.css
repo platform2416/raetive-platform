@@ -1102,3 +1102,86 @@ body.install-admin-modal-open { overflow: hidden; }
 .hint-desc { margin-top: 4px; }
 .hint-status { margin: 10px 0 14px; }
 .hint-status.is-set { color: var(--ok); }
+
+/* ---------- 메인 공지 팝업: 이미지 · 기간 ---------- */
+.field input.notice-image-file {
+  padding: 8px 10px;
+  font-size: 14px;
+  min-height: 48px;
+  line-height: 1.4;
+}
+.field input.notice-image-file::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 14px;
+  border: 1px solid rgba(232, 194, 122, 0.55);
+  border-radius: 9px;
+  background: rgba(232, 194, 122, 0.14);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.notice-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(5, 9, 18, 0.45);
+}
+.notice-image-preview img {
+  display: block;
+  width: auto;
+  max-width: 120px;
+  max-height: 160px;
+  height: auto;
+  border-radius: 8px;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+.notice-image-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.notice-image-side .field-hint { margin-top: 0; word-break: break-all; }
+.notice-period-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.notice-period-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.notice-period-label {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.field .notice-period-item input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 10px;
+  font-size: 14px;
+  color-scheme: dark;
+}
+.notice-period-sep { flex-shrink: 0; color: var(--muted); font-weight: 700; }
+#noticePeriodClearBtn { flex-shrink: 0; min-height: 44px; }
+@media (max-width: 560px) {
+  .notice-period-sep { display: none; }
+  .notice-period-item { flex: 1 1 100%; }
+  #noticePeriodClearBtn { flex: 1 1 100%; }
+}

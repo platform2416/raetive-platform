@@ -18,7 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="admin.css?v=42">
+  <link rel="stylesheet" href="admin.css?v=43">
 </head>
 <body>
 
@@ -177,7 +177,7 @@
         </button>
         <div class="acc-body" id="accNoticeBody">
           <div class="acc-body-inner">
-            <p class="panel-desc">켜 두면 홈페이지 첫 화면 가운데에 공지 팝업이 뜹니다. 제목과 내용을 모두 비우거나 스위치를 끄면 팝업이 나오지 않습니다.</p>
+            <p class="panel-desc">켜 두면 홈페이지 첫 화면 가운데에 공지 팝업이 뜹니다. 제목·내용·이미지를 모두 비우거나 스위치를 끄면 팝업이 나오지 않습니다.</p>
             <form id="noticeForm" class="form-grid" novalidate>
               <div class="field">
                 <label class="switch notice-switch" for="nEnabled">
@@ -192,6 +192,34 @@
               <div class="field">
                 <label for="nBody">공지 내용</label>
                 <textarea spellcheck="false" id="nBody" rows="4" placeholder="공지 내용을 입력해 주세요."></textarea>
+              </div>
+              <div class="field">
+                <label for="nImageFile">공지 이미지 <small>(선택 · 자동 리사이즈·압축)</small></label>
+                <input class="notice-image-file" id="nImageFile" type="file" accept="image/*">
+                <div class="notice-image-preview" id="noticeImagePreview" hidden>
+                  <img id="noticeImageThumb" alt="공지 이미지 미리보기">
+                  <div class="notice-image-side">
+                    <p class="field-hint" id="noticeImageMeta"></p>
+                    <button type="button" class="abtn abtn-outline abtn-sm" id="noticeImageRemoveBtn">이미지 삭제</button>
+                  </div>
+                </div>
+                <p class="field-hint" id="noticeImageHint">선택한 이미지는 가로 최대 1000px JPEG로 줄여 공지에 저장됩니다.</p>
+              </div>
+              <div class="field">
+                <label for="nStartDate">공지 기간 <small>(비워 두면 기간 제한 없음 · 한국시간 기준)</small></label>
+                <div class="notice-period-row">
+                  <div class="notice-period-item">
+                    <span class="notice-period-label">시작일</span>
+                    <input id="nStartDate" type="date" aria-label="공지 시작일">
+                  </div>
+                  <span class="notice-period-sep" aria-hidden="true">~</span>
+                  <div class="notice-period-item">
+                    <span class="notice-period-label">종료일</span>
+                    <input id="nEndDate" type="date" aria-label="공지 종료일">
+                  </div>
+                  <button type="button" class="abtn abtn-outline abtn-sm" id="noticePeriodClearBtn">기간 비우기</button>
+                </div>
+                <p class="field-hint">시작일·종료일을 포함한 날짜에만 팝업이 뜹니다. 빈칸이면 해당 방향은 제한이 없습니다.</p>
               </div>
               <div class="panel-actions">
                 <button type="button" class="abtn abtn-outline" id="noticeFixBtn">맞춤법 교정</button>
@@ -790,6 +818,6 @@
 
   <script src="../assets/js/config.js?v=42"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="admin.js?v=43"></script>
+  <script src="admin.js?v=44"></script>
 </body>
 </html>

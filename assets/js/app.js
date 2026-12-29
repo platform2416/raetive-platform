@@ -740,11 +740,22 @@
     }
   }
 
+  function normalizeNoticeDate(v) {
+    var s = String(v == null ? "" : v).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+  }
+
   function applyNotice(map) {
     var enabled = String((map && map.notice_enabled) || "").trim().toLowerCase() === "true";
     var title = String((map && map.notice_title) || "").trim();
     var body = String((map && map.notice_body) || "").trim();
-    if (!enabled || (!title && !body)) return;
+    var image = String((map && map.notice_image_url) || "").trim();
+    if (!enabled || (!title && !body && !image)) return;
+    var startDate = normalizeNoticeDate(map && map.notice_start_date);
+    var endDate = normalizeNoticeDate(map && map.notice_end_date);
+    var today = seoulDateKey();
+    if (startDate && today < startDate) return;
+    if (endDate && today > endDate) return;
     if (noticeHiddenToday()) return;
     var modal = document.getElementById("modalNotice");
     if (!modal) return;
@@ -752,6 +763,23 @@
     var bodyEl = document.getElementById("modalNoticeBody");
     if (titleEl) { titleEl.textContent = title || "공지사항"; titleEl.hidden = false; }
     if (bodyEl) { bodyEl.textContent = body; bodyEl.hidden = !body; }
+    var imgWrap = document.getElementById("modalNoticeImageWrap");
+    var imgEl = document.getElementById("modalNoticeImage");
+    if (imgWrap && imgEl) {
+      if (image) {
+        imgEl.onerror = function () {
+          imgWrap.hidden = true;
+          if (!title && !body && !modal.hidden) closeModal(modal);
+        };
+        imgEl.alt = title || "공지 이미지";
+        imgEl.src = image;
+        imgWrap.hidden = false;
+      } else {
+        imgEl.onerror = null;
+        imgEl.removeAttribute("src");
+        imgWrap.hidden = true;
+      }
+    }
     if (modal.hidden) openModal("modalNotice");
   }
 
